@@ -147,7 +147,8 @@
         "T001-144",
         "T001-145",
         "T001-146",
-        "T001-147"
+        "T001-147",
+        "T001-148"
       ],
       "tasksCompleted": [
         "T001-001",
@@ -366,11 +367,12 @@
       "T001-144",
       "T001-145",
       "T001-146",
-      "T001-147"
+      "T001-147",
+      "T001-148"
     ],
     "inProgress": null,
     "nextSteps": [
-      "Repasse: etapas 1-5e feitas (5e: reações ilustradas, T001-146); próximo: perguntar ao usuário (enviar o repasse, teste instável de séries, vídeo final)"
+      "Etapa 6 parte 2 (já aprovada): Cine-batalha com chave, Sessão às escuras com revelação, Surpreenda-me com o motivo; depois etapas 7 (social), 8 (perfil/progresso/Início), 9 (Match antes de votar, entrada, Como usar)"
     ],
     "filesModified": [
       "index.html",

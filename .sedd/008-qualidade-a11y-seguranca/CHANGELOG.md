@@ -2,6 +2,19 @@
 
 All notable changes to this feature will be documented in this file.
 
+## [2026-11-12, repasse do redesign: etapa 6, parte 1] — branch `redesign/repasse` (local, ainda não publicado)
+
+### Added
+
+- Sugestões de títulos enquanto você digita, na busca do Início e na Roleta
+- "x" para apagar o que foi escrito nesses dois campos
+- Roleta com pôster dos títulos, nomes de pé na roda, luzes piscando e resultado com "Ver título"
+
+### Fixed
+
+- Nomes de cabeça para baixo na roda da Roleta e texto de exemplo cortado no campo
+- Canhoto do ingresso no sorteio dizia "Admite um"; agora "Sessão de hoje"
+
 ## [2026-11-12, repasse do redesign: etapa 5e] — branch `redesign/repasse` (local, ainda não publicado)
 
 ### Added
