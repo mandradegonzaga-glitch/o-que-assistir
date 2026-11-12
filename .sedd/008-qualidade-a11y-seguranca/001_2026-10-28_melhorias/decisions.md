@@ -550,6 +550,18 @@ Regras combinadas: cada etapa numa branch `redesign/etapa-N`, com commit e envio
 **Alternativas consideradas:**
 - Seguir corrigindo cada caso especial no lugar → o mesmo tipo de bug voltaria em cada tela nova.
 
+## D001-059 — Sugestões de títulos enquanto se digita e a Roleta com pôster
+
+**Data:** 2026-11-12 · **Tarefa:** T001-148
+
+**Decisão (aprovada pelo usuário):**
+- Sugestões numa peça só (`titleSuggest.js`) para a busca do Início e a Roleta; Enter sem sugestão escolhida mantém a busca completa.
+- Os mais conhecidos (mais votos) primeiro: a ordem do TMDB favorecia títulos obscuros com a palavra exata.
+- Na Roleta, os itens guardam o título (id, tipo, pôster) quando vêm de uma sugestão; texto livre continua valendo.
+
+**Alternativas consideradas:**
+- `/search/multi` → recusado pelo intermediário do TMDB (lista de caminhos permitidos); duas pesquisas em paralelo.
+
 ## D001-058 — Reações em selos ilustrados (Flow) e duas negativas
 
 **Data:** 2026-11-12 · **Tarefa:** T001-146

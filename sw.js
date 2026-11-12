@@ -1,7 +1,7 @@
 // Service Worker - O Que Assistir? PWA
 // CACHE_VERSION e a lista abaixo são gerados por scripts/sw-assets.mjs (npm run sw:assets).
 // O activate apaga os caches de versões anteriores.
-const CACHE_VERSION = 'a1b7233288';
+const CACHE_VERSION = '80feb88d1f';
 const STATIC_CACHE = `oqueassistir-static-${CACHE_VERSION}`;
 const DYNAMIC_CACHE = `oqueassistir-dynamic-${CACHE_VERSION}`;
 
@@ -59,6 +59,7 @@ const STATIC_ASSETS = [
     '/src/app/urlSync.js',
     '/src/app/userLists.js',
     '/src/config/constants.js',
+    '/src/domain/arcText.js',
     '/src/domain/badges.js',
     '/src/domain/battle.js',
     '/src/domain/blind.js',
@@ -88,6 +89,7 @@ const STATIC_ASSETS = [
     '/src/domain/qr.js',
     '/src/domain/reactions.js',
     '/src/domain/roulette.js',
+    '/src/domain/rouletteItems.js',
     '/src/domain/screens.js',
     '/src/domain/seriesProgress.js',
     '/src/domain/surprise.js',
@@ -96,6 +98,7 @@ const STATIC_ASSETS = [
     '/src/domain/tasteMatch.js',
     '/src/domain/titleFacts.js',
     '/src/domain/titleShare.js',
+    '/src/domain/titleSuggestions.js',
     '/src/domain/trailers.js',
     '/src/domain/urlState.js',
     '/src/domain/userLists.js',
@@ -115,6 +118,7 @@ const STATIC_ASSETS = [
     '/src/ui/feedback.js',
     '/src/ui/filterFields.js',
     '/src/ui/icons.js',
+    '/src/ui/letterReveal.js',
     '/src/ui/listIcons.js',
     '/src/ui/modals.js',
     '/src/ui/motion.js',
@@ -125,6 +129,7 @@ const STATIC_ASSETS = [
     '/src/ui/swipeCard.js',
     '/src/ui/themeColor.js',
     '/src/ui/tilt.js',
+    '/src/ui/titleSuggest.js',
     '/src/utils/cache.js',
     '/src/utils/date.js',
     '/src/utils/debounce.js',

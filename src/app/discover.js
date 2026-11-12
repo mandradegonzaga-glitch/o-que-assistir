@@ -15,6 +15,8 @@ import { on } from '../state/events.js';
 import { registerActions } from '../ui/actions.js';
 import { discoverRequest, fetchDiscover, fetchRandomPage, filtersKey, setFilters } from './filters.js';
 import { openDrawn } from './sorteioHistory.js';
+import { carregarDetalhes } from './titleModal.js';
+import { bindTitleSuggest } from '../ui/titleSuggest.js';
 import { whileBusy } from '../ui/busy.js';
 import { formatRating } from '../utils/format.js';
 
@@ -218,8 +220,16 @@ function closeIfOpen(btn) {
     return true;
 }
 
-// "Fechar" aparece só quando há resultados (de qualquer origem)
+// A busca pelo nome: do tipo escolhido (filme, série ou dorama). As sugestões usam a mesma pesquisa
+const searchTitles = (query, signal) => tmdbGet(`/search/${getTmdbEndpoint(state.type)}`, { query }, { signal });
+
+// "Fechar" aparece só quando há resultados (de qualquer origem). Enquanto se digita, os títulos
+// aparecem embaixo do campo; tocar abre o título, Enter mostra todos os resultados.
 export function initHomeSearch() {
+    bindTitleSuggest(document.getElementById('direct-search'), {
+        search: async (query, signal) => ({ results: (await searchTitles(query, signal)).results, type: state.type }),
+        onPick: item => carregarDetalhes(item.id, item.type),
+    });
     const area = document.getElementById('results-area');
     const close = document.getElementById('results-close');
     if (!area || !close) return;
@@ -374,9 +384,7 @@ async function buscarDireto() {
     showSkeletonLoader();
 
     try {
-        const endpoint = getTmdbEndpoint(state.type);
-
-        const data = await tmdbGet(`/search/${endpoint}`, { query }, { signal: latestSignal('search') });
+        const data = await searchTitles(query, latestSignal('search'));
 
         area.innerHTML = '';
 

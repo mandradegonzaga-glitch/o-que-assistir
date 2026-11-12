@@ -961,6 +961,57 @@ header {
     object-fit: cover;
 }
 
+/* Sugestões de títulos enquanto se digita (src/ui/titleSuggest.js): a caixa obedece ao hidden */
+.has-suggestions {
+    position: relative;
+}
+
+.title-suggest:not([hidden]) {
+    display: block;
+}
+
+.title-suggest {
+    max-height: min(340px, 60vh);
+    text-align: left;
+}
+
+.title-suggest__item {
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
+}
+
+.title-suggest__item[aria-selected="true"] {
+    background: var(--bg-elevated);
+    box-shadow: inset 3px 0 0 var(--accent-primary);
+}
+
+.title-suggest__poster {
+    flex: none;
+    width: 36px;
+    height: 54px;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    background: var(--bg-elevated);
+}
+
+.title-suggest__text {
+    display: grid;
+    min-width: 0;
+}
+
+.title-suggest__name {
+    overflow: hidden;
+    color: var(--text-primary);
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.title-suggest__meta {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+}
+
 /* Selected Pill */
 .selected-pill {
     display: none;
@@ -1861,16 +1912,17 @@ header {
     transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
 }
 
+/* Ponteiro em gota, com a ponta para baixo (ref.: "Spin the Wheel", ScreensLab) */
 .roulette-pointer {
     position: absolute;
-    top: -15px;
+    top: -22px;
     left: 50%;
-    transform: translateX(-50%);
-    width: 0;
-    height: 0;
-    border-left: 20px solid transparent;
-    border-right: 20px solid transparent;
-    border-top: 30px solid var(--accent-primary);
+    width: 28px;
+    height: 28px;
+    background: var(--accent-primary);
+    border: 3px solid var(--bg-primary);
+    border-radius: 50% 50% 50% 0;
+    transform: translateX(-50%) rotate(-45deg);
     filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
     z-index: 10;
 }
@@ -1897,6 +1949,85 @@ header {
     width: 32px;
     height: 32px;
     color: var(--accent-text);
+}
+
+/* O centro é o botão de girar */
+button.roulette-center {
+    padding: 0;
+    color: var(--accent-text);
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: transform 0.16s var(--ease-out), opacity 0.2s var(--ease-smooth);
+}
+
+button.roulette-center:active:not(:disabled) {
+    transform: translate(-50%, -50%) scale(0.95);
+}
+
+button.roulette-center:disabled {
+    cursor: default;
+    opacity: 0.55;
+    box-shadow: none;
+}
+
+button.roulette-center:focus-visible {
+    outline: 3px solid var(--accent-primary);
+    outline-offset: 4px;
+}
+
+/* Aro de luzes em volta da roda: acesas paradas, piscando alternadas enquanto gira */
+.roulette-lights {
+    position: absolute;
+    inset: -14px;
+    pointer-events: none;
+}
+
+.roulette-lights i {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
+    border-radius: 50%;
+    background: var(--accent-primary);
+    box-shadow: 0 0 8px var(--accent-primary);
+    opacity: 0.5;
+    transform: rotate(calc(var(--i) * 22.5deg)) translateY(calc(-50% - 8px - (var(--wheel-size, 320px) / 2)));
+}
+
+.is-spinning .roulette-lights i {
+    animation: roulette-bulb 0.36s steps(1) infinite;
+}
+
+.is-spinning .roulette-lights i:nth-child(even) {
+    animation-delay: -0.18s;
+}
+
+@keyframes roulette-bulb {
+    0% { opacity: 1; }
+    50% { opacity: 0.25; }
+}
+
+/* Só o "+": com as sugestões, o campo precisa do espaço (o nome está no aria-label) */
+.roulette-add {
+    flex: none;
+    min-width: 52px;
+    padding: 0;
+    font-size: 1.6rem;
+    line-height: 1;
+}
+
+/* Itens da roleta com o pôster, quando vieram de uma sugestão */
+.pool-tag__poster {
+    width: 22px;
+    height: 33px;
+    margin: -4px 0 -4px -6px;
+    object-fit: cover;
+    border-radius: 4px;
 }
 
 /* ==================== LOGIN SCREEN ==================== */
@@ -3749,6 +3880,7 @@ button:focus-visible,
     }
 
     .roulette-wheel-wrapper {
+        --wheel-size: 260px;
         width: 260px;
         height: 260px;
     }
@@ -4634,15 +4766,75 @@ h1, h2, h3,
     border-radius: inherit;
 }
 
-/* Vencedor da roleta: o nome em letreiro */
+/* Vencedor da roleta: pôster, o nome em letreiro (letras que surgem) e as ações */
 .roulette-winner {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-xs);
     margin: 0 0 var(--space-lg);
+}
+
+.roulette-winner__actions {
+    scroll-margin-bottom: 120px; /* a rolagem até os botões do resultado não os deixa atrás da barra de baixo */
+}
+
+.roulette-winner[hidden] {
+    display: none;
+}
+
+.roulette-winner__poster {
+    width: 120px;
+    height: auto;
+    aspect-ratio: 2 / 3;
+    margin-bottom: var(--space-sm);
+    object-fit: cover;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+}
+
+.roulette-winner__label {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.roulette-winner__name {
+    margin: 0 0 var(--space-sm);
     color: var(--accent-text);
     font-family: var(--font-display);
     font-size: clamp(1.6rem, 6vw, 2.4rem);
     font-weight: 900;
     line-height: 1.1;
     overflow-wrap: anywhere;
+}
+
+.roulette-winner__actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: var(--space-sm);
+    width: 100%;
+}
+
+/* Letras que surgem uma a uma (clleancode: sobe 16 px, curva do site) — src/ui/letterReveal.js */
+.letter-word {
+    display: inline-block;
+    white-space: nowrap;
+}
+
+.letter {
+    display: inline-block;
+    animation: letter-in 0.7s cubic-bezier(0.25, 1, 0.35, 1) var(--d) both;
+}
+
+@keyframes letter-in {
+    from { opacity: 0; transform: translateY(16px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .letter,
+    .is-spinning .roulette-lights i {
+        animation: none;
+    }
 }
 
 /* ==================== UTILITÁRIOS (ex-estilos inline) ==================== */
@@ -4685,7 +4877,6 @@ h1, h2, h3,
 /* O campo encolhe para o botão caber: sem min-width 0, a largura natural do input empurra o botão para fora */
 .input-row > input { flex: 1; min-width: 0; }
 .btn-compact { width: auto; padding: 0 20px; white-space: nowrap; flex-shrink: 0; }
-.btn-spin { width: 100%; padding: 20px; margin-bottom: 12px; font-size: 1.3rem; }
 
 .direct-search-row {
     display: flex;

@@ -1,51 +1,90 @@
-// Roleta personalizada
+// Roleta personalizada (repasse da etapa 6): títulos com pôster (sugestões enquanto se digita),
+// nomes em arco sempre de pé (texto em arco do clleancode), aro de luzes que piscam enquanto gira
+// (ref.: "Spin the Wheel", ScreensLab), o botão de girar no centro da roda e o resultado com o
+// pôster, "Ver título" e "Girar de novo".
 import { supabaseIncrementRouletteWins } from '../api/supabase.js';
+import { tmdbGet } from '../api/tmdb.js';
 import { saveGuestWins } from './guestLibrary.js';
 import { checkAllBadges } from './badges.js';
 import { grantXp, trackChallenge } from './progress.js';
-import { fecharModal } from './titleModal.js';
+import { carregarDetalhes, fecharModal } from './titleModal.js';
+import { arcLetters } from '../domain/arcText.js';
 import { computeSpinRotation } from '../domain/roulette.js';
+import { isSameRouletteItem, normalizeRouletteItems, toRouletteItem } from '../domain/rouletteItems.js';
+import { getTitle, getTmdbEndpoint } from '../domain/mediaItem.js';
 import { isGuest, session, state } from '../state/appState.js';
 import { createConfetti, scheduleUndoable, showToast } from '../ui/feedback.js';
 import { confirmDialog } from '../ui/modals.js';
 import { switchMode } from '../ui/navigation.js';
 import { escapeHtml } from '../utils/escapeHtml.js';
 import { storage } from '../utils/storage.js';
-import { CLOSE_ICON } from '../ui/icons.js';
-import { STAR_ICON, TICKET_ICON, WHEEL_ICON } from '../ui/icons.js';
+import { CLOSE_ICON, WHEEL_ICON, posterImg } from '../ui/icons.js';
 import { themeColor } from '../ui/themeColor.js';
-import { getTitle } from '../domain/mediaItem.js';
 import { on } from '../state/events.js';
 import { registerActions } from '../ui/actions.js';
 import { afterAnimations, prefersReducedMotion } from '../ui/motion.js';
+import { bindTitleSuggest } from '../ui/titleSuggest.js';
+import { lettersHtml } from '../ui/letterReveal.js';
 
 // "Reduzir movimento" no sistema: o CSS zera a transição (a roda vai direto ao vencedor);
 // uma pausa curta ainda dá tempo de ver onde parou antes do resultado
 const REDUCED_PAUSE_MS = 800;
 const ITEMS_KEY = 'roulette_items';
+const WHEEL_PX = 320;
+const LABEL_RADIUS = 118;
+const LABEL_FONT = "800 15px 'Big Shoulders Display', sans-serif";
+const LABEL_ROOM = 0.86; // parte da fatia que o nome pode ocupar
+const COLORS = ['#ffc94d', '#3dd6c6', '#ff8fb8', '#9d8cff', '#ff9f5a'];
+const SPIN_LABEL = 'Girar';
+
 let spinning = false;
+let winnerItem = null;
+
+const wrapper = () => document.querySelector('.roulette-wheel-wrapper');
+const spinButton = () => document.getElementById('btn-girar');
 
 export function initRoulette() {
-    const saved = storage.get(ITEMS_KEY, []);
-    if (Array.isArray(saved) && saved.length > 0) {
-        state.rouletteItems = saved.filter(item => typeof item === 'string');
-    }
+    state.rouletteItems = normalizeRouletteItems(storage.get(ITEMS_KEY, []));
+    bindTitleSuggest(document.getElementById('roulette-input'), {
+        search: searchMoviesAndSeries,
+        onPick: s => addItem({ name: s.name, id: s.id, type: s.type === 'dorama' ? 'tv' : s.type, poster: s.poster }),
+    });
     renderRoleta();
 }
 
-function addRoletaItem() {
-    if (spinning) return;
-    const val = document.getElementById('roulette-input').value.trim();
-    if(val) {
-        state.rouletteItems.push(val);
-        renderRoleta();
-        document.getElementById('roulette-input').value = '';
-        showToast("Item adicionado");
+// Filmes e séries juntos (o intermediário do TMDB só aceita a pesquisa de um tipo por vez)
+async function searchMoviesAndSeries(query, signal) {
+    const [movies, series] = await Promise.all(['movie', 'tv'].map(type => tmdbGet(`/search/${type}`, { query }, { signal })));
+    const tag = (list, type) => (list.results || []).map(r => ({ ...r, media_type: type }));
+    return { results: [...tag(movies, 'movie'), ...tag(series, 'tv')], type: 'movie' };
+}
+
+function addItem(raw) {
+    const item = toRouletteItem(raw);
+    if (spinning || !item) return;
+    const input = document.getElementById('roulette-input');
+    input.value = '';
+    if (state.rouletteItems.some(i => isSameRouletteItem(i, item))) {
+        showToast('Já está na roleta');
+        return;
     }
+    state.rouletteItems.push(item);
+    renderRoleta();
+    showToast('Item adicionado');
+}
+
+// Enter ou "+ Adicionar" com o que foi digitado (sem escolher uma sugestão): vale o nome
+function addRoletaItem() {
+    addItem(document.getElementById('roulette-input').value);
 }
 
 // No título: põe (ou tira) da roleta sem sair dali; quem quiser vai para a roleta pelo aviso
-const titleName = () => state.currentMovie && getTitle(state.currentMovie);
+function currentItem() {
+    const movie = state.currentMovie;
+    return movie && toRouletteItem({ name: getTitle(movie), id: movie.id, type: getTmdbEndpoint(movie.media_type), poster: movie.poster_path });
+}
+
+const inWheel = item => state.rouletteItems.some(i => isSameRouletteItem(i, item));
 
 on('title:opened', () => {
     updateRouletteButton();
@@ -54,12 +93,12 @@ on('title:opened', () => {
 
 function updateRouletteButton() {
     const btn = document.getElementById('btn-roleta');
-    const name = titleName();
-    if (!btn || !name) return;
-    const inWheel = state.rouletteItems.includes(name);
-    btn.classList.toggle('is-on', inWheel);
-    btn.setAttribute('aria-pressed', String(inWheel));
-    document.getElementById('btn-roleta-label').textContent = inWheel ? 'Na roleta' : 'Roleta';
+    const item = currentItem();
+    if (!btn || !item) return;
+    const included = inWheel(item);
+    btn.classList.toggle('is-on', included);
+    btn.setAttribute('aria-pressed', String(included));
+    document.getElementById('btn-roleta-label').textContent = included ? 'Na roleta' : 'Roleta';
 }
 
 function hideRouletteNote() {
@@ -69,15 +108,15 @@ function hideRouletteNote() {
 
 function addCurrentToRoulette() {
     if (spinning) return;
-    const name = titleName();
-    if (!name) return;
+    const item = currentItem();
+    if (!item) return;
     const note = document.getElementById('m-roulette-note');
-    if (state.rouletteItems.includes(name)) {
-        state.rouletteItems = state.rouletteItems.filter(item => item !== name);
+    if (inWheel(item)) {
+        state.rouletteItems = state.rouletteItems.filter(i => !isSameRouletteItem(i, item));
         note.hidden = true;
         showToast('Tirado da roleta');
     } else {
-        state.rouletteItems.push(name);
+        state.rouletteItems.push(item);
         const n = state.rouletteItems.length;
         document.getElementById('m-roulette-note-text').textContent =
             `Na roleta: ${n} ${n === 1 ? 'opção' : 'opções'}${n < 2 ? '. Ponha mais uma para girar.' : '.'}`;
@@ -93,24 +132,24 @@ function goToRoulette() {
 }
 
 function renderRoleta() {
-    const pool = document.getElementById('roulette-pool');
-    pool.innerHTML = state.rouletteItems.map((i, idx) =>
-        `<div class="pool-tag">${escapeHtml(i)} <button type="button" class="pool-tag__remove" data-action="removeRoletaItem" data-arg="${idx}" aria-label="Remover ${escapeHtml(i)} da roleta">${CLOSE_ICON}</button></div>`
-    ).join('');
+    document.getElementById('roulette-pool').innerHTML = state.rouletteItems.map((item, idx) => {
+        const name = escapeHtml(item.name);
+        const poster = item.poster ? posterImg(item.poster, { cls: 'pool-tag__poster' }) : '';
+        return `<div class="pool-tag">${poster}${name} <button type="button" class="pool-tag__remove" data-action="removeRoletaItem" data-arg="${idx}" aria-label="Remover ${name} da roleta">${CLOSE_ICON}</button></div>`;
+    }).join('');
 
     storage.set(ITEMS_KEY, state.rouletteItems);
     resetWheel();
-    desenharRoleta();
     document.getElementById('roulette-winner').hidden = true;
-    document.getElementById('roulette-result').innerHTML = TICKET_ICON;
+    setCenter(SPIN_LABEL);
     updateRouletteControls();
 }
 
 function removeRoletaItem(idx) {
     if (spinning) return;
-    const name = state.rouletteItems[idx];
+    const item = state.rouletteItems[idx];
     scheduleUndoable({
-        message: `"${name}" removido da roleta.`,
+        message: `"${item.name}" removido da roleta.`,
         apply: () => {
             const hadFocus = !!document.activeElement?.closest('#roulette-pool');
             state.rouletteItems.splice(idx, 1);
@@ -118,7 +157,7 @@ function removeRoletaItem(idx) {
             return hadFocus;
         },
         undo: (refocus) => {
-            state.rouletteItems.splice(Math.min(idx, state.rouletteItems.length), 0, name);
+            state.rouletteItems.splice(Math.min(idx, state.rouletteItems.length), 0, item);
             renderRoleta();
             if (refocus) document.querySelectorAll('#roulette-pool .pool-tag__remove')[idx]?.focus();
         },
@@ -127,74 +166,95 @@ function removeRoletaItem(idx) {
     });
 }
 
-function desenharRoleta() {
+// O nome cabe na fatia: corta com reticências quando passa
+function fitLabel(ctx, name, maxWidth) {
+    if (ctx.measureText(name).width <= maxWidth) return name;
+    let text = name;
+    while (text.length > 1 && ctx.measureText(`${text}…`).width > maxWidth) text = text.slice(0, -1);
+    return `${text.trimEnd()}…`;
+}
+
+// Desenha a roda para quem a vê girada `turnDeg` graus: os nomes ficam de pé na tela (em cima e
+// embaixo), e não só com a roda parada no começo. Depois de girar, a roda é redesenhada na posição
+// em que parou, para o nome do vencedor ficar de pé sob o ponteiro.
+function desenharRoleta(turnDeg = 0) {
     const wheel = document.getElementById('roulette-wheel');
     wheel.innerHTML = '';
-
-    if(state.rouletteItems.length === 0) return;
+    const items = state.rouletteItems;
+    if (items.length === 0) return;
 
     const canvas = document.createElement('canvas');
     const scale = window.devicePixelRatio || 1; // nítido em telas de alta densidade
-    canvas.width = 320 * scale;
-    canvas.height = 320 * scale;
+    canvas.width = WHEEL_PX * scale;
+    canvas.height = WHEEL_PX * scale;
     wheel.appendChild(canvas);
 
     const ctx = canvas.getContext('2d');
     ctx.scale(scale, scale);
-    const items = state.rouletteItems;
+    const c = WHEEL_PX / 2;
+    const turn = (turnDeg * Math.PI) / 180;
     const sliceAngle = (2 * Math.PI) / items.length;
-    const colors = ['#ffc94d', '#3dd6c6', '#ff8fb8', '#9d8cff', '#ff9f5a'];
+    ctx.font = LABEL_FONT;
 
     items.forEach((item, i) => {
         const startAngle = i * sliceAngle - Math.PI / 2;
-        const endAngle = startAngle + sliceAngle;
-
         ctx.beginPath();
-        ctx.arc(160, 160, 160, startAngle, endAngle);
-        ctx.lineTo(160, 160);
-        ctx.fillStyle = colors[i % colors.length];
+        ctx.arc(c, c, c, startAngle, startAngle + sliceAngle);
+        ctx.lineTo(c, c);
+        ctx.fillStyle = COLORS[i % COLORS.length];
         ctx.fill();
         ctx.strokeStyle = themeColor('--bg-primary');
         ctx.lineWidth = 3;
         ctx.stroke();
 
-        ctx.save();
-        ctx.translate(160, 160);
-        ctx.rotate(startAngle + sliceAngle / 2);
-        ctx.textAlign = 'center';
+        const label = fitLabel(ctx, item.name, Math.min(sliceAngle * LABEL_ROOM, Math.PI * 0.9) * LABEL_RADIUS);
+        const chars = [...label];
+        const letters = arcLetters(chars.map(ch => ctx.measureText(ch).width), {
+            centerAngle: startAngle + sliceAngle / 2 + turn, radius: LABEL_RADIUS,
+        });
         ctx.fillStyle = themeColor('--accent-on'); // texto escuro: todas as fatias são claras
-        ctx.font = "800 16px 'Big Shoulders Display', sans-serif";
-        const text = item.length > 20 ? item.substring(0, 18) + '...' : item;
-        ctx.fillText(text, 110, 5);
-        ctx.restore();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        letters.forEach(({ angle, rotation }, k) => {
+            const a = angle - turn; // de volta para o canvas, que gira junto com a roda
+            ctx.save();
+            ctx.translate(c + Math.cos(a) * LABEL_RADIUS, c + Math.sin(a) * LABEL_RADIUS);
+            ctx.rotate(rotation - turn);
+            ctx.fillText(chars[k], 0, 0);
+            ctx.restore();
+        });
     });
+}
+
+function setCenter(content) {
+    document.getElementById('roulette-result').innerHTML = content;
 }
 
 async function girarRoleta() {
     if (spinning || state.rouletteItems.length < 2) return;
 
     const wheel = document.getElementById('roulette-wheel');
-    const center = document.getElementById('roulette-result');
     const items = state.rouletteItems;
-
     const winnerIndex = Math.floor(Math.random() * items.length);
-    const winner = items[winnerIndex];
+    winnerItem = items[winnerIndex];
     document.getElementById('roulette-winner').hidden = true;
 
     spinning = true;
     updateRouletteControls();
     resetWheel(); // a roda ficou parada no vencedor anterior
+    wrapper().classList.add('is-spinning');
+    setCenter(WHEEL_ICON);
 
-    center.innerHTML = WHEEL_ICON;
     const reduce = prefersReducedMotion();
-    wheel.style.transform = `rotate(${computeSpinRotation(winnerIndex, items.length, reduce ? 1 : 5 + Math.random() * 3)}deg)`;
+    const rotation = computeSpinRotation(winnerIndex, items.length, reduce ? 1 : 5 + Math.random() * 3);
+    wheel.style.transform = `rotate(${rotation}deg)`;
     // O giro dura o que a transição do CSS disser
     await (reduce ? new Promise(resolve => setTimeout(resolve, REDUCED_PAUSE_MS)) : afterAnimations(wheel));
 
-    center.innerHTML = STAR_ICON;
-    const winnerBox = document.getElementById('roulette-winner');
-    winnerBox.textContent = `Hoje é dia de: ${winner}`;
-    winnerBox.hidden = false;
+    wrapper().classList.remove('is-spinning');
+    desenharRoleta(rotation);
+    setCenter(SPIN_LABEL);
+    showWinner(winnerItem);
     spinning = false;
     updateRouletteControls();
     createConfetti();
@@ -214,6 +274,24 @@ async function girarRoleta() {
     await checkAllBadges();
 }
 
+// Resultado: o pôster (quando o título veio de uma sugestão), o nome em letras que surgem uma a uma
+// (clleancode), "Ver título" (quando dá para abrir) e "Girar de novo"
+function showWinner(item) {
+    const box = document.getElementById('roulette-winner');
+    const open = item.id ? '<button type="button" class="btn-main" data-action="rouletteOpenWinner">Ver título</button>' : '';
+    box.innerHTML = `
+        ${item.poster ? posterImg(item.poster, { cls: 'roulette-winner__poster', lazy: false }) : ''}
+        <p class="roulette-winner__label">Hoje é dia de</p>
+        <p class="roulette-winner__name">${lettersHtml(item.name)}</p>
+        <div class="roulette-winner__actions">${open}<button type="button" class="btn-outline" data-action="girarRoleta">Girar de novo</button></div>`;
+    box.hidden = false;
+    box.lastElementChild.scrollIntoView({ block: 'nearest', behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
+}
+
+function rouletteOpenWinner() {
+    if (winnerItem?.id) carregarDetalhes(winnerItem.id, winnerItem.type);
+}
+
 async function limparRoleta() {
     if (spinning || state.rouletteItems.length === 0) return;
     if (await confirmDialog({ title: 'Limpar roleta', message: 'Deseja limpar toda a lista da roleta?', confirmLabel: 'Limpar', danger: true })) {
@@ -230,11 +308,12 @@ function resetWheel() {
     wheel.style.transform = 'rotate(0deg)';
     void wheel.offsetWidth;
     wheel.style.transition = '';
+    desenharRoleta(0);
 }
 
 function updateRouletteControls() {
     const count = state.rouletteItems.length;
-    document.getElementById('btn-girar').disabled = spinning || count < 2;
+    spinButton().disabled = spinning || count < 2;
     document.getElementById('btn-limpar-roleta').hidden = count === 0;
     document.getElementById('roulette-hint').hidden = count >= 2;
 }
@@ -246,6 +325,7 @@ registerActions({
         addRoletaItem,
         girarRoleta,
         limparRoleta,
+        rouletteOpenWinner,
         removeRoletaItem: el => removeRoletaItem(Number(el.dataset.arg)),
     },
     enter: {

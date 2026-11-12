@@ -96,11 +96,11 @@ test.describe('roleta', () => {
       await page.locator('#roulette-input').fill(name);
       await page.locator('#roulette-input').press('Enter');
     }
-    await page.locator('[data-action="girarRoleta"]').click();
+    await page.locator('#btn-girar').click();
     const rotation = await page.evaluate(() => parseFloat(document.getElementById('roulette-wheel').style.transform.match(/-?[\d.]+/)[0]));
     await expect(page.locator('#roulette-winner')).toBeVisible({ timeout: 6000 });
 
-    const winner = (await page.locator('#roulette-winner').textContent()).split(': ')[1];
+    const winner = await page.locator('#roulette-winner .roulette-winner__name .sr-only').textContent();
     const slice = 360 / names.length;
     const atPointer = names[Math.floor((((-rotation % 360) + 360) % 360) / slice)];
     expect(atPointer).toBe(winner);

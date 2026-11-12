@@ -404,26 +404,23 @@
                 <p class="panel-hint">Em dúvida entre alguns títulos? Adicione e deixe a sorte decidir.</p>
 
                 <div class="input-row">
-                    <input id="roulette-input" class="input-dark m-0" placeholder="Digite um filme ou série" data-enter="addRoletaItem" aria-label="Digite o nome do filme ou série">
-                    <button class="btn-main btn-compact" data-action="addRoletaItem" aria-label="Adicionar item à roleta">+ Adicionar</button>
+                    <input id="roulette-input" class="input-dark m-0" placeholder="Filme ou série" data-enter="addRoletaItem" aria-label="Filme ou série para a roleta">
+                    <button class="btn-main btn-compact roulette-add" data-action="addRoletaItem" aria-label="Adicionar à roleta">+</button>
                 </div>
 
                 <div id="roulette-pool" class="roulette-pool"></div>
-                <p id="roulette-winner" class="roulette-winner" role="status" aria-live="polite" hidden></p>
 
                 <div class="roulette-wheel-wrapper">
                     <div class="roulette-pointer"></div>
                     <div id="roulette-wheel" class="roulette-wheel"></div>
-                    <div class="roulette-center" id="roulette-result">
-                        <svg aria-hidden="true" class="icon-40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" fill-opacity="0.2" d="M2 8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v2.5a1.5 1.5 0 0 0 0 3V16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-2.5a1.5 1.5 0 0 0 0-3z"/><path d="M16 6v2M16 11v2M16 16v2"/><path fill="currentColor" stroke="none" d="M8 9v6l5-3z"/></svg>
-                    </div>
+                    <!-- O botão de girar é o centro da roda (ref.: "Spin the Wheel", ScreensLab) -->
+                    <button type="button" id="btn-girar" class="roulette-center" data-action="girarRoleta" disabled aria-label="Girar roleta e sortear"><span id="roulette-result">Girar</span></button>
+                    <div class="roulette-lights" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i><i style="--i:12"></i><i style="--i:13"></i><i style="--i:14"></i><i style="--i:15"></i></div>
                 </div>
 
                 <p id="roulette-hint" class="roulette-hint" role="status">Adicione pelo menos 2 opções para girar.</p>
-                <button id="btn-girar" class="btn-main btn-spin" data-action="girarRoleta" disabled aria-label="Girar roleta e sortear">
-                    <svg class="ph icon" data-icon="roulette" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><g fill="none" stroke="currentColor" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"><circle cx="128" cy="146" r="82"/><path d="M128.0,64.0L128.0,228.0M199.0,105.0L57.0,187.0M199.0,187.0L57.0,105.0"/></g><circle cx="128" cy="146" r="22"/><path d="M108,26h40l-20,36Z" stroke="currentColor" stroke-width="12.0" stroke-linejoin="round"/></svg>
-                    Girar roleta
-                </button>
+                <!-- Resultado: pôster, o nome em letras que surgem e as ações (src/app/roulette.js) -->
+                <div id="roulette-winner" class="roulette-winner" role="status" aria-live="polite" hidden></div>
                 <button id="btn-limpar-roleta" class="btn-outline row-center w-full mt-12" data-action="limparRoleta" hidden aria-label="Limpar todos os itens da roleta">
                     <svg class="ph icon icon-16" data-icon="trash" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z"/></svg>
                     Limpar Lista
