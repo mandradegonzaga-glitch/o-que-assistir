@@ -21,7 +21,7 @@ export const TICKET_BACK = `
   <span class="draw-ticket__back" aria-hidden="true">
     ${ticketIcon('draw-ticket__logo')}
     <span class="draw-ticket__brand">O que<br>assistir?</span>
-    <span class="draw-ticket__stub">Admite um</span>
+    <span class="draw-ticket__stub">Sessão de hoje</span>
   </span>`;
 
 function ensureStage() {
