@@ -14,6 +14,7 @@ All notable changes to this feature will be documented in this file.
 
 - Nomes de cabeça para baixo na roda da Roleta e texto de exemplo cortado no campo
 - Canhoto do ingresso no sorteio dizia "Admite um"; agora "Sessão de hoje"
+- Contorno do campo de ator cortado em "Mais filtros"
 
 ## [2026-11-12, repasse do redesign: etapa 5e] — branch `redesign/repasse` (local, ainda não publicado)
 

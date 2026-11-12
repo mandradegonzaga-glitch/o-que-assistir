@@ -325,3 +325,39 @@ test.describe('sanfona dos filtros', () => {
     expect(await height(page)).toBeGreaterThanOrEqual(full - 1);
   });
 });
+
+// Achado do usuário (2026-11-12): em "Mais filtros", o contorno de foco do campo de ator saía cortado
+// em cima (a sanfona corta o que sai da caixa para animar a altura)
+test.describe('Mais filtros sem cortes', () => {
+  test('o contorno do campo de ator e a lista de atores aparecem inteiros', async ({ page }) => {
+    await page.route(/\/tmdb\/search\/person/, route => route.fulfill({ json: { results:
+      Array.from({ length: 5 }, (_, i) => ({ id: i + 1, name: `Pessoa ${i + 1}`, profile_path: null })) } }));
+    await enterAsGuest(page);
+    await expandFilters(page);
+    await openMoreFilters(page);
+    const input = page.locator('#actor-input');
+    await input.click();
+    await page.waitForTimeout(500); // a sanfona termina de abrir
+    const box = await input.boundingBox();
+    // logo acima do campo, no meio: o contorno amarelo de foco (2 px, afastado 2 px) tem de estar lá
+    const png = await page.screenshot({ clip: { x: Math.round(box.x + box.width / 2), y: Math.round(box.y) - 4, width: 1, height: 1 } });
+    const [r, g, b] = await page.evaluate(async b64 => {
+      const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
+      const c = document.createElement('canvas'); c.width = c.height = 1;
+      const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0);
+      return [...ctx.getImageData(0, 0, 1, 1).data];
+    }, png.toString('base64'));
+    expect(r > 180 && g > 140 && b < 140, `cor acima do campo: ${r},${g},${b}`).toBe(true);
+
+    await input.pressSequentially('pes');
+    const last = page.locator('#actor-list .suggestion-item').last();
+    await expect(last).toBeVisible();
+    await last.scrollIntoViewIfNeeded(); // fora da tela não há o que achar no ponto
+    const hit = await last.evaluate(el => {
+      const r = el.getBoundingClientRect();
+      const hitEl = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return el.contains(hitEl);
+    });
+    expect(hit).toBe(true);
+  });
+});
