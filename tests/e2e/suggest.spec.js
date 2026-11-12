@@ -130,3 +130,42 @@ test.describe('Roleta: sugestões, pôster e resultado', () => {
     expect(fits).toBe(true);
   });
 });
+
+// Pedido do usuário (2026-11-12): um "x" para apagar tudo o que foi escrito, na busca e na Roleta
+test.describe('x para limpar o campo', () => {
+  for (const [name, id, open] of [['busca do Início', '#direct-search', null], ['Roleta', '#roulette-input', '#tab-mode-roulette']]) {
+    test(`${name}: aparece com texto, apaga, fecha as sugestões e devolve o foco`, async ({ page }) => {
+      await enterAsGuest(page);
+      if (open) await page.locator(open).click();
+      const input = page.locator(id);
+      const clear = page.locator(`[data-action="clearInput"][data-arg="${id.slice(1)}"]`);
+      await expect(clear).toBeHidden();
+      await input.pressSequentially('Fil');
+      await expect(listbox(page)).toBeVisible();
+      await expect(clear).toBeVisible();
+      // o texto não passa por baixo do x
+      const [inputBox, clearBox] = await Promise.all([input.boundingBox(), clear.boundingBox()]);
+      const padRight = await input.evaluate(el => parseFloat(getComputedStyle(el).paddingRight));
+      expect(inputBox.x + inputBox.width - padRight).toBeLessThanOrEqual(clearBox.x + 1);
+      await clear.click();
+      await expect(input).toHaveValue('');
+      await expect(input).toBeFocused();
+      await expect(listbox(page)).toBeHidden();
+      await expect(clear).toBeHidden();
+    });
+  }
+});
+
+// Achado no print (2026-11-12): no celular, "O Senhor dos Anéis: …" cortava e as três partes ficavam iguais
+test('nome comprido da sugestão quebra linha em vez de cortar', async ({ page }) => {
+  await page.route(/\/tmdb\/search\/movie/, route => route.fulfill({ json: { results: [
+    { id: 120, title: 'O Senhor dos Anéis: A Sociedade do Anel', poster_path: '/a.jpg', release_date: '2001-12-18', vote_count: 9 },
+  ] } }));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await enterAsGuest(page);
+  await page.locator('#direct-search').pressSequentially('senhor');
+  const name = listbox(page).locator('.title-suggest__name').first();
+  await expect(name).toBeVisible();
+  expect(await name.evaluate(el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight + 1)).toBe(true);
+  await expect(name).toHaveText('O Senhor dos Anéis: A Sociedade do Anel');
+});

@@ -917,6 +917,18 @@ header {
     display: flex;
 }
 
+/* Campo com o x dentro (busca do Início, Roleta): ocupa o espaço que o campo ocupava e o texto
+   não passa por baixo do x */
+.input-field {
+    flex: 1;
+    min-width: 0;
+}
+
+.input-field > input {
+    width: 100%;
+    padding-right: 44px;
+}
+
 /* ==================== SUGGESTIONS BOX ==================== */
 .suggestions-box {
     position: absolute;
@@ -999,12 +1011,16 @@ header {
     min-width: 0;
 }
 
+/* Nome em até 2 linhas: cortado em 1, as partes de uma saga ficavam iguais */
 .title-suggest__name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     overflow: hidden;
     color: var(--text-primary);
     font-weight: 700;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
 }
 
 .title-suggest__meta {
