@@ -1,4 +1,4 @@
-import { test, expect, enterAsGuest, modal, openApp, openLibraryTab, showTop10 } from './support/app.js';
+import { test, expect, enterAsGuest, modal, openApp, openLibraryTab, showTop10, guestReady } from './support/app.js';
 
 // Título da lista: ícone (o banco guarda o emoji; a tela mostra o ícone Phosphor) + nome
 const expectListTitle = async (title, icon, name) => {
@@ -81,7 +81,7 @@ test.describe('listas personalizadas', () => {
     await expect(cards.nth(1)).toContainText('2 títulos');
 
     await page.reload();
-    await page.locator('#login-form [data-action="loginAsGuest"]').click();
+    await guestReady(page);
     await expect(page.locator('#tab-listas')).toHaveAttribute('aria-selected', 'true'); // a aba é lembrada
     await cards.filter({ hasText: 'Sexta à noite' }).click();
     await expect(page.locator('#list-view-title')).toBeFocused();

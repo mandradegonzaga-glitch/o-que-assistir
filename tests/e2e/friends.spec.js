@@ -239,11 +239,11 @@ test.describe('amigos com conta', () => {
   });
 });
 
-test('convidado é convidado a criar conta', async ({ page }) => {
+// Desde 2026-12-02: amigos pedem conta, então o convidado vê "Entrar" no topo em vez de Amigos
+test('convidado vê "Entrar" no lugar de Amigos', async ({ page }) => {
   await enterAsGuest(page);
-  await openFriends(page);
-  await expect(page.locator('#friends-guest')).toBeVisible();
-  await expect(page.locator('#friends-content')).toBeHidden();
+  await expect(page.locator('#btn-friends')).toBeHidden();
+  await expect(page.locator('#btn-login')).toBeVisible();
 });
 
 test('cabeçalho e barra de baixo cabem no celular', async ({ page }) => {
@@ -251,7 +251,7 @@ test('cabeçalho e barra de baixo cabem no celular', async ({ page }) => {
   await enterAsGuest(page);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBe(0);
-  await expect(page.locator('#btn-friends')).toBeInViewport();
+  await expect(page.locator('#btn-login')).toBeInViewport();
   // No celular, a navegação é a barra de baixo: os cinco botões cabem inteiros na tela
   for (const id of ['#nav-discover', '#nav-roulette', '#nav-sortear', '#nav-match', '#nav-library']) {
     await expect(page.locator(id)).toBeInViewport({ ratio: 1 });

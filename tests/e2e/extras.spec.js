@@ -1,4 +1,4 @@
-import { test, expect, enterAsGuest, lastDiscover, pickChip, openMoreFilters } from './support/app.js';
+import { test, expect, enterAsGuest, lastDiscover, pickChip, openMoreFilters, guestReady } from './support/app.js';
 
 test.describe('lançamentos e estreias', () => {
   test.beforeEach(async ({ page }) => {
@@ -143,7 +143,7 @@ test.describe('filtro por país', () => {
 
   test('abre do link e, em Dorama, fica desligado com o aviso', async ({ page }) => {
     await page.goto('/?pais=FR');
-    await page.locator('#login-form [data-action="loginAsGuest"]').click();
+    await guestReady(page);
     await expect(page.locator('#input-country')).toHaveValue('FR');
     await expect(page.locator('#hint-country')).toBeHidden();
     await page.locator('#btn-dorama').click();

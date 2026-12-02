@@ -68,7 +68,7 @@ async function stopSharingUserList() {
     document.querySelector('#library-content [data-action="shareUserList"]')?.focus();
 }
 
-// Chamado depois do login ou do "Entrar como convidado": a tela de entrada não pode ficar por cima
+// Chamado com a sessão pronta (main.js): ao abrir, como convidado, e de novo ao entrar numa conta
 export async function openSharedListFromUrl() {
     const token = new URLSearchParams(location.search).get(PARAM);
     if (!token || !session.currentUser) return;

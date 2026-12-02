@@ -713,3 +713,20 @@ Regras combinadas: cada etapa numa branch `redesign/etapa-N`, com commit e envio
 **Alternativas consideradas:**
 - Um destaque só (amarelo) em tudo → recusado: o usuário quer a cor mudando com o tipo.
 - Manter o azul-noite e só tirar o excesso de amarelo → o tom do fundo também competia com os pôsteres.
+
+## D001-061 — Abrir direto no conteúdo e a barra do O que jogar
+
+**Data:** 2026-12-02 · **Tarefa:** T001-150
+
+**Decisão (plano aprovado pelo usuário):**
+- Sem conta, o app entra sozinho como convidado; entrar numa conta é opcional, pelo "Entrar" do topo. Sair da conta volta ao convidado.
+- A primeira visita vira um aviso no Início, em vez de uma tela por cima.
+- Barra de baixo só com nomes, traço que desliza e Sortear no centro exato.
+
+**Decidido no caminho (avisado ao usuário):**
+- Para o convidado, "Entrar" fica no lugar de Amigos: amigos pedem conta, o botão só levava ao aviso "crie uma conta", e com os três botões o logo saía cortado no celular de 320-390px com a fonte reserva.
+- Barra sem ícones, como no O que jogar.
+
+**Alternativas consideradas:**
+- Diminuir espaço e letra do topo para caber os três botões → resolvia só numa largura de cada vez.
+

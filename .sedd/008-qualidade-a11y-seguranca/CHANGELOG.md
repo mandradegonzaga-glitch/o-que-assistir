@@ -2,6 +2,13 @@
 
 All notable changes to this feature will be documented in this file.
 
+## [2026-12-02, trazer o O que jogar: parte A2] — branch `redesign/o-que-jogar` (local)
+
+### Changed
+- Sem conta, o app abre direto no conteúdo como convidado; "Entrar" no topo (T001-150, D001-061).
+- Barra de baixo como no O que jogar: só nomes, traço que desliza até a tela atual, Sortear no centro.
+- Primeira visita: aviso no alto do Início em vez de tela por cima.
+
 ## [2026-12-02, trazer o O que jogar: parte A1] — branch `redesign/o-que-jogar` (local)
 
 ### Changed

@@ -135,9 +135,6 @@ function trapFocusInModal(e) {
 // Foco preso, fundo inerte e, no celular, janelas que viram gavetas (sheet.js)
 export function initModalA11y() {
     initSheets({ onDismiss: closeModalWithAnimation });
-    // O login já nasce visível pelo CSS, sem passar por openModal: registrar como aberto
-    const login = document.getElementById('login-overlay');
-    if (login && getComputedStyle(login).display !== 'none') onModalOpened(login);
 }
 
 // CONFIRMAÇÃO — substitui confirm() nativo (bloqueava a página e fugia do visual/acessibilidade do app).

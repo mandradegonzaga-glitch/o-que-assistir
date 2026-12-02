@@ -118,7 +118,8 @@ test.describe('lista da Biblioteca', () => {
 });
 
 test.describe('topo', () => {
-  test('convidado: avatar com o boneco (não um "?"); "Sair" fica no perfil', async ({ page }) => {
+  // Desde 2026-12-02 o convidado não "sai": entra numa conta pelo "Entrar" do topo
+  test('convidado: avatar com o boneco (não um "?"); "Entrar" no topo e nenhum "Sair"', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await enterAsGuest(page);
     await expect(page.locator('#user-avatar svg')).toBeVisible();
@@ -126,10 +127,7 @@ test.describe('topo', () => {
     await expect(page.locator('.header-actions #logout-btn')).toHaveCount(0);
 
     await page.locator('.user-pill').click();
-    await expect(page.locator('#modal-profile #logout-btn')).toBeVisible();
-    await page.locator('#logout-btn').click();
-    await page.locator('#confirm-ok').click();
-    await expect(page.locator('#login-overlay')).toBeVisible();
-    await expect(page.locator('#modal-profile')).toBeHidden(); // não fica aberto atrás da entrada
+    await expect(page.locator('#modal-profile')).toBeVisible();
+    await expect(page.locator('#modal-profile #logout-btn')).toBeHidden();
   });
 });

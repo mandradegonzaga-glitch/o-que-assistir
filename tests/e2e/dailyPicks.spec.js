@@ -1,4 +1,4 @@
-import { test, expect, enterAsGuest, modal } from './support/app.js';
+import { test, expect, enterAsGuest, modal, guestReady } from './support/app.js';
 
 const row = page => page.locator('#daily-row');
 const cards = page => page.locator('#daily-picks-list .home-card');
@@ -7,7 +7,7 @@ test.describe('indicações do dia', () => {
   test('ficam no alto do Início, um filme, uma série e um dorama', async ({ page, tmdbUrls }) => {
     await page.clock.setFixedTime(new Date(2026, 10, 3, 12, 0));
     await page.goto('/');
-    await page.locator('#login-form [data-action="loginAsGuest"]').click();
+    await guestReady(page);
 
     await expect(row(page)).toBeVisible();
     await expect(cards(page).locator('.home-card__kind')).toHaveText(['Filme', 'Série', 'Dorama']);

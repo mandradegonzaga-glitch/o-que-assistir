@@ -1,4 +1,4 @@
-import { test, expect, enterAsGuest, openApp, openLibraryTab } from './support/app.js';
+import { test, expect, enterAsGuest, openApp, openLibraryTab, guestReady } from './support/app.js';
 
 // Título da lista: ícone (o banco guarda o emoji; a tela mostra o ícone Phosphor) + nome
 const expectListTitle = async (title, icon, name) => {
@@ -74,7 +74,7 @@ test.describe('listas: ordem', () => {
     await expect(page.locator('#library-content .library-item__open')).toHaveCount(3); // volta a abrir os títulos
 
     await page.reload();
-    await page.locator('#login-form [data-action="loginAsGuest"]').click();
+    await guestReady(page);
     await openSexta(page);
     const names = await page.locator('#library-content .library-item__open').evaluateAll(els => els.map(el => el.getAttribute('aria-label')));
     expect(names).toEqual(['Filme Um', 'Filme Dois', 'Filme Três']);
@@ -131,8 +131,7 @@ test.describe('listas: link público', () => {
       } } };
     }, { token: TOKEN });
     await page.goto(`/?lista=${TOKEN}`);
-    await expect(page.locator('#modal-shared-list')).toBeHidden(); // a tela de entrada vem antes
-    await page.locator('#login-form [data-action="loginAsGuest"]').click();
+    await guestReady(page); // sem conta, abre direto (sem tela de entrada antes)
 
     const modal = page.locator('#modal-shared-list');
     await expect(modal).toBeVisible();
@@ -159,12 +158,12 @@ test.describe('listas: link público', () => {
 
   test('link desligado ou quebrado avisa, sem abrir nada', async ({ page }) => {
     await page.goto(`/?lista=${TOKEN}`);
-    await page.locator('#login-form [data-action="loginAsGuest"]').click();
+    await guestReady(page);
     await expect(page.locator('#toast')).toContainText('Esta lista não está mais compartilhada.');
     await expect(page.locator('#modal-shared-list')).toBeHidden();
 
     await page.goto('/?lista=nao-e-um-link');
-    await page.locator('#login-form [data-action="loginAsGuest"]').click();
+    await guestReady(page);
     await expect(page.locator('#toast')).toContainText('Este link de lista está incompleto.');
   });
 

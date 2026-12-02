@@ -44,7 +44,8 @@ Direção decidida nas varreduras do Dribbble (2026-11-06 a 08) e nas etapas 1 a
 - Espaço: `--space-xs` … `--space-2xl` (grade de 4). Valor solto só para centralizar algo de fato.
 - Raio: `--radius-sm` / `-md` / `-lg` / `-xl`; pôster `--radius-poster`. Raio interno = externo − espaço entre eles.
 - **Celular primeiro.** Conteúdo centralizado e limitado em `.container` (960px); no computador as margens crescem, a grade não. (Decisão: não seguir a regra do unslop de "app ocupa a tela toda", que vale para painel de trabalho, não para este app.)
-- Barra flutuante embaixo com Sortear no centro; o canto inferior direito tem arranjo próprio (ver fim do `style.css` e o teste que mede os pares).
+- **Barra de baixo (celular), como no O que jogar (2026-12-02):** pílula flutuante com Início · Roleta · **Sortear** (centro exato, pílula cheia na cor do tipo) · Match · Biblioteca, só com o nome (sem ícone). A tela atual fica em negrito, com fundo `--bg-tertiary` e um traço na cor do tipo que desliza até ela (250 ms, `--ease-out`; reduzir movimento: aparece). O canto inferior direito tem arranjo próprio (ver fim do `style.css` e o teste que mede os pares).
+- **Abre direto no conteúdo (2026-12-02):** sem conta, o app entra sozinho como convidado; "Entrar" (contorno neutro) fica no topo no lugar de Amigos, que pede conta. A primeira visita é um aviso no alto do Início ("Escolher" abre serviços e gêneros), nunca uma tela por cima.
 - Gavetas (`src/ui/sheet.js`) no lugar de janelas centrais.
 
 ## Componentes e detalhes

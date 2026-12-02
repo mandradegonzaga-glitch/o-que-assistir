@@ -37,17 +37,18 @@ Use este documento para verificar se todas as funcionalidades estão funcionando
 - [ ] Botão "Criar Conta" registra no Supabase
 - [ ] Mensagens de erro (usuário existe, senhas não coincidem, etc.)
 
-### 1.4 Login como Convidado
-- [ ] Botão "Entrar como Convidado" funciona
+### 1.4 Convidado (sem conta)
+- [ ] Sem conta, o app abre direto no conteúdo, como convidado (sem tela de entrada)
+- [ ] "Entrar" no topo abre a entrada; "Agora não" e Esc fecham
 - [ ] Convidado não salva dados no Supabase
 - [ ] Convidado pode navegar e sortear filmes
-- [ ] Exibe "Convidado" no header
+- [ ] Amigos não aparece para o convidado (pede conta)
 
 ### 1.5 Logout
 - [ ] Botão de sair visível quando logado
 - [ ] Confirmação "Deseja realmente sair?"
 - [ ] Limpa sessão do Supabase (se não for convidado)
-- [ ] Volta para tela de login
+- [ ] Volta ao app como convidado (não à tela de entrada)
 - [ ] Limpa formulários
 
 ### 1.6 Persistência de Sessão
@@ -332,7 +333,7 @@ Use este documento para verificar se todas as funcionalidades estão funcionando
   - [ ] watch_history
   - [ ] profiles
 - [ ] Faz logout automático
-- [ ] Volta para tela de login
+- [ ] Volta ao app como convidado (não à tela de entrada)
 - [ ] Toast de confirmação
 - [ ] Bloqueado para convidados
 

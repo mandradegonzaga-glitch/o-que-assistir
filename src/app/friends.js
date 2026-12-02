@@ -402,11 +402,11 @@ function friendInvite() {
   shareLink(url, 'Vamos ser amigos no O Que Assistir? Assim dá para ver o que cada um assistiu e fazer Match.');
 }
 
-// Chamado depois do login: quem abriu o link confirma e pronto
+// Chamado com a sessão pronta (main.js): quem abriu o link confirma e pronto
 export async function openFriendLinkFromUrl() {
   const username = new URLSearchParams(location.search).get(FRIEND_PARAM);
   if (!username) return;
-  if (!session.currentUser) return; // a tela de entrada está aberta: volta aqui depois do login
+  if (!session.currentUser) return; // a sessão ainda não começou: main.js chama de novo
 
   setUrlParams({ [FRIEND_PARAM]: null });
   openFriends();

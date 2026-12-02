@@ -1,4 +1,4 @@
-import { test, expect, enterAsGuest, modal, openApp } from './support/app.js';
+import { test, expect, enterAsGuest, modal, openApp, guestReady } from './support/app.js';
 
 const openProfile = async page => {
   await page.locator('.user-pill').click();
@@ -124,7 +124,7 @@ test.describe('horas assistidas e ator mais visto', () => {
     // Reabrir (e recarregar) não busca de novo
     await page.keyboard.press('Escape');
     await page.reload();
-    await page.locator('#login-form [data-action="loginAsGuest"]').click();
+    await guestReady(page);
     await openProfile(page);
     await expect(life).toContainText('11 h');
     expect(detailCalls(tmdbUrls)).toHaveLength(5);
@@ -173,7 +173,7 @@ test.describe('horas assistidas e ator mais visto', () => {
 
       await page.locator('#logout-btn').click(); // o "Sair" fica no perfil
       await page.locator('#confirm-ok').click();
-      await expect(page.locator('#login-overlay')).toBeVisible();
+      await guestReady(page); // sair volta ao convidado
       expect(await page.evaluate(() => localStorage.getItem('title_facts'))).toBeNull();
     });
   });

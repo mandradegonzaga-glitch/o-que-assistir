@@ -1,4 +1,4 @@
-import { test, expect, enterAsGuest, modal, openApp, LIST } from './support/app.js';
+import { test, expect, enterAsGuest, modal, openApp, LIST, guestReady } from './support/app.js';
 
 const voteAll = async (page, wanted) => {
   for (let i = 0; i < LIST.length; i++) {
@@ -378,7 +378,7 @@ test.describe('lista do Match', () => {
   test('a lista continua depois de recarregar', async ({ page }) => {
     await playLocal(page, t => t === 'Filme Três');
     await page.reload();
-    await page.locator('#login-form [data-action="loginAsGuest"]').click(); // convidado entra de novo; a lista fica no aparelho
+    await guestReady(page); // convidado entra de novo; a lista fica no aparelho
     await page.locator('#tab-mode-match').click();
     await expect(page.locator('#match-history .match-history__title')).toHaveText(['Filme Três']);
   });

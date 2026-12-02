@@ -90,10 +90,12 @@ async function prepare(page, { logged, dailySeen = 'today', errors, tmdbUrls }) 
 
 export { expect };
 
+// Sem conta, o app entra sozinho como convidado (2026-12-02): pronto quando o "Entrar" do topo aparece
+export const guestReady = page => expect(page.locator('#btn-login')).toBeVisible();
+
 export async function enterAsGuest(page) {
   await page.goto('/');
-  await page.locator('#login-form [data-action="loginAsGuest"]').click();
-  await expect(page.locator('#login-overlay')).toBeHidden();
+  await guestReady(page);
 }
 
 export async function openApp(page, path = '/') {

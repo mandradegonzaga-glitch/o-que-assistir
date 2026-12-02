@@ -1,9 +1,8 @@
 // Etapa 4 do redesign: filtros em pílulas, "Mais filtros" e busca no alto do Início
-import { test, expect, enterAsGuest, expandFilters, lastDiscover, openMoreFilters, pickChip } from './support/app.js';
+import { test, expect, enterAsGuest, expandFilters, lastDiscover, openMoreFilters, pickChip, guestReady } from './support/app.js';
 
 const chips = (page, id) => page.locator(`.chip-group[data-chips-for="${id}"] .chip`);
 const chip = (page, id, value) => page.locator(`.chip-group[data-chips-for="${id}"] .chip[data-value="${value}"]`);
-const loginAsGuest = page => page.locator('#login-form [data-action="loginAsGuest"]').click();
 
 test.describe('filtros em pílulas', () => {
   test('tocar escolhe, tocar de novo volta para "Todos"; o valor vale no sorteio', async ({ page, tmdbUrls }) => {
@@ -37,7 +36,7 @@ test.describe('filtros em pílulas', () => {
 
   test('"Ver todos" mostra o resto dos gêneros; o escolhido fica à vista mesmo recolhido', async ({ page }) => {
     await page.goto('/?genero=37'); // Faroeste não está entre os de cara
-    await loginAsGuest(page);
+    await guestReady(page);
     await expandFilters(page);
     await expect(chip(page, 'input-genero', '37')).toHaveAttribute('aria-checked', 'true');
     await expect(chips(page, 'input-genero')).toHaveCount(11); // Todos + 8 + Natal + Faroeste
@@ -103,7 +102,7 @@ test.describe('Filtros recolhíveis', () => {
 
     await toggle.click(); // abre, e fica lembrado
     await page.reload();
-    await loginAsGuest(page);
+    await guestReady(page);
     await expect(page.locator('#filters-toggle')).toHaveAttribute('aria-expanded', 'true');
     await expect(page.locator('#filters-body')).toBeVisible();
   });
@@ -126,7 +125,7 @@ test.describe('Mais filtros', () => {
 
   test('link com país já abre os filtros e o "Mais filtros"', async ({ page }) => {
     await page.goto('/?pais=JP');
-    await loginAsGuest(page);
+    await guestReady(page);
     await expect(page.locator('#filters-toggle')).toHaveAttribute('aria-expanded', 'true');
     await expect(page.locator('#more-filters')).toHaveAttribute('open', '');
     await expect(page.locator('#more-filters-count')).toHaveText('1 ativo');
@@ -135,7 +134,7 @@ test.describe('Mais filtros', () => {
 
   test('link com pessoa mostra a pílula dela, conta como filtro e tirar limpa o link', async ({ page }) => {
     await page.goto('/?pessoa=31&pessoaNome=Tom%20Hanks');
-    await loginAsGuest(page);
+    await guestReady(page);
     await expect(page.locator('#selected-person')).toBeVisible();
     await expect(page.locator('#person-name')).toHaveText('Tom Hanks');
     await expect(page.locator('#more-filters-count')).toHaveText('1 ativo');

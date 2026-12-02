@@ -11,17 +11,18 @@ import { displayName } from '../domain/profileName.js';
 import { isAccount, isGuest, resetSession, session } from '../state/appState.js';
 import { emit } from '../state/events.js';
 import { showToast } from '../ui/feedback.js';
-import { closeModal, confirmDialog, openModal } from '../ui/modals.js';
+import { closeModal, confirmDialog, onModalClose, openModal } from '../ui/modals.js';
 import { ph } from '../ui/phosphor.js';
 import { registerActions } from '../ui/actions.js';
 import { rememberPreferences, savedPreferences } from '../ui/navigation.js';
 
-// Ao abrir o app: a sessão do Supabase ainda vale?
+// Ao abrir o app: a sessão do Supabase ainda vale? Sem conta, entra direto como convidado
+// (como no O que jogar, 2026-12-02): o conteúdo vem primeiro, entrar é pelo "Entrar" do topo.
 export async function checkAuth() {
     const user = await supabaseGetCurrentUser();
     // O aviso de login do Supabase pode ter chegado antes e já ter entrado
     if (user && user.id !== session.currentUserId) await enterAccount(user);
-    else if (!session.currentUser) openModal('login-overlay');
+    else if (!session.currentUser) enterAsGuest();
 }
 
 // Outra aba entrou ou saiu, ou o link de confirmação de email abriu a conta
@@ -78,7 +79,7 @@ export async function loadUserData() {
     emit('library:changed');
 }
 
-export function enterAsGuest() {
+function enterAsGuest() {
     resetSession();
     session.currentUser = 'guest';
     session.user.name = 'Convidado';
@@ -91,24 +92,24 @@ export function enterAsGuest() {
     useSorteioHistory(saved.sorteioHistory);
     session.blacklist = saved.blacklist;
 
-    closeModal('login-overlay');
     updateUserDisplay();
-    showToast('Bem-vindo(a), Convidado');
     emit('library:changed');
     emit('session:started', { kind: 'guest' });
 }
 
-// Volta à tela de entrada com a memória limpa
+// Sai da conta: memória limpa e o app continua aberto, como convidado
 export function endSession() {
-    if (!session.currentUser) return; // o Supabase avisa a saída que este app acabou de fazer
-    const kind = isGuest() ? 'guest' : 'account';
+    if (!isAccount()) return; // o Supabase avisa a saída que este app acabou de fazer
     resetSession();
-    openModal('login-overlay');
-    updateUserDisplay();
     ['login-email', 'login-password', 'register-username', 'register-email', 'register-password', 'register-confirm']
         .forEach(id => { document.getElementById(id).value = ''; });
-    emit('session:ended', { kind });
+    emit('session:ended', { kind: 'account' });
+    enterAsGuest();
 }
+
+const openLogin = () => openModal('login-overlay');
+const closeLogin = () => closeModal('login-overlay');
+onModalClose('login-overlay', closeLogin); // Esc também fecha
 
 export function updateUserDisplay() {
     const displayEl = document.getElementById('user-display');
@@ -120,7 +121,10 @@ export function updateUserDisplay() {
     // Convidado: um boneco (o "?" de antes parecia o botão de ajuda); com conta, a inicial
     if (isGuest() || !session.userProfile) avatarEl.innerHTML = ph('user', { weight: 'bold' });
     else avatarEl.textContent = name[0].toUpperCase();
-    logoutBtn.hidden = !session.currentUser;
+    logoutBtn.hidden = !isAccount(); // convidado não tem de onde sair: entrar é pelo topo
+    // Convidado: "Entrar" no lugar de Amigos (amigos pedem conta; o botão só levaria a esse aviso)
+    document.getElementById('btn-login').hidden = !isGuest();
+    document.getElementById('btn-friends').hidden = isGuest();
 }
 
 // FUNÇÕES DE LOGIN/CADASTRO
@@ -243,7 +247,8 @@ async function logout() {
 registerActions({
     click: {
         esqueceuSenha,
-        loginAsGuest: enterAsGuest,
+        closeLogin,
+        openLogin,
         loginUser,
         logout,
         registerUser,

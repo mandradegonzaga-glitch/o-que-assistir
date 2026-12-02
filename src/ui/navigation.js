@@ -25,6 +25,31 @@ export function rememberPreferences(prefs) {
 
 // NAVEGAÇÃO
 
+// Traço da barra de baixo: centrado embaixo da aba atual. `animate` = desliza (trocou de tela);
+// sem animar quando só o tamanho mudou (fonte chegou, tela girou). Posição fracionada: offsetLeft
+// arredonda e o traço saía meio pixel fora do centro.
+function placeNavUnderline(animate) {
+    const bar = document.querySelector('.bottom-nav');
+    const underline = bar?.querySelector('.bottom-nav__underline');
+    const tab = bar?.querySelector('.bottom-nav__item[aria-current="page"]');
+    if (!underline || !tab) return;
+    const t = tab.getBoundingClientRect();
+    const box = bar.getBoundingClientRect();
+    const x = t.left - box.left - bar.clientLeft + t.width / 2 - underline.getBoundingClientRect().width / 2;
+    underline.classList.toggle('is-instant', !animate);
+    underline.style.transform = `translateX(${x}px)`;
+    if (animate) {
+        underline.classList.remove('is-moving');
+        void underline.offsetWidth; // recomeça o esmaecer de quem reduz o movimento
+        underline.classList.add('is-moving');
+    }
+}
+
+export function initNavUnderline() {
+    const bar = document.querySelector('.bottom-nav');
+    if (bar) new ResizeObserver(() => placeNavUnderline(false)).observe(bar);
+}
+
 export function switchMode(mode) {
     if (!MODES.includes(mode)) mode = 'discover';
     document.querySelectorAll('.mode-tab').forEach(el => {
@@ -51,6 +76,7 @@ export function switchMode(mode) {
         if (item.dataset.arg === mode) item.setAttribute('aria-current', 'page');
         else item.removeAttribute('aria-current');
     });
+    placeNavUnderline(changed);
     // Trocar de tela pela barra começa do alto, como num app
     if (changed && document.activeElement?.closest('.bottom-nav')) window.scrollTo({ top: 0 });
 

@@ -1,5 +1,5 @@
 // Séries: temporadas, episódios, "Já vi" e "Como foi?" — iguais para conta e convidado (T001-115)
-import { test, expect, enterAsGuest, openApp, modal, openLibraryTab } from './support/app.js';
+import { test, expect, enterAsGuest, openApp, modal, openLibraryTab, guestReady } from './support/app.js';
 
 const openFirstSeries = async page => {
   await page.locator('#btn-tv').click();
@@ -36,7 +36,7 @@ test.describe('séries como convidado', () => {
     await expect(page.locator('.up-next-card__episode')).toContainText('Próximo: T01E02');
 
     await page.reload();
-    await page.locator('#login-form [data-action="loginAsGuest"]').click();
+    await guestReady(page);
     await openLibraryTab(page, 'andando');
     await expect(page.locator('.up-next-card')).toHaveCount(1);
     await page.locator('.up-next-card__action').click();

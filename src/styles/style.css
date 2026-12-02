@@ -2048,7 +2048,7 @@ button.roulette-center:focus-visible {
 .login-overlay {
     position: fixed;
     inset: 0;
-    display: flex;
+    display: none; /* abre pelo "Entrar" do topo (openModal põe flex) */
     justify-content: center;
     align-items: center;
     padding: var(--space-lg);
@@ -6290,6 +6290,28 @@ select.input-dark {
 
 
 /* Amigos no cabeçalho, junto da conta */
+/* "Entrar" do convidado, como no O que jogar: botão de contorno, a ação de cor fica com o Sortear */
+.header-login {
+    min-height: 44px;
+    padding: 0 var(--space-md);
+    background: transparent;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+}
+.header-login[hidden] { display: none; }
+.header-login:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) {
+    .header-login:hover { border-color: var(--border-strong); }
+}
+
+.header-friends[hidden] { display: none; } /* Amigos some para o convidado (auth.js) */
+
 .header-friends {
     position: relative;
     display: inline-flex;
@@ -6472,12 +6494,13 @@ body:has(#pwa-install-banner) {
 }
 
 /* ==================== BARRA DE BAIXO (CELULAR) ==================== */
-/* Pílula flutuante com Início, Roleta, Sortear (no centro), Match e Biblioteca.
-   O item da tela atual acende e mostra o nome; os outros ficam só com o ícone.
+/* Pílula flutuante com Início, Roleta, Sortear (no centro), Match e Biblioteca, como no O que jogar:
+   só o nome; a tela atual fica forte, com fundo um degrau mais claro e um traço na cor do tipo que
+   desliza até ela (navigation.js); o Sortear, cheio de cor, é a ação.
    No computador, a navegação é pelas abas do topo. */
 :root {
-    --nav-height: 64px;
-    --nav-gap: 10px;
+    --nav-height: 52px;
+    --nav-gap: 12px;
 }
 
 .bottom-nav {
@@ -6493,131 +6516,130 @@ body:has(#pwa-install-banner) {
         padding-bottom: calc(var(--nav-height) + var(--nav-gap) * 2 + env(safe-area-inset-bottom));
     }
 
+    /* Quatro colunas iguais em volta do Sortear: ele fica no centro exato, qualquer que seja a tela */
     .bottom-nav {
         position: fixed;
-        left: calc(var(--space-sm) + env(safe-area-inset-left));
-        right: calc(var(--space-sm) + env(safe-area-inset-right));
+        left: 50%;
         bottom: calc(var(--nav-gap) + env(safe-area-inset-bottom));
+        transform: translateX(-50%);
         z-index: 950; /* acima da faixa de instalação, abaixo das janelas (1000) */
-        display: flex;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) auto repeat(2, minmax(0, 1fr));
         align-items: center;
-        justify-content: space-between;
-        gap: 2px;
+        justify-items: center;
+        gap: var(--space-xs);
+        width: min(100% - var(--space-md), 420px);
         height: var(--nav-height);
-        padding: 0 var(--space-sm);
-        background: color-mix(in srgb, var(--bg-primary) 88%, transparent);
-        -webkit-backdrop-filter: blur(18px) saturate(140%);
-        backdrop-filter: blur(18px) saturate(140%);
-        border: 1px solid var(--glass-border);
+        padding: var(--space-xs);
+        background: color-mix(in srgb, var(--bg-elevated) 92%, transparent);
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--border-default);
         border-radius: var(--radius-full);
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-    }
-
-    /* Cinco colunas iguais: o Sortear fica sempre no meio, qualquer que seja a tela */
-    .bottom-nav__item,
-    .bottom-nav__draw {
-        flex: 1 1 0;
+        box-shadow: 0 8px 24px var(--bg-deep);
     }
 
     .bottom-nav__item {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 3px;
-        min-width: 0;
-        height: 56px;
-        padding: 0;
-        background: transparent;
-        border: none;
-        border-radius: var(--radius-lg);
+        position: relative;
+        max-width: 100%;
+        min-height: 40px;
+        padding: 0 10px;
+        background: none;
+        border: 0;
+        border-radius: var(--radius-full);
         color: var(--text-tertiary);
         font: inherit;
-        cursor: pointer;
-        transition: color 0.25s var(--ease-smooth);
-    }
-
-    .bottom-nav__icon {
-        width: 24px;
-        height: 24px;
-        flex-shrink: 0;
-    }
-
-    .bottom-nav__icon--on,
-    .bottom-nav__item[aria-current="page"] .bottom-nav__icon--off {
-        display: none;
-    }
-
-    .bottom-nav__item[aria-current="page"] .bottom-nav__icon--on {
-        display: block;
-    }
-
-    .bottom-nav__label {
-        max-width: 100%;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        font-size: 0.8rem;
+        font-weight: 500;
         white-space: nowrap;
-        font-size: 0.68rem;
-        font-weight: 600;
-        line-height: 1;
-    }
-
-    /* Tela atual: ícone cheio e nome na cor de destaque */
-    .bottom-nav__item[aria-current="page"] {
-        color: var(--accent-primary);
-    }
-
-    .bottom-nav__item[aria-current="page"] .bottom-nav__label {
-        font-weight: 800;
-    }
-
-    /* Sortear: ingresso na cor do tipo, um pouco acima da barra */
-    .bottom-nav__draw {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 1px;
-        flex: 0 0 66px;
-        height: 56px;
-        margin: -22px var(--space-xs) 0;
-        background: var(--accent-primary);
-        border: none;
-        border-radius: 14px;
-        color: var(--accent-on);
         cursor: pointer;
-        /* recortes do ingresso nas laterais */
-        -webkit-mask: radial-gradient(circle 7px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat,
-                      radial-gradient(circle 7px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
-        mask: radial-gradient(circle 7px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat,
-              radial-gradient(circle 7px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
-        transition: transform 0.2s var(--ease-smooth);
+        transition: background-color var(--duration-normal) var(--ease-out),
+                    color var(--duration-normal) var(--ease-out);
     }
 
-    .bottom-nav__draw:active {
-        transform: scale(0.94);
-    }
-
-    .bottom-nav__draw-icon {
-        width: 24px;
-        height: 24px;
-    }
-
-    .bottom-nav__draw-label {
-        font-size: 0.72rem;
+    /* Cópia invisível do nome em negrito: a aba já nasce na largura do negrito, e marcar a atual
+       não mexe nas vizinhas nem no traço */
+    .bottom-nav__item::before {
+        content: attr(data-label);
+        display: block;
+        height: 0;
+        overflow: hidden;
+        visibility: hidden;
         font-weight: 700;
     }
 
-    .bottom-nav__item:focus-visible {
+    .bottom-nav__item[aria-current="page"] {
+        background: var(--bg-tertiary);
+        color: var(--text-primary);
+        font-weight: 700;
+    }
+
+    .bottom-nav__draw {
+        min-height: 40px;
+        padding: 0 var(--space-md);
+        background: var(--accent-primary);
+        border: 0;
+        border-radius: var(--radius-full);
+        color: var(--accent-on);
+        font: inherit;
+        font-size: 0.9rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform var(--duration-fast) var(--ease-out);
+    }
+
+    .bottom-nav__draw:active {
+        transform: scale(0.97);
+    }
+
+    /* Traço da aba atual: um só, que desliza até a aba nova (navigation.js põe o translateX) */
+    .bottom-nav__underline {
+        position: absolute;
+        left: 0;
+        bottom: 7px;
+        width: 16px;
+        height: 3px;
+        border-radius: 2px;
+        background: var(--accent-primary);
+        pointer-events: none;
+        transition: transform var(--duration-normal) var(--ease-out);
+    }
+
+    .bottom-nav__underline.is-instant {
+        transition: none;
+    }
+
+    .bottom-nav__item:focus-visible,
+    .bottom-nav__draw:focus-visible {
         outline: 3px solid var(--accent-primary);
         outline-offset: 2px;
     }
 
-    /* A máscara dos recortes esconderia o contorno de fora: o foco vai por dentro */
     .bottom-nav__draw:focus-visible {
-        outline: none;
-        box-shadow: inset 0 0 0 3px var(--accent-on);
+        outline-color: var(--text-primary);
     }
+}
+
+/* Reduzir movimento: o traço não viaja, aparece na aba nova (mais suave, não zero) */
+@media (max-width: 640px) and (prefers-reduced-motion: reduce) {
+    .bottom-nav__underline {
+        transition: none;
+    }
+    .bottom-nav__underline.is-moving {
+        animation: nav-underline-in var(--duration-fast) var(--ease-out);
+    }
+}
+
+@keyframes nav-underline-in {
+    from { opacity: 0; }
+}
+
+/* Celular comum (até 420px): com cinco itens, "Biblioteca" encostava na borda; letra de menu
+   (12px) e menos respiro, como no O que jogar */
+@media (max-width: 420px) {
+    .bottom-nav { gap: 0; }
+    .bottom-nav__item { padding: 0 6px; font-size: 0.75rem; }
+    .bottom-nav__draw { padding: 0 10px; font-size: 0.8rem; }
 }
 
 /* Título da tela da Biblioteca */
@@ -8572,3 +8594,55 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
     #results-area .result-item { animation: none; }
 }
 
+/* ==================== BOAS-VINDAS NO INÍCIO ==================== */
+/* Primeira visita (2026-12-02): um aviso que convida a escolher serviços e gêneros, em vez de uma
+   tela por cima do app (onboarding.js) */
+.welcome-hint {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm) 12px;
+    margin-bottom: var(--space-lg);
+    padding: 12px 6px 12px var(--space-md);
+    background: var(--bg-card);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+}
+.welcome-hint[hidden] { display: none; }
+.welcome-hint__text {
+    flex: 1;
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+.welcome-hint__go {
+    flex-shrink: 0;
+    min-height: 40px;
+    padding: 0 var(--space-md);
+    background: var(--accent-primary);
+    border: 0;
+    border-radius: var(--radius-full);
+    color: var(--accent-on);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform var(--duration-fast) var(--ease-out);
+}
+.welcome-hint__go:active { transform: scale(0.97); }
+.welcome-hint__close {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    background: none;
+    border: 0;
+    border-radius: var(--radius-full);
+    color: var(--text-tertiary);
+    cursor: pointer;
+}
+.welcome-hint__close .ph { width: 16px; height: 16px; }
+@media (hover: hover) and (pointer: fine) {
+    .welcome-hint__close:hover { color: var(--text-primary); }
+}

@@ -1,4 +1,4 @@
-import { test, expect, enterAsGuest, modal, lastDiscover, LIST, pickChip } from './support/app.js';
+import { test, expect, enterAsGuest, modal, lastDiscover, LIST, pickChip, guestReady } from './support/app.js';
 
 test.describe('sorteio', () => {
   test('abre o modal e "Sortear outro" traz título novo, sem repetir', async ({ page }) => {
@@ -158,7 +158,7 @@ test.describe('minhas plataformas', () => {
 
     // Depois de recarregar, a escolhida aparece junto dos destaques
     await page.reload();
-    await page.locator('#login-form [data-action="loginAsGuest"]').click();
+    await guestReady(page);
     await page.locator('.user-pill').click();
     await expect(page.locator('#my-providers label', { hasText: 'Pluto TV' }).locator('input')).toBeChecked();
   });
@@ -212,11 +212,10 @@ test.describe('minhas plataformas', () => {
 });
 
 test.describe('site', () => {
-  test('link direto com filtros abre o título depois de entrar', async ({ page }) => {
+  test('link direto com filtros abre o título na hora, sem tela de entrada antes', async ({ page }) => {
     await page.goto('/?tipo=tv&genero=35&titulo=tv-2');
-    await expect(modal(page)).toBeHidden();
+    await guestReady(page);
     await expect(page.locator('#input-genero')).toHaveValue('35');
-    await page.locator('#login-form [data-action="loginAsGuest"]').click();
     await expect(page.locator('#m-title')).toHaveText('Filme Dois');
     await expect(page.locator('body')).toHaveAttribute('data-theme', 'tv');
   });
@@ -256,16 +255,23 @@ test.describe('site', () => {
 });
 
 test.describe('boas-vindas', () => {
-  // Repasse da etapa 5d (2026-11-11): uma tela só, com serviços e gêneros (antes, 4 telas de apresentação)
+  // Repasse da etapa 5d (2026-11-11): uma tela só, com serviços e gêneros. Desde 2026-12-02 (como no
+  // O que jogar) ela não abre sozinha por cima do app: um aviso no Início convida a escolher.
   const firstVisit = async page => {
     await page.addInitScript(() => localStorage.removeItem('has_visited'));
-    await page.goto('/');
+    await enterAsGuest(page);
+    await expect(page.locator('#welcome-hint')).toBeVisible();
+    await expect(page.locator('#onboarding-overlay')).toBeHidden();
+  };
+  const openChoices = async page => {
+    await page.locator('#welcome-hint').getByRole('button', { name: 'Escolher' }).click();
     await expect(page.locator('#onboarding-overlay')).toBeVisible();
   };
   const saved = (page, key) => page.evaluate(k => JSON.parse(localStorage.getItem(k)), key);
 
-  test('uma tela só: serviços e gêneros escolhidos já deixam o app do seu jeito', async ({ page }) => {
+  test('o aviso abre a escolha de serviços e gêneros, que deixa o app do seu jeito', async ({ page }) => {
     await firstVisit(page);
+    await openChoices(page);
     const overlay = page.locator('#onboarding-overlay');
     await expect(overlay.locator('.onboarding-service')).toHaveCount(8);
     await expect(overlay.locator('.onboarding-genre')).toHaveCount(8);
@@ -276,45 +282,55 @@ test.describe('boas-vindas', () => {
     await overlay.getByRole('button', { name: 'Terror' }).click();
     await overlay.getByRole('button', { name: 'Continuar' }).click();
     await expect(overlay).toBeHidden();
+    await expect(page.locator('#welcome-hint')).toBeHidden();
 
     expect(await saved(page, 'my_providers')).toEqual(['8']);
     expect(await saved(page, 'taste_seed')).toEqual([27]);
     expect(await page.evaluate(() => localStorage.getItem('has_visited'))).toBe('true');
     // o filtro "Onde assistir" já vem com as suas plataformas
-    await page.locator('#login-form [data-action="loginAsGuest"]').click();
     await expect(page.locator('#input-provider')).toHaveValue('minhas');
   });
 
-  test('Pular não guarda nada', async ({ page }) => {
+  test('Pular não guarda nada e o aviso some', async ({ page }) => {
     await firstVisit(page);
+    await openChoices(page);
     await page.locator('#onboarding-overlay').getByRole('button', { name: 'Netflix' }).click();
     await page.locator('#onboarding-overlay').getByRole('button', { name: 'Pular' }).click();
     await expect(page.locator('#onboarding-overlay')).toBeHidden();
+    await expect(page.locator('#welcome-hint')).toBeHidden();
     expect(await saved(page, 'my_providers')).toBeNull();
     expect(await saved(page, 'taste_seed')).toBeNull();
     expect(await page.evaluate(() => localStorage.getItem('has_visited'))).toBe('true');
   });
 
+  test('fechar o aviso não abre nada e conta como visto', async ({ page }) => {
+    await firstVisit(page);
+    await page.locator('#welcome-hint').getByRole('button', { name: 'Fechar aviso' }).click();
+    await expect(page.locator('#welcome-hint')).toBeHidden();
+    await expect(page.locator('#onboarding-overlay')).toBeHidden();
+    expect(await page.evaluate(() => localStorage.getItem('has_visited'))).toBe('true');
+  });
+
+  test('quem já visitou não vê o aviso', async ({ page }) => {
+    await enterAsGuest(page); // a preparação dos testes marca como visitado
+    await expect(page.locator('#welcome-hint')).toBeHidden();
+  });
+
   test('os serviços entram um a um (clleancode)', async ({ page }) => {
     await firstVisit(page);
+    await openChoices(page);
     const delays = await page.locator('.onboarding-service').evaluateAll(els => els.slice(0, 3).map(el => getComputedStyle(el).animationDelay));
     expect(delays).toEqual(['0s', '0.06s', '0.12s']);
   });
 
-  // Repasse da etapa 2 (2026-11-11): quem chega pela primeira vez por um link de título via as
-  // boas-vindas por cima do título. Agora o título vem primeiro e as boas-vindas, ao fechá-lo.
-  test('pelo link de um título, as boas-vindas esperam o título fechar', async ({ page }) => {
+  // Repasse da etapa 2 (2026-11-11): quem chegava pela primeira vez por um link de título via as
+  // boas-vindas por cima dele. O aviso não cobre nada: o título abre direto.
+  test('pelo link de um título, o título abre e nada fica por cima', async ({ page }) => {
     await page.addInitScript(() => localStorage.removeItem('has_visited'));
     await page.goto('/?titulo=movie-1');
-    await page.locator('#login-form [data-action="loginAsGuest"]').click();
     await expect(modal(page)).toBeVisible();
     await expect(page.locator('#m-title')).toHaveText('Filme Um');
-    await page.waitForTimeout(800); // as boas-vindas abriam 500 ms depois de carregar
     await expect(page.locator('#onboarding-overlay')).toBeHidden();
-
-    await page.keyboard.press('Escape');
-    await expect(modal(page)).toBeHidden();
-    await expect(page.locator('#onboarding-overlay')).toBeVisible();
   });
 });
 

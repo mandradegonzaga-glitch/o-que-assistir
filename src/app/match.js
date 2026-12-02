@@ -11,7 +11,6 @@ import { session, state } from '../state/appState.js';
 import { holdAchievements, showToast } from '../ui/feedback.js';
 import { escapeHtml } from '../utils/escapeHtml.js';
 import { formatRating, joinMeta } from '../utils/format.js';
-import { enterAsGuest } from './auth.js';
 import { discoverRequest, fetchRandomPage } from './filters.js';
 import { sendInviteToFriend } from './friends.js';
 import { recordMatch, renderMatchHistory } from './matchHistory.js';
@@ -320,15 +319,8 @@ function matchJoin() {
   enterVoting({ focus: false });
 }
 
-const hasInvite = () => [INVITE_PARAM, LIVE_PARAM].some(p => new URLSearchParams(location.search).has(p));
-
-// Quem chega por um convite de Match vota direto: entra como convidado, sem tela de entrada nem
-// boas-vindas. Devolve se era um convite.
-export function enterFromMatchInvite() {
-  if (!hasInvite()) return false;
-  if (!session.currentUser) enterAsGuest();
-  return true;
-}
+// Quem chega por um convite de Match vota direto, sem o aviso de boas-vindas no caminho
+export const isMatchInvite = () => [INVITE_PARAM, LIVE_PARAM].some(p => new URLSearchParams(location.search).has(p));
 
 // Link recebido: convite para votar, ou resposta com o resultado pronto
 export async function openMatchFromUrl() {

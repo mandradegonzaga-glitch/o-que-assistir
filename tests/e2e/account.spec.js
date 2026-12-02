@@ -1,4 +1,4 @@
-import { test, expect, openApp, modal, openLibrary } from './support/app.js';
+import { test, expect, openApp, modal, openLibrary, guestReady } from './support/app.js';
 
 test.use({ logged: true });
 
@@ -173,11 +173,12 @@ test.describe('deletar conta', () => {
     await expect(page.locator('#user-display')).toHaveText('Pessoa Teste');
   });
 
-  test('sucesso chama a função e volta para o login', async ({ page }) => {
+  test('sucesso chama a função e volta ao app como convidado', async ({ page }) => {
     await openApp(page);
     await deleteAccount(page);
     await expect(page.locator('#toast')).toHaveText(/deletada com sucesso/);
-    await expect(page.locator('#login-overlay')).toBeVisible();
+    await expect(page.locator('#login-overlay')).toBeHidden();
+    await guestReady(page);
     expect(await page.evaluate(() => window.__functionCalls)).toEqual(['delete-account']);
   });
 });

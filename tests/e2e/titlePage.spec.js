@@ -1,9 +1,9 @@
-import { test, expect, modal } from './support/app.js';
+import { test, expect, modal, guestReady } from './support/app.js';
 
 // Convidado não fica salvo entre aberturas: o link do título abre depois de entrar
 const openTitle = async (page, ref) => {
   await page.goto(`/?titulo=${ref}`);
-  await page.locator('#login-form [data-action="loginAsGuest"]').click();
+  await guestReady(page);
 };
 
 // Página do título (etapa 2 do redesign): ações em ícones, abas e "Parecidos"

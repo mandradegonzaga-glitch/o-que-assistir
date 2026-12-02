@@ -1,5 +1,5 @@
 // Abertura do app (volta à etapa 1 do repasse com o clleancode, 2026-11-11)
-import { test, expect } from './support/app.js';
+import { test, expect, guestReady } from './support/app.js';
 
 const splash = page => page.locator('#splash');
 
@@ -18,7 +18,7 @@ test.describe('abertura', () => {
     const top = splash(page).locator('.splash__card').nth(3);
     await expect.poll(() => top.evaluate(el => new DOMMatrix(getComputedStyle(el).transform).f), { timeout: 2000 }).toBeLessThan(-100);
     await expect(splash(page)).toHaveCount(0, { timeout: 3000 }); // some sozinha
-    await expect(page.locator('#login-form [data-action="loginAsGuest"]')).toBeVisible();
+    await guestReady(page); // por baixo, o app já está aberto como convidado
 
     await page.evaluate(() => sessionStorage.setItem('splash_seen', '1')); // a sessão já viu
     await page.reload();

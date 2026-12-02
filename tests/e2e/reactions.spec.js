@@ -1,4 +1,4 @@
-import { test, expect, enterAsGuest, modal, openApp, openLibraryTab } from './support/app.js';
+import { test, expect, enterAsGuest, modal, openApp, openLibraryTab, guestReady } from './support/app.js';
 
 const reactions = page => page.locator('#m-reactions');
 const reaction = (page, label) => reactions(page).getByRole('button', { name: label });
@@ -42,7 +42,7 @@ test.describe('reações rápidas', () => {
     expect((await item.locator('img.title-reaction').boundingBox()).width).toBeLessThan(40);
 
     await page.reload();
-    await page.locator('#login-form [data-action="loginAsGuest"]').click();
+    await guestReady(page);
     await openLibraryTab(page, 'vistos');
     await page.locator('#library-content .library-item__open').first().click();
     await expect(reaction(page, 'Ri muito')).toHaveAttribute('aria-pressed', 'true');

@@ -1,5 +1,5 @@
 // Etapa 3 do redesign: barra de baixo no celular, Biblioteca em tela própria e "Continue assistindo" no Início
-import { test, expect, enterAsGuest, modal } from './support/app.js';
+import { test, expect, enterAsGuest, modal, guestReady } from './support/app.js';
 
 const phone = { width: 390, height: 844 };
 
@@ -38,6 +38,22 @@ test.describe('barra de baixo (celular)', () => {
     await expect(page).not.toHaveURL(/modo=/);
   });
 
+  // Barra do O que jogar (2026-12-02): um traço na cor do tipo, centrado embaixo da aba atual,
+  // que acompanha a troca de tela
+  test('o traço da aba atual fica centrado embaixo dela e vai junto ao trocar de tela', async ({ page }) => {
+    await enterAsGuest(page);
+    const offset = async (id) => page.evaluate((id) => {
+      const tab = document.getElementById(id).getBoundingClientRect();
+      const line = document.querySelector('.bottom-nav__underline').getBoundingClientRect();
+      return Math.abs((line.left + line.width / 2) - (tab.left + tab.width / 2));
+    }, id);
+    await expect.poll(() => offset('nav-discover')).toBeLessThanOrEqual(1);
+    await page.locator('#nav-match').click();
+    await expect.poll(() => offset('nav-match')).toBeLessThanOrEqual(1);
+    await page.locator('#nav-library').click();
+    await expect.poll(() => offset('nav-library')).toBeLessThanOrEqual(1);
+  });
+
   test('o Sortear do meio fica no centro em qualquer tela e sorteia de onde estiver', async ({ page }) => {
     await enterAsGuest(page);
     const center = async () => {
@@ -73,7 +89,7 @@ test.describe('Biblioteca em tela própria', () => {
     await expect(page.getByRole('heading', { name: 'Biblioteca', level: 2 })).toBeVisible();
 
     await page.reload();
-    await page.locator('#login-form [data-action="loginAsGuest"]').click();
+    await guestReady(page);
     await expect(page.locator('#view-library')).toBeVisible();
     await expect(page.locator('#tab-mode-library')).toHaveAttribute('aria-selected', 'true');
   });

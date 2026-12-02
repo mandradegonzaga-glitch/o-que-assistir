@@ -1,4 +1,4 @@
-import { test, expect, enterAsGuest, modal, openLibrary, openLibraryTab, showTop10 } from './support/app.js';
+import { test, expect, enterAsGuest, modal, openLibrary, openLibraryTab, showTop10, guestReady } from './support/app.js';
 
 const openFirst = async page => {
   await showTop10(page);
@@ -7,6 +7,34 @@ const openFirst = async page => {
 };
 
 test.describe('convidado', () => {
+  // Como no O que jogar (2026-12-02): sem conta, o app abre direto no conteúdo; entrar é opcional
+  test('sem conta, abre direto no app, sem tela de entrada nem boas-vindas por cima', async ({ page }) => {
+    await page.goto('/');
+    await guestReady(page);
+    await expect(page.locator('#login-overlay')).toBeHidden();
+    await expect(page.locator('#view-discover')).toBeVisible();
+    await expect(page.locator('#toast')).not.toHaveText(/Convidado/);
+  });
+
+  test('"Entrar" no topo abre a entrada; "Agora não" e Esc voltam ao app', async ({ page }) => {
+    await enterAsGuest(page);
+    await page.locator('#btn-login').click();
+    await expect(page.locator('#login-overlay')).toBeVisible();
+    await expect(page.locator('#login-email')).toBeVisible();
+    await page.locator('#login-form').getByRole('button', { name: 'Agora não' }).click();
+    await expect(page.locator('#login-overlay')).toBeHidden();
+
+    await page.locator('#btn-login').click();
+    await page.locator('#register-tab').click();
+    await page.locator('#register-form').getByRole('button', { name: 'Agora não' }).click();
+    await expect(page.locator('#login-overlay')).toBeHidden();
+
+    await page.locator('#btn-login').click();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#login-overlay')).toBeHidden();
+    await expect(page.locator('#btn-login')).toBeFocused(); // o foco volta para quem abriu
+  });
+
   test('lista e vistos continuam depois de recarregar', async ({ page }) => {
     // Meio-dia: de madrugada, "Madrugador" apareceria antes de "Iniciante"
     await page.clock.setFixedTime(new Date(2026, 10, 3, 12, 0));
@@ -23,7 +51,7 @@ test.describe('convidado', () => {
     await expect(modal(page)).toBeHidden();
 
     await page.reload();
-    await page.locator('#login-form [data-action="loginAsGuest"]').click();
+    await guestReady(page);
     await expect(page.locator('#library-content .library-item')).toHaveCount(1);
     await openLibraryTab(page, 'vistos');
     await expect(page.locator('#library-content .library-item')).toHaveCount(1);
@@ -50,7 +78,7 @@ test.describe('convidado', () => {
     await page.locator('#roulette-input').fill('Duna');
     await page.locator('#roulette-input').press('Enter');
     await page.reload();
-    await page.locator('#login-form [data-action="loginAsGuest"]').click();
+    await guestReady(page);
     await expect(page.locator('.pool-tag')).toContainText('Duna');
   });
 
@@ -61,7 +89,7 @@ test.describe('convidado', () => {
     await expect(page.locator('#level-xp')).toContainText('5 XP');
 
     await page.reload();
-    await page.locator('#login-form [data-action="loginAsGuest"]').click();
+    await guestReady(page);
     await page.locator('.user-pill').click();
     await expect(page.locator('#level-xp')).toContainText('5 XP');
   });

@@ -1,5 +1,5 @@
 // Etapa 5a do redesign: no celular as janelas viram gavetas (sobem de baixo, fecham puxando para baixo)
-import { test, expect, enterAsGuest, modal, showTop10 } from './support/app.js';
+import { test, expect, modal, openApp, showTop10 } from './support/app.js';
 
 const phone = { width: 390, height: 844 };
 const friends = page => page.locator('#modal-friends');
@@ -11,6 +11,7 @@ async function waitSheetSettled(page) {
   await expect.poll(() => friendsSheet(page).evaluate(el => getComputedStyle(el).transform)).toMatch(/none|matrix\(1, 0, 0, 1, 0, 0\)/);
 }
 
+// Amigos pede conta (o convidado não tem o botão, 2026-12-02): estes testes entram com uma
 async function openFriends(page) {
   await page.locator('#btn-friends').click();
   await expect(friends(page)).toBeVisible();
@@ -37,10 +38,10 @@ async function dragHandle(page, dy, { steps = 8, holdMs = 0 } = {}) {
 }
 
 test.describe('gavetas no celular', () => {
-  test.use({ viewport: phone });
+  test.use({ viewport: phone, logged: true });
 
   test('a janela encosta embaixo, com cantos de cima arredondados e a alça', async ({ page }) => {
-    await enterAsGuest(page);
+    await openApp(page);
     await openFriends(page);
     const box = await friendsSheet(page).boundingBox();
     expect(Math.round(box.y + box.height)).toBe(phone.height);
@@ -51,7 +52,7 @@ test.describe('gavetas no celular', () => {
   });
 
   test('puxar pouco e segurar: a gaveta volta; puxar bastante: fecha', async ({ page }) => {
-    await enterAsGuest(page);
+    await openApp(page);
     await openFriends(page);
     await dragHandle(page, 40, { holdMs: 200 });
     await expect(friends(page)).toBeVisible();
@@ -63,14 +64,14 @@ test.describe('gavetas no celular', () => {
   });
 
   test('um peteleco curto e rápido também fecha', async ({ page }) => {
-    await enterAsGuest(page);
+    await openApp(page);
     await openFriends(page);
     await dragHandle(page, 60, { steps: 2 });
     await expect(friends(page)).toBeHidden();
   });
 
   test('durante o arraste a gaveta acompanha o dedo e o fundo clareia junto', async ({ page }) => {
-    await enterAsGuest(page);
+    await openApp(page);
     await openFriends(page);
     const box = await page.locator('#modal-friends .sheet-handle').boundingBox();
     const x = box.x + box.width / 2, y = box.y + box.height / 2;
@@ -88,7 +89,7 @@ test.describe('gavetas no celular', () => {
   });
 
   test('Esc e "Fechar" também fecham', async ({ page }) => {
-    await enterAsGuest(page);
+    await openApp(page);
     await openFriends(page);
     await page.keyboard.press('Escape');
     await expect(friends(page)).toBeHidden();
@@ -99,7 +100,7 @@ test.describe('gavetas no celular', () => {
   });
 
   test('a página do título vira gaveta e as abas continuam grudando no alto', async ({ page }) => {
-    await enterAsGuest(page);
+    await openApp(page);
     await showTop10(page);
     await page.locator('#results-area .result-item').first().click();
     await expect(modal(page)).toBeVisible();
@@ -113,13 +114,17 @@ test.describe('gavetas no celular', () => {
   });
 });
 
+test.describe('no computador', () => {
+  test.use({ logged: true });
+
 test('no computador continua janela no centro, sem alça', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await enterAsGuest(page);
+  await openApp(page);
   await openFriends(page);
   await expect(page.locator('#modal-friends .sheet-handle')).toBeHidden();
   const box = await friendsSheet(page).boundingBox();
   expect(Math.abs(box.x + box.width / 2 - 640)).toBeLessThan(2);
   await page.keyboard.press('Escape');
   await expect(friends(page)).toBeHidden();
+});
 });

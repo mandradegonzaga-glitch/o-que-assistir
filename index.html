@@ -49,7 +49,7 @@
         <p class="splash__brand">O que assistir?</p>
     </div>
     <!-- LOGIN OVERLAY -->
-    <div class="login-overlay" id="login-overlay">
+    <div class="login-overlay" id="login-overlay"> <!-- abre pelo "Entrar" do topo (auth.js) -->
         <div class="login-box" role="dialog" aria-modal="true" aria-labelledby="login-title" tabindex="-1">
             <div class="login-logo">
                 <h1 id="login-title">
@@ -78,10 +78,7 @@
                 </div>
                 <button type="button" class="link-button" data-action="esqueceuSenha">Esqueceu sua senha?</button>
                 <button class="btn-login" data-action="loginUser" aria-label="Fazer login">Entrar</button>
-                <button class="btn-guest" data-action="loginAsGuest" aria-label="Entrar como convidado sem criar conta">
-                    <svg class="ph icon" data-icon="user" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z"/></svg>
-                    Entrar como convidado
-                </button>
+                <button type="button" class="btn-guest" data-action="closeLogin">Agora não</button>
             </div>
 
             <!-- REGISTER FORM -->
@@ -107,10 +104,7 @@
                     <input type="password" id="register-confirm" name="confirm-password" placeholder="Digite a senha novamente" aria-required="true" autocomplete="new-password">
                 </div>
                 <button class="btn-login" data-action="registerUser" aria-label="Criar nova conta">Criar conta</button>
-                <button class="btn-guest" data-action="loginAsGuest" aria-label="Entrar como convidado sem criar conta">
-                    <svg class="ph icon" data-icon="user" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z"/></svg>
-                    Entrar como convidado
-                </button>
+                <button type="button" class="btn-guest" data-action="closeLogin">Agora não</button>
             </div>
         </div>
     </div>
@@ -125,6 +119,7 @@
                 </h1>
             </div>
             <div class="header-actions">
+                <button type="button" id="btn-login" class="header-login" data-action="openLogin" hidden>Entrar</button>
                 <button type="button" class="user-pill" data-action="abrirPerfil" aria-haspopup="dialog" aria-describedby="user-pill-hint">
                     <span class="avatar" id="user-avatar" aria-hidden="true">?</span>
                     <span class="user-name" id="user-display">Convidado</span>
@@ -160,6 +155,12 @@
         </div>
 
         <div id="view-discover" role="tabpanel" aria-labelledby="tab-mode-discover">
+            <!-- Primeira visita (onboarding.js): um aviso que convida, em vez de uma tela por cima -->
+            <aside id="welcome-hint" class="welcome-hint" aria-label="Boas-vindas" hidden>
+                <p class="welcome-hint__text">Conte onde você assiste e o que curte, e o app já começa do seu jeito.</p>
+                <button type="button" class="welcome-hint__go" data-action="openOnboarding">Escolher</button>
+                <button type="button" class="welcome-hint__close" data-action="dismissWelcome" aria-label="Fechar aviso"><span data-ph="x" data-weight="bold" aria-hidden="true"></span></button>
+            </aside>
             <!-- Achar um título: busca, Top 10 e Lançamentos, com os resultados logo abaixo -->
             <section class="home-search" aria-label="Buscar títulos">
                 <div class="input-wrapper direct-search-row">
@@ -623,7 +624,7 @@
 
                 <div id="friends-guest" hidden>
                     <h2 class="panel-title panel-title--large"><svg class="ph icon icon-28 text-accent" data-icon="users-three" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M168,144a40,40,0,1,1-40-40A40,40,0,0,1,168,144ZM64,56A32,32,0,1,0,96,88,32,32,0,0,0,64,56Zm128,0a32,32,0,1,0,32,32A32,32,0,0,0,192,56Z" opacity="0.2"/><path d="M244.8,150.4a8,8,0,0,1-11.2-1.6A51.6,51.6,0,0,0,192,128a8,8,0,0,1,0-16,24,24,0,1,0-23.24-30,8,8,0,1,1-15.5-4A40,40,0,1,1,219,117.51a67.94,67.94,0,0,1,27.43,21.68A8,8,0,0,1,244.8,150.4ZM190.92,212a8,8,0,1,1-13.85,8,57,57,0,0,0-98.15,0,8,8,0,1,1-13.84-8,72.06,72.06,0,0,1,33.74-29.92,48,48,0,1,1,58.36,0A72.06,72.06,0,0,1,190.92,212ZM128,176a32,32,0,1,0-32-32A32,32,0,0,0,128,176ZM72,120a8,8,0,0,0-8-8A24,24,0,1,1,87.24,82a8,8,0,1,0,15.5-4A40,40,0,1,0,37,117.51,67.94,67.94,0,0,0,9.6,139.19a8,8,0,1,0,12.8,9.61A51.6,51.6,0,0,1,64,128,8,8,0,0,0,72,120Z"/></svg> Amigos</h2>
-                    <p class="panel-hint text-center">Crie uma conta para adicionar amigos, ver o que cada um assistiu e chamar para um Match. Saia do modo convidado e toque em “Criar conta”.</p>
+                    <p class="panel-hint text-center">Crie uma conta para adicionar amigos, ver o que cada um assistiu e chamar para um Match. Toque em “Entrar”, no topo, e depois em “Criar conta”.</p>
                 </div>
                 <p id="friends-unavailable" class="panel-hint text-center" hidden>Amigos indisponíveis no momento. Tente de novo mais tarde.</p>
 
@@ -1379,30 +1380,14 @@
 
     <!-- Barra de navegação do celular (no computador ficam as abas do topo) -->
     <nav class="bottom-nav" aria-label="Navegação principal">
-        <button type="button" id="nav-discover" class="bottom-nav__item" data-action="switchMode" data-arg="discover" aria-current="page">
-            <svg data-icon="house" class="ph bottom-nav__icon bottom-nav__icon--off" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z"/></svg>
-            <svg data-icon="house" class="ph bottom-nav__icon bottom-nav__icon--on" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,0-4,4v52a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a16,16,0,0,1,4.69-11.31l80-80a16,16,0,0,1,22.62,0l80,80A16,16,0,0,1,224,120Z"/></svg>
-            <span class="bottom-nav__label">Início</span>
-        </button>
-        <button type="button" id="nav-roulette" class="bottom-nav__item" data-action="switchMode" data-arg="roulette">
-            <svg data-icon="roulette" class="ph bottom-nav__icon bottom-nav__icon--off" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><circle cx="128" cy="146" r="82"/><path d="M128.0,64.0L128.0,228.0M199.0,105.0L57.0,187.0M199.0,187.0L57.0,105.0"/></g><circle cx="128" cy="146" r="14"/><path d="M108,26h40l-20,34Z" stroke="currentColor" stroke-width="8.0" stroke-linejoin="round"/></svg>
-            <svg data-icon="roulette" class="ph bottom-nav__icon bottom-nav__icon--on" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M128,146L128.0,64.0A82,82 0 0 1 199.0,105.0Z" opacity="0.2"/><path d="M128,146L199.0,187.0A82,82 0 0 1 128.0,228.0Z" opacity="0.2"/><path d="M128,146L57.0,187.0A82,82 0 0 1 57.0,105.0Z" opacity="0.2"/><g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><circle cx="128" cy="146" r="82"/><path d="M128.0,64.0L128.0,228.0M199.0,105.0L57.0,187.0M199.0,187.0L57.0,105.0"/></g><circle cx="128" cy="146" r="14"/><path d="M108,26h40l-20,34Z" stroke="currentColor" stroke-width="8.0" stroke-linejoin="round"/></svg>
-            <span class="bottom-nav__label">Roleta</span>
-        </button>
-        <button type="button" id="nav-sortear" class="bottom-nav__draw" data-action="sortearFilme" aria-label="Sortear agora">
-            <svg data-icon="shuffle" class="ph bottom-nav__draw-icon" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M240.49,175.51a12,12,0,0,1,0,17l-24,24a12,12,0,0,1-17-17L203,196h-2.09a76.17,76.17,0,0,1-61.85-31.83L97.38,105.78A52.1,52.1,0,0,0,55.06,84H32a12,12,0,0,1,0-24H55.06a76.17,76.17,0,0,1,61.85,31.83l41.71,58.39A52.1,52.1,0,0,0,200.94,172H203l-3.52-3.51a12,12,0,0,1,17-17Zm-95.62-72.62a12,12,0,0,0,16.93-1.13A52,52,0,0,1,200.94,84H203l-3.52,3.51a12,12,0,0,0,17,17l24-24a12,12,0,0,0,0-17l-24-24a12,12,0,0,0-17,17L203,60h-2.09a76,76,0,0,0-57.2,26A12,12,0,0,0,144.87,102.89Zm-33.74,50.22a12,12,0,0,0-16.93,1.13A52,52,0,0,1,55.06,172H32a12,12,0,0,0,0,24H55.06a76,76,0,0,0,57.2-26A12,12,0,0,0,111.13,153.11Z"/></svg>
-            <span class="bottom-nav__draw-label" aria-hidden="true">Sortear</span>
-        </button>
-        <button type="button" id="nav-match" class="bottom-nav__item" data-action="switchMode" data-arg="match">
-            <svg data-icon="heart" class="ph bottom-nav__icon bottom-nav__icon--off" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M178,40c-20.65,0-38.73,8.88-50,23.89C116.73,48.88,98.65,40,78,40a62.07,62.07,0,0,0-62,62c0,70,103.79,126.66,108.21,129a8,8,0,0,0,7.58,0C136.21,228.66,240,172,240,102A62.07,62.07,0,0,0,178,40ZM128,214.8C109.74,204.16,32,155.69,32,102A46.06,46.06,0,0,1,78,56c19.45,0,35.78,10.36,42.6,27a8,8,0,0,0,14.8,0c6.82-16.67,23.15-27,42.6-27a46.06,46.06,0,0,1,46,46C224,155.61,146.24,204.15,128,214.8Z"/></svg>
-            <svg data-icon="heart" class="ph bottom-nav__icon bottom-nav__icon--on" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M240,102c0,70-103.79,126.66-108.21,129a8,8,0,0,1-7.58,0C119.79,228.66,16,172,16,102A62.07,62.07,0,0,1,78,40c20.65,0,38.73,8.88,50,23.89C139.27,48.88,157.35,40,178,40A62.07,62.07,0,0,1,240,102Z"/></svg>
-            <span class="bottom-nav__label">Match</span>
-        </button>
-        <button type="button" id="nav-library" class="bottom-nav__item" data-action="switchMode" data-arg="library">
-            <svg data-icon="books" class="ph bottom-nav__icon bottom-nav__icon--off" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M231.65,194.55,198.46,36.75a16,16,0,0,0-19-12.39L132.65,34.42a16.08,16.08,0,0,0-12.3,19l33.19,157.8A16,16,0,0,0,169.16,224a16.25,16.25,0,0,0,3.38-.36l46.81-10.06A16.09,16.09,0,0,0,231.65,194.55ZM136,50.15c0-.06,0-.09,0-.09l46.8-10,3.33,15.87L139.33,66Zm6.62,31.47,46.82-10.05,3.34,15.9L146,97.53Zm6.64,31.57,46.82-10.06,13.3,63.24-46.82,10.06ZM216,197.94l-46.8,10-3.33-15.87L212.67,182,216,197.85C216,197.91,216,197.94,216,197.94ZM104,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V48A16,16,0,0,0,104,32ZM56,48h48V64H56Zm0,32h48v96H56Zm48,128H56V192h48v16Z"/></svg>
-            <svg data-icon="books" class="ph bottom-nav__icon bottom-nav__icon--on" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M231.65,194.55,198.46,36.75a16,16,0,0,0-19-12.39L132.65,34.42a16.08,16.08,0,0,0-12.3,19l33.19,157.8A16,16,0,0,0,169.16,224a16.25,16.25,0,0,0,3.38-.36l46.81-10.06A16.09,16.09,0,0,0,231.65,194.55ZM136,50.15c0-.06,0-.09,0-.09l46.8-10,3.33,15.87L139.33,66Zm10,47.38-3.35-15.9,46.82-10.06,3.34,15.9Zm70,100.41-46.8,10-3.33-15.87L212.67,182,216,197.85C216,197.91,216,197.94,216,197.94ZM104,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V48A16,16,0,0,0,104,32ZM56,48h48V64H56Zm48,160H56V192h48v16Z"/></svg>
-            <span class="bottom-nav__label">Biblioteca</span>
-        </button>
+        <!-- Como no O que jogar: só o nome; a tela atual fica forte, com um traço na cor do tipo
+             que desliza até ela (navigation.js). data-label = o texto, para a aba já nascer na largura do negrito -->
+        <button type="button" id="nav-discover" class="bottom-nav__item" data-action="switchMode" data-arg="discover" data-label="Início" aria-current="page">Início</button>
+        <button type="button" id="nav-roulette" class="bottom-nav__item" data-action="switchMode" data-arg="roulette" data-label="Roleta">Roleta</button>
+        <button type="button" id="nav-sortear" class="bottom-nav__draw" data-action="sortearFilme">Sortear</button>
+        <button type="button" id="nav-match" class="bottom-nav__item" data-action="switchMode" data-arg="match" data-label="Match">Match</button>
+        <button type="button" id="nav-library" class="bottom-nav__item" data-action="switchMode" data-arg="library" data-label="Biblioteca">Biblioteca</button>
+        <span class="bottom-nav__underline" aria-hidden="true"></span>
     </nav>
 
     <script>
