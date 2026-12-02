@@ -126,7 +126,7 @@ Use este documento para verificar se todas as funcionalidades estão funcionando
 ## 4. AÇÕES PRINCIPAIS
 
 ### 4.1 Sortear Filme
-- [ ] Botão "✨ Sortear Agora"
+- [ ] Botão "✨ Sortear agora"
 - [ ] Mostra "⏳ Buscando..." enquanto carrega
 - [ ] Aplica todos os filtros selecionados
 - [ ] Sorteia aleatório entre resultados

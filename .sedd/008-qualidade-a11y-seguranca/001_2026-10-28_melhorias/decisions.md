@@ -700,3 +700,16 @@ Regras combinadas: cada etapa numa branch `redesign/etapa-N`, com commit e envio
 **Alternativas consideradas:**
 - Grafite (cinza neutro) → a própria lista do unslop chama de "cara de template".
 - Juntar os 137 brancos/pretos translúcidos em tokens → troca texto por texto sem ganho; ficaram só as cores com significado.
+
+## D001-060 — Cor "clean" e uma letra só, como no O que jogar
+
+**Data:** 2026-12-02 · **Tarefa:** T001-149
+
+**Decisão (aprovada pelo usuário):**
+- Fundo grafite neutro no lugar do azul-noite (revoga a escolha de 2026-11-10): o O que jogar mostrou que, com a tela neutra, os pôsteres e os botões ganham destaque e o app parece mais profissional.
+- O destaque continua trocando com o tipo (filme amarelo, série turquesa, dorama rosa), mas só no que se aperta ou está escolhido; o ingresso do logo também (o usuário pediu de volta ao vê-lo cinza).
+- Big Shoulders só na marca e nos momentos; o resto na fonte do texto.
+
+**Alternativas consideradas:**
+- Um destaque só (amarelo) em tudo → recusado: o usuário quer a cor mudando com o tipo.
+- Manter o azul-noite e só tirar o excesso de amarelo → o tom do fundo também competia com os pôsteres.

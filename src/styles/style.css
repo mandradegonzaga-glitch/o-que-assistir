@@ -7,13 +7,13 @@
 :root {
     color-scheme: dark; /* controles nativos, barras de rolagem e autofill no tema escuro */
 
-    /* Fundo azul-noite (DESIGN.md). Do mais fundo (sombras, véus) ao mais alto */
-    --bg-deep: #0c0f17;
-    --bg-primary: #10141f;
-    --bg-secondary: #151a28;
-    --bg-tertiary: #1a1f2f;
-    --bg-card: #1c2234;
-    --bg-elevated: #232b42;
+    /* Fundo grafite neutro (DESIGN.md): a cor fica com os pôsteres e os botões. Do mais fundo ao mais alto */
+    --bg-deep: #0b0c0e;
+    --bg-primary: #111214;
+    --bg-secondary: #17181b;
+    --bg-tertiary: #1d1f23;
+    --bg-card: #202226;
+    --bg-elevated: #272a2f;
 
     /* Glass Effect */
     --glass-bg: color-mix(in srgb, var(--bg-card) 70%, transparent);
@@ -41,7 +41,7 @@
     --accent-primary: var(--type-movie);
     --accent-hover: #ffd873;
     --accent-text: var(--accent-primary);   /* accent usado como cor de texto no fundo escuro */
-    --accent-on: #111520;     /* cor de texto sobre fundo accent */
+    --accent-on: #111214;     /* cor de texto sobre fundo accent */
     --accent-gold: var(--type-movie);
     --accent-success: #22c55e;
 
@@ -190,8 +190,7 @@ body::after {
     left: 0;
     width: 100%;
     height: 100%;
-    background: radial-gradient(ellipse at 30% 0%, color-mix(in srgb, var(--accent-primary) 6%, transparent) 0%, transparent 50%),
-                radial-gradient(ellipse at 100% 100%, color-mix(in srgb, var(--accent-gold) 4%, transparent) 0%, transparent 40%);
+    background: none;
     pointer-events: none;
     z-index: -1;
     will-change: background;
@@ -222,7 +221,8 @@ body::after {
 /* ==================== TYPOGRAPHY ==================== */
 h1, h2, h3, h4, h5, h6 {
     font-weight: 700;
-    letter-spacing: var(--letter-spacing-tight);
+    /* Espaçamento negativo só nos títulos grandes (.section-title, .modal-title, .view-title): nos pequenos aperta demais */
+    letter-spacing: var(--letter-spacing-normal);
     line-height: 1.2;
     text-wrap: balance; /* sem palavra sozinha na última linha */
 }
@@ -255,10 +255,11 @@ header {
     font-size: 1.5rem;
     font-weight: 800;
     letter-spacing: var(--letter-spacing-tight);
-    color: var(--accent-text);
+    color: var(--text-primary);
 }
 
 .logo h1 .icon-logo {
+    color: var(--accent-text); /* o ingresso da marca é o toque de cor do topo: troca com o tipo; o nome fica branco */
     width: 28px;
     height: 28px;
     flex-shrink: 0;
@@ -345,8 +346,8 @@ header {
 
 @media (hover: hover) and (pointer: fine) {
     .logout-btn:hover {
-        border-color: var(--accent-primary);
-        color: var(--accent-text);
+        border-color: var(--border-strong);
+        color: var(--text-primary);
     }
 }
 
@@ -438,10 +439,10 @@ header {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: color-mix(in srgb, var(--accent-primary) 15%, transparent);
-    border: 1px solid color-mix(in srgb, var(--accent-primary) 30%, transparent);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
     border-radius: var(--radius-full);
-    color: var(--accent-text);
+    color: var(--text-primary);
     font-size: 0.8rem;
     font-weight: 700;
 }
@@ -492,7 +493,7 @@ header {
     padding: 0 var(--space-xs);
     background: none;
     border: none;
-    color: var(--accent-primary);
+    color: var(--text-secondary);
     font: inherit;
     font-size: 0.9rem;
     font-weight: 700;
@@ -593,7 +594,7 @@ header {
 
 @media (hover: hover) and (pointer: fine) {
     .home-card.home-card--wide:hover {
-        border-color: color-mix(in srgb, var(--accent-primary) 45%, transparent);
+        border-color: var(--border-strong);
     }
 }
 
@@ -667,15 +668,12 @@ header {
 }
 
 .home-card__kind {
-    color: var(--accent-primary);
+    color: var(--text-tertiary);
     font-size: 0.75rem;
     font-weight: 700;
 }
 
 /* Cada indicação na cor do próprio tipo */
-.home-card--pick[data-kind="movie"] .home-card__kind { color: var(--type-movie); }
-.home-card--pick[data-kind="tv"] .home-card__kind { color: var(--type-tv); }
-.home-card--pick[data-kind="dorama"] .home-card__kind { color: var(--type-dorama); }
 
 .home-card__title {
     display: -webkit-box;
@@ -732,7 +730,7 @@ header {
 
     @media (hover: hover) and (pointer: fine) {
         .home-card.home-card--pick:hover {
-            border-color: color-mix(in srgb, var(--accent-primary) 45%, transparent);
+            border-color: var(--border-strong);
         }
     }
 
@@ -1104,7 +1102,7 @@ header {
 
 @media (hover: hover) and (pointer: fine) {
     .fun-mode:hover {
-        border-color: var(--accent-primary);
+        border-color: var(--border-strong);
     }
 }
 
@@ -1156,7 +1154,7 @@ header {
 
 .battle__stage {
     margin: var(--space-xs) 0 var(--space-sm);
-    color: var(--accent-primary);
+    color: var(--text-secondary);
     font-weight: 700;
 }
 
@@ -1237,7 +1235,7 @@ header {
 
 @media (hover: hover) and (pointer: fine) {
     .battle__fighter:hover {
-        border-color: var(--accent-primary);
+        border-color: var(--border-strong);
     }
 }
 
@@ -1433,7 +1431,7 @@ header {
 }
 
 .blind__facts li:first-child {
-    color: var(--accent-primary);
+    color: var(--text-primary);
 }
 
 .blind__overview {
@@ -1535,9 +1533,9 @@ header {
     gap: var(--space-sm);
     padding: var(--space-md) var(--space-lg);
     background: transparent;
-    border: 1px solid var(--accent-primary);
+    border: 1px solid var(--border-strong);
     border-radius: var(--radius-md);
-    color: var(--accent-text);
+    color: var(--text-primary);
     font-family: var(--font-family);
     font-size: 0.95rem;
     font-weight: 600;
@@ -1553,7 +1551,7 @@ header {
 
 @media (hover: hover) and (pointer: fine) {
     .btn-outline:hover {
-        background: color-mix(in srgb, var(--accent-primary) 10%, transparent);
+        background: var(--bg-elevated);
     }
 }
 
@@ -1611,14 +1609,14 @@ header {
 
 @media (hover: hover) and (pointer: fine) {
     .btn-history:hover {
-        border-color: var(--accent-primary);
-        color: var(--accent-text);
+        border-color: var(--border-strong);
+        color: var(--text-primary);
     }
 }
 
 .history-count {
     padding: 2px 12px;
-    background: var(--accent-primary);
+    background: var(--bg-elevated);
     border-radius: var(--radius-full);
     color: var(--accent-on);
     font-size: 0.75rem;
@@ -1662,7 +1660,7 @@ header {
 
 @media (hover: hover) and (pointer: fine) {
     .result-item:hover img {
-        border-color: color-mix(in srgb, var(--accent-primary) 50%, transparent);
+        border-color: var(--border-strong);
     }
 }
 
@@ -1696,9 +1694,9 @@ header {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--accent-primary);
+    background: color-mix(in srgb, var(--bg-deep) 82%, transparent);
     border-radius: var(--radius-full);
-    color: var(--accent-on);
+    color: var(--text-primary);
     font-size: 0.7rem;
     font-weight: 700;
     box-shadow: var(--shadow-md);
@@ -1753,8 +1751,8 @@ header {
 .poster-badges .poster-badge { position: static; }
 
 .poster-badge--premiere {
-    background: var(--accent-primary);
-    color: var(--accent-on);
+    background: color-mix(in srgb, var(--bg-deep) 82%, transparent);
+    color: var(--text-primary);
 }
 
 /* Já visto: verde, o estado bom (DESIGN.md) */
@@ -2076,7 +2074,7 @@ button.roulette-center:focus-visible {
 .login-logo h1 {
     font-size: 2.5rem;
     margin-bottom: var(--space-sm);
-    background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover));
+    background: none;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -2198,8 +2196,8 @@ button.roulette-center:focus-visible {
 
 @media (hover: hover) and (pointer: fine) {
     .btn-guest:hover {
-        border-color: var(--accent-gold);
-        color: var(--accent-gold);
+        border-color: var(--border-strong);
+        color: var(--text-primary);
     }
 }
 
@@ -2207,10 +2205,10 @@ button.roulette-center:focus-visible {
     display: none;
     padding: var(--space-md);
     margin-bottom: var(--space-md);
-    background: color-mix(in srgb, var(--accent-primary) 10%, transparent);
-    border: 1px solid var(--accent-primary);
+    background: transparent;
+    border: 1px solid var(--danger);
     border-radius: var(--radius-md);
-    color: var(--accent-text);
+    color: var(--danger-text);
     font-size: 0.9rem;
 }
 
@@ -2320,10 +2318,9 @@ button.roulette-center:focus-visible {
 }
 
 .modal-title {
-    color: var(--accent-text);
+    color: var(--text-primary);
     font-size: 1.5rem;
-    font-weight: 800;
-    text-transform: uppercase;
+    font-weight: 700;
     letter-spacing: var(--letter-spacing-tight);
     text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
     line-height: 1.2;
@@ -2618,7 +2615,7 @@ button.roulette-center:focus-visible {
 
 @media (hover: hover) and (pointer: fine) {
     .reaction:hover {
-        border-color: var(--accent-primary);
+        border-color: var(--border-strong);
     }
 }
 
@@ -2840,13 +2837,13 @@ button.roulette-center:focus-visible {
 
 .btn-roleta {
     background: transparent;
-    border: 1px solid var(--accent-gold);
-    color: var(--accent-gold);
+    border: 1px solid var(--border-strong);
+    color: var(--text-primary);
 }
 
 @media (hover: hover) and (pointer: fine) {
     .btn-roleta:hover {
-        background: color-mix(in srgb, var(--accent-gold) 10%, transparent);
+        background: var(--bg-elevated);
     }
 }
 
@@ -2959,7 +2956,7 @@ button.roulette-center:focus-visible {
 
 @media (hover: hover) and (pointer: fine) {
     .history-item:hover {
-        border-color: var(--accent-primary);
+        border-color: var(--border-strong);
     }
 }
 
@@ -2994,7 +2991,7 @@ button.roulette-center:focus-visible {
     top: var(--space-xs);
     right: var(--space-xs);
     padding: 2px var(--space-sm);
-    background: var(--accent-primary);
+    background: var(--bg-elevated);
     border-radius: var(--radius-sm);
     font-size: 0.6rem;
     font-weight: 700;
@@ -3279,7 +3276,7 @@ button.roulette-center:focus-visible {
 }
 
 .toast.error {
-    --toast-tone: var(--accent-primary);
+    --toast-tone: var(--danger);
 }
 
 .toast.warning {
@@ -3327,7 +3324,7 @@ button.roulette-center:focus-visible {
     width: 64px;
     height: 64px;
     margin: 0 auto var(--space-lg);
-    color: var(--accent-text);
+    color: var(--text-tertiary);
 }
 
 .empty-state-title {
@@ -3470,7 +3467,7 @@ button.roulette-center:focus-visible {
     width: 64px;
     height: 64px;
     margin: 0 auto var(--space-lg);
-    color: var(--accent-text);
+    color: var(--text-primary);
 }
 
 .onboarding-icon svg {
@@ -4460,7 +4457,7 @@ button:focus-visible,
     gap: 12px;
     padding: var(--space-md);
     background: var(--bg-elevated);
-    border: 1px solid var(--accent-primary);
+    border: 1px solid var(--border-default);
     border-radius: 12px;
     box-shadow: var(--shadow-lg);
 }
@@ -4468,7 +4465,7 @@ button:focus-visible,
 .install-banner__icon {
     width: 40px;
     height: 40px;
-    color: var(--accent-text);
+    color: var(--text-primary);
     flex-shrink: 0;
 }
 
@@ -4635,18 +4632,11 @@ button:focus-visible,
 
 
 /* ==================== IDENTIDADE: LETREIRO ==================== */
-/* Títulos e o ingresso falam a língua do cartaz: condensada e pesada. Botões e rótulos ficam na fonte de texto (DESIGN.md) */
-h1, h2, h3,
-.section-title,
-.modal-title,
-.card__label,
-#btn-sortear,
-.confirm-dialog__title {
+/* A fonte estreita do cartaz fica na marca e nos momentos (ingresso, carimbo do Match, VS).
+   Títulos, botões e números usam a fonte do texto (DESIGN.md) */
+.logo h1 {
     font-family: var(--font-display);
     letter-spacing: 0.02em;
-}
-
-.logo h1 {
     font-size: 1.9rem;
     font-weight: 900;
     text-transform: uppercase;
@@ -4654,33 +4644,34 @@ h1, h2, h3,
 
 .section-title {
     font-size: 1.35rem;
-    font-weight: 800;
+    font-weight: 700;
+    letter-spacing: var(--letter-spacing-tight);
     text-transform: none;
     color: var(--text-primary);
 }
 
 .modal-title {
-    font-size: 2.25rem;
-    font-weight: 900;
-    line-height: 1.05;
+    font-size: 1.9rem;
+    font-weight: 700;
+    letter-spacing: var(--letter-spacing-tight);
+    line-height: 1.1;
     hyphens: auto; /* se ainda assim uma palavra não couber, parte com hífen (lang="pt-BR") */
 }
 /* Título longo ou com palavra longa: letra menor em vez de partir a palavra (titleSize em domain/titleFacts.js) */
-.modal-title[data-size="mid"] { font-size: 1.85rem; }
-.modal-title[data-size="long"] { font-size: 1.5rem; line-height: 1.1; }
+.modal-title[data-size="mid"] { font-size: 1.6rem; }
+.modal-title[data-size="long"] { font-size: 1.35rem; line-height: 1.15; }
 
 .card__label {
-    font-size: 1.3rem;
-    font-weight: 800;
+    font-size: 1.1rem;
+    font-weight: 700;
 }
 
 /* O bilhete: recortes laterais e picote no botão que decide a noite */
 #btn-sortear {
     --notch: 11px;
     min-height: 60px;
-    font-size: 1.5rem;
-    font-weight: 900;
-    text-transform: uppercase;
+    font-size: 1.15rem;
+    font-weight: 700;
     border-radius: 6px;
     -webkit-mask:
         radial-gradient(circle var(--notch) at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat,
@@ -4751,7 +4742,7 @@ h1, h2, h3,
 }
 
 .achievement__name {
-    font-family: var(--font-display);
+    font-family: var(--font-family);
     font-size: 1.6rem;
     font-weight: 900;
     line-height: 1.1;
@@ -4816,8 +4807,8 @@ h1, h2, h3,
 
 .roulette-winner__name {
     margin: 0 0 var(--space-sm);
-    color: var(--accent-text);
-    font-family: var(--font-display);
+    color: var(--text-primary);
+    font-family: var(--font-family);
     font-size: clamp(1.6rem, 6vw, 2.4rem);
     font-weight: 900;
     line-height: 1.1;
@@ -4867,7 +4858,7 @@ h1, h2, h3,
 .text-secondary { color: var(--text-secondary); }
 .text-tertiary { color: var(--text-tertiary); }
 .text-gold { color: var(--accent-gold); }
-.text-accent { color: var(--accent-text); }
+.text-accent { color: var(--text-primary); } /* ícone de título e número de destaque: branco, a cor fica com os botões */
 .text-success { color: var(--accent-success); }
 .grid-full { grid-column: 1 / -1; }
 .icon-14 { width: 14px; height: 14px; }
@@ -4969,7 +4960,7 @@ h1, h2, h3,
 .avatar--large { width: 80px; height: 80px; margin: 20px auto; font-size: 2.5rem; }
 
 .stat-card { padding: var(--space-md); background: var(--bg-secondary); border: 1px solid var(--border-subtle); border-radius: 10px; }
-.stat-card__value { font-family: var(--font-display); font-size: 2.2rem; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat-card__value { font-family: var(--font-family); font-size: 2rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .stat-card__label { color: var(--text-tertiary); font-size: 0.8rem; }
 
 .modal-synopsis { color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6; }
@@ -5024,7 +5015,7 @@ header { gap: var(--space-sm); }
 
 @media (hover: hover) and (pointer: fine) {
     .link-button:hover {
-        color: var(--accent-text);
+        color: var(--text-primary);
     }
 }
 
@@ -5044,7 +5035,7 @@ header { gap: var(--space-sm); }
 .result-rank {
     width: 30px;
     height: 30px;
-    font-family: var(--font-display);
+    font-family: var(--font-family);
     font-size: 1rem;
     font-weight: 900;
     line-height: 1;
@@ -5101,8 +5092,8 @@ header { gap: var(--space-sm); }
 .legacy-hint {
     margin-bottom: var(--space-md);
     padding: var(--space-sm) var(--space-md);
-    background: color-mix(in srgb, var(--accent-primary) 10%, transparent);
-    border: 1px solid color-mix(in srgb, var(--accent-primary) 35%, transparent);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
     border-radius: var(--radius-md);
     color: var(--text-primary);
     font-size: 0.85rem;
@@ -5175,7 +5166,7 @@ select.input-dark {
     min-height: 44px;
     display: flex;
     align-items: center;
-    color: var(--accent-text);
+    color: var(--text-primary);
     font-size: 0.9rem;
     font-weight: 700;
     cursor: pointer;
@@ -5249,7 +5240,7 @@ select.input-dark {
 }
 
 .progress-card__value {
-    font-family: var(--font-display);
+    font-family: var(--font-family);
     font-size: 1.5rem;
     font-weight: 900;
     line-height: 1.1;
@@ -5451,7 +5442,7 @@ select.input-dark {
 .dna__fact-value {
     margin: 2px 0 0;
     color: var(--text-primary);
-    font-family: var(--font-display);
+    font-family: var(--font-family);
     font-size: 1.4rem;
     font-weight: 800;
     line-height: 1.1;
@@ -5555,7 +5546,7 @@ select.input-dark {
 }
 
 .match-status strong {
-    font-family: var(--font-display);
+    font-family: var(--font-family);
     font-size: 1.4rem;
     font-weight: 900;
     overflow-wrap: anywhere;
@@ -5633,7 +5624,7 @@ select.input-dark {
 
 .match-card__meta {
     margin: var(--space-xs) 0 0;
-    color: var(--accent-text);
+    color: var(--text-secondary);
     font-size: 0.9rem;
 }
 
@@ -5950,11 +5941,11 @@ select.input-dark {
 }
 
 .match-live-code {
-    font-family: var(--font-display, 'Big Shoulders Display', sans-serif);
+    font-family: var(--font-family);
     font-size: clamp(2.5rem, 12vw, 3.5rem);
     font-weight: 900;
-    letter-spacing: 0.18em;
-    color: var(--accent-text);
+    letter-spacing: 0.12em;
+    color: var(--text-primary);
     margin: 0 0 var(--space-md);
     font-variant-numeric: tabular-nums;
     user-select: all;
@@ -6230,7 +6221,7 @@ select.input-dark {
 
 .compat__value {
     color: var(--accent-primary);
-    font-family: var(--font-display);
+    font-family: var(--font-family);
     font-size: 2.2rem;
     font-weight: 800;
     line-height: 1;
@@ -6316,8 +6307,8 @@ select.input-dark {
 
 @media (hover: hover) and (pointer: fine) {
     .header-friends:hover {
-        border-color: var(--accent-primary);
-        color: var(--accent-text);
+        border-color: var(--border-strong);
+        color: var(--text-primary);
     }
 }
 
@@ -6376,7 +6367,7 @@ select.input-dark {
 
 /* Marca: o mesmo bilhete âmbar em todas as telas */
 .login-logo h1 {
-    color: var(--accent-text);
+    color: var(--accent-text); /* só o ingresso da marca (o nome é sr-only) */
 }
 
 .logo h1 .icon-logo {
@@ -6389,10 +6380,10 @@ select.input-dark {
     flex-shrink: 0;
     width: 32px;
     height: 32px;
-    background: var(--accent-primary);
+    background: var(--bg-elevated);
     border: 0;
-    color: var(--accent-on);
-    font-family: var(--font-display);
+    color: var(--text-primary);
+    font-family: var(--font-family);
     font-size: 1.25rem;
     font-weight: 900;
     font-variant-numeric: lining-nums;
@@ -6613,11 +6604,8 @@ body:has(#pwa-install-banner) {
     }
 
     .bottom-nav__draw-label {
-        font-family: var(--font-display, inherit);
         font-size: 0.72rem;
-        font-weight: 800;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
+        font-weight: 700;
     }
 
     .bottom-nav__item:focus-visible {
@@ -6635,10 +6623,10 @@ body:has(#pwa-install-banner) {
 /* Título da tela da Biblioteca */
 .view-title {
     margin: 0 0 var(--space-md);
-    font-family: var(--font-display, inherit);
+    font-family: var(--font-family);
     font-size: 1.8rem;
     font-weight: 800;
-    letter-spacing: 0.01em;
+    letter-spacing: var(--letter-spacing-tight);
 }
 
 /* ==================== COMO USAR ==================== */
@@ -6838,7 +6826,7 @@ button.site-footer__link {
 }
 
 @media (hover: hover) and (pointer: fine) {
-    .list-card:hover { border-color: var(--accent-primary); }
+    .list-card:hover { border-color: var(--border-strong); }
 }
 
 /* Nome longo encurta com reticências, sem empurrar o cartão para fora da tela */
@@ -6942,7 +6930,7 @@ button.site-footer__link {
 }
 
 @media (hover: hover) and (pointer: fine) {
-    .list-template:hover { border-color: var(--accent-primary); }
+    .list-template:hover { border-color: var(--border-strong); }
 }
 
 /* Coleções prontas: abaixo das listas da pessoa */
@@ -7041,7 +7029,7 @@ button.site-footer__link {
 
 .list-view__hint { flex: 1 1 100%; margin: 0; color: var(--text-muted); font-size: 0.8rem; }
 
-.list-view__shared { color: var(--accent-text); }
+.list-view__shared { color: var(--text-secondary); }
 
 .library-item.is-reorderable { cursor: default; }
 
@@ -7111,10 +7099,10 @@ button.site-footer__link {
 /* :where() zera o peso: qualquer classe de tamanho do app (icon-24, icon-28...) vence este padrão */
 :where(.ph) { display: inline-block; width: 1.25em; height: 1.25em; flex-shrink: 0; vertical-align: -0.2em; }
 .ph-slot, .ph-inline { display: inline-flex; }
-.ph-inline .ph { width: 1.1em; height: 1.1em; color: var(--accent-text); }
-.help__topic summary .ph-slot .ph { width: 24px; height: 24px; color: var(--accent-text); }
+.ph-inline .ph { width: 1.1em; height: 1.1em; color: var(--text-primary); }
+.help__topic summary .ph-slot .ph { width: 24px; height: 24px; color: var(--text-secondary); }
 /* Ícones novos seguem a cor do tipo escolhido (amarelo, verde-água ou rosa) */
-.battle__heading .ph, .blind__eyebrow .ph { color: var(--accent-text); }
+.battle__heading .ph, .blind__eyebrow .ph { color: var(--text-secondary); }
 .list-view__shared .ph { width: 1em; height: 1em; }
 .list-template .ph { width: 18px; height: 18px; vertical-align: 0; }
 .list-view__title .list-icon .ph { vertical-align: -0.12em; }
@@ -7253,9 +7241,9 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
     gap: var(--space-sm);
     padding: var(--space-sm) var(--space-md) var(--space-sm) 12px;
     border-radius: var(--radius-full);
-    background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
-    border: 1px solid color-mix(in srgb, var(--accent-primary) 40%, transparent);
-    color: var(--accent-text);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    color: var(--text-primary);
     font-size: 0.875rem;
     font-weight: 600;
 }
@@ -7396,8 +7384,8 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
     gap: var(--space-sm) 12px;
     margin: 0 0 var(--space-md);
     padding: 12px 12px 12px var(--space-md);
-    background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
-    border: 1px solid color-mix(in srgb, var(--accent-primary) 40%, transparent);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
     border-radius: var(--radius-md);
     color: var(--text-primary);
     font-size: 0.85rem;
@@ -7482,7 +7470,7 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
 
 @media (hover: hover) and (pointer: fine) {
     .chip:hover {
-        border-color: color-mix(in srgb, var(--accent-primary) 50%, transparent);
+        border-color: var(--border-strong);
         color: var(--text-primary);
     }
 }
@@ -7544,7 +7532,7 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
 .chip--more {
     background: transparent;
     border-style: dashed;
-    color: var(--accent-primary);
+    color: var(--text-secondary);
 }
 
 /* ---------- Mais filtros ---------- */
@@ -7656,12 +7644,12 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
 .list-pill .icon {
     width: 18px;
     height: 18px;
-    color: var(--accent-primary);
+    color: currentColor;
 }
 
 @media (hover: hover) and (pointer: fine) {
     .list-pill:hover {
-        border-color: color-mix(in srgb, var(--accent-primary) 50%, transparent);
+        border-color: var(--border-strong);
     }
 }
 
@@ -7956,7 +7944,7 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
     flex-shrink: 0;
     width: 22px;
     height: 22px;
-    color: var(--type-color);
+    color: var(--text-secondary);
     filter: none;
 }
 
@@ -7985,7 +7973,7 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
     .type-pills :is(#btn-movie, #btn-tv, #btn-dorama):not(.selected):hover {
         transform: none;
         background: var(--bg-elevated);
-        border-color: color-mix(in srgb, var(--type-color) 50%, transparent);
+        border-color: var(--border-strong);
         box-shadow: none;
     }
     .type-pills :is(#btn-movie, #btn-tv, #btn-dorama):not(.selected):hover .card__label { color: var(--text-primary); }
@@ -8003,8 +7991,8 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
    das pílulas de 52px. Título maior; no celular, caixas com menos respiro para o SORTEAR AGORA
    continuar na primeira tela. */
 .section-title {
-    font-size: 1.85rem;
-    line-height: 1.05;
+    font-size: 1.6rem;
+    line-height: 1.15;
 }
 .badge-num {
     width: 36px;
@@ -8024,7 +8012,7 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
         margin-bottom: var(--space-md);
     }
     .section-title {
-        font-size: 1.6rem;
+        font-size: 1.4rem;
     }
     /* "Filtros" pode quebrar no celular: sem a fonte (rede lenta) a letra reserva é mais
        larga e, sem quebra, passava da tela em 345px */
@@ -8565,7 +8553,7 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
     line-height: 1;
     letter-spacing: var(--letter-spacing-tight);
     text-transform: uppercase;
-    color: var(--accent-text);
+    color: var(--text-primary);
 }
 
 /* Resultados entrando em sequência (efeito do clleancode, repasse da etapa 4): cada pôster sobe

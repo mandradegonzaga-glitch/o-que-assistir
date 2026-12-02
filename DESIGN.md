@@ -16,9 +16,9 @@ Direção decidida nas varreduras do Dribbble (2026-11-06 a 08) e nas etapas 1 a
 
 ## Cor
 
-- **Fundo azul-noite (decisão do dono, 2026-11-10, depois de comparar roxo, grafite e azul no app).** `--bg-deep` (sombras e véus) → `--bg-primary` → `--bg-secondary` → `--bg-tertiary` → `--bg-card` → `--bg-elevated` formam a rampa: azul bem escuro e pouco saturado, com tom, não cinza puro. Transparências usam `color-mix()` sobre esses tokens, nunca a cor escrita. Exceções fora do CSS: `theme-color` no `index.html` e as cores do `manifest.json` repetem `--bg-primary`, porque ali não existe variável; o canvas (roleta, ingresso) lê os tokens por `src/ui/themeColor.js`. Se o azul parecer forte, baixar a saturação de 30% para ~15%.
+- **Fundo grafite neutro (decisão do dono, 2026-12-02, trazendo o visual do O que jogar; antes azul-noite).** `--bg-deep` (sombras e véus) → `--bg-primary` → `--bg-secondary` → `--bg-tertiary` → `--bg-card` → `--bg-elevated` formam a rampa, quase sem tom: a cor da tela vem dos pôsteres e dos botões. Transparências usam `color-mix()` sobre esses tokens, nunca a cor escrita. Exceções fora do CSS: `theme-color` no `index.html` e as cores do `manifest.json` repetem `--bg-primary`, porque ali não existe variável; o canvas (roleta, ingresso) lê os tokens por `src/ui/themeColor.js`.
 - **Texto:** `--text-primary`, `--text-secondary`, `--text-tertiary`, `--text-muted` (o muted só para metadados, sempre ≥ 4,5:1).
-- **Um destaque por tipo**, trocado por `[data-theme]`: filme = amarelo de bilheteria, série = luz de tela (turquesa), dorama = flor de cerejeira (rosa). Usar sempre `--accent-primary` / `--accent-text` / `--accent-on`, nunca a cor escrita. O destaque marca a ação principal, a seleção e o número que importa. Não pinta superfícies.
+- **Um destaque por tipo**, trocado por `[data-theme]`: filme = amarelo de bilheteria, série = luz de tela (turquesa), dorama = flor de cerejeira (rosa). Usar sempre `--accent-primary` / `--accent-text` / `--accent-on`, nunca a cor escrita. **O destaque só aparece no que se aperta ou no que está escolhido** (2026-12-02): botão principal, pílula/aba escolhida, traço da aba atual, barra de progresso, foco, e o número que importa. O ingresso da marca (ícone do logo) também leva o destaque. O nome do app, títulos, ícones decorativos, números de etapa, avisos e bordas ao passar o mouse ficam em branco/cinza (`--border-strong` no hover). Botão secundário = contorno neutro. Filme/Série/Dorama: ícone neutro até ser escolhido. Selos sobre o pôster (Estreia, posição do Top 10) são escuros. Erro usa `--danger`, nunca o destaque.
 - **Verde** (`--accent-success`) só para estado bom ("Já vi" marcado, sucesso).
 - **Bordas:** `--border-subtle` / `--border-default` / `--border-strong`, linhas finas.
 - **Brilho e degradê (decisão do dono, 2026-11-10): só no conteúdo.** Liberado no fundo ambiente com a cor do pôster, no ingresso, no sorteio e no Deu Match!. Na moldura (botões, barras, cartões, abas, gavetas) **não há brilho colorido** (`--shadow-glow`) nem degradê de uma cor para outra. Profundidade vem de degrau de fundo + linha fina + as sombras neutras `--shadow-*`.
@@ -26,8 +26,8 @@ Direção decidida nas varreduras do Dribbble (2026-11-06 a 08) e nas etapas 1 a
 
 ## Tipografia
 
-- **Texto:** `--font-family` (Hanken Grotesk), pesos 400 e 500; 700 só para ênfase rara.
-- **Letreiro (decisão do dono, 2026-11-10):** `--font-display` (Big Shoulders Display, 700 a 900, maiúsculas permitidas) **só nos momentos**: marca, ingresso e canhoto, revelação do sorteio, Deu Match! e títulos de seção. **Proibido** em rótulos, botões, abas, pílulas e metadados: esses vão na fonte de texto, em frase normal, sem espaçamento extra.
+- **Texto:** `--font-family` (Hanken Grotesk), pesos 400 e 500; 700 para títulos, botões e números de destaque.
+- **Letreiro:** `--font-display` (Big Shoulders Display) **só na marca e nos momentos**: logo, splash, ingresso e canhoto do sorteio, cartão-ingresso do perfil, carimbo e verso do Match, VS da Cine-batalha, miolo da roleta. **Títulos de seção e de página, botões, rótulos e números vão na fonte de texto** (decisão do dono, 2026-12-02, como no O que jogar), em frase normal, sem maiúsculas forçadas.
 - Sem itálico para ênfase (hoje há 0 usos).
 - Números com `font-variant-numeric: tabular-nums` quando ficam em coluna ou contam.
 - Espaçamento negativo só em texto grande (`--letter-spacing-tight` a partir de ~32px). Texto pequeno fica com 0.

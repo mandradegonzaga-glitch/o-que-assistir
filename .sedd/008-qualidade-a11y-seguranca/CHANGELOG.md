@@ -2,6 +2,13 @@
 
 All notable changes to this feature will be documented in this file.
 
+## [2026-12-02, trazer o O que jogar: parte A1] — branch `redesign/o-que-jogar` (local)
+
+### Changed
+- Fundo grafite neutro; a cor do tipo (filme/série/dorama) fica só nos botões, na seleção e no ingresso do logo (T001-149, D001-060).
+- Títulos, botões e números na fonte do texto; a fonte estreita fica na marca e nos momentos.
+- Mensagem de erro em vermelho (antes usava a cor de destaque).
+
 ## [2026-11-12, repasse do redesign: etapa 6, parte 1] — branch `redesign/repasse` (local, ainda não publicado)
 
 ### Added
