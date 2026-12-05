@@ -206,7 +206,7 @@ function showSkeletonLoader() {
     }
 }
 
-// A busca pelo nome: do tipo escolhido (filme, série ou dorama). As sugestões usam a mesma pesquisa
+// A busca pelo nome: do tipo escolhido (MEDIA_TYPES). As sugestões usam a mesma pesquisa
 const searchTitles = (query, signal) => tmdbGet(`/search/${getTmdbEndpoint(state.type)}`, { query }, { signal });
 
 // "Fechar" aparece só quando há resultados (de qualquer origem). Enquanto se digita, os títulos

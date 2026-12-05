@@ -40,6 +40,14 @@ describe('pickSlot', () => {
 });
 
 describe('pickRequest', () => {
+  // 2026-12-05: um de cada tipo do app, 5 cartões
+  it('one card per app type, in the order of the tabs', () => {
+    expect(PICK_KINDS.map(k => k.kind)).toEqual(['movie', 'tv', 'dorama', 'anime', 'novela']);
+    const [, , , anime, novela] = PICK_KINDS.map((_, k) => pickRequest(k, '2026-11-03'));
+    expect(anime.params).toMatchObject({ with_origin_country: 'JP', with_genres: '16' });
+    expect(novela.params).toMatchObject({ with_origin_country: 'BR', with_genres: '10766' });
+  });
+
   it('asks the TMDB for well rated titles of each kind', () => {
     const [movie, tv, dorama] = PICK_KINDS.map((_, k) => pickRequest(k, '2026-11-03'));
     expect(movie.path).toBe('/discover/movie');
@@ -66,6 +74,12 @@ describe('choosePick', () => {
     expect(choosePick([item(1), { id: 2 }, item(3)], 1, 'movie').id).toBe(3);
     expect(choosePick([item(1), item(2)], 7, 'movie').id).toBe(2);
     expect(choosePick([{ id: 1 }, item(2)], 1, 'movie').id).toBe(2);
+  });
+
+  it('leaves animes and novelas for their own cards', () => {
+    const list = [item(1, { origin_country: ['JP'], genre_ids: [16] }), item(2, { origin_country: ['BR'], genre_ids: [10766] }), item(3, { origin_country: ['US'] })];
+    expect(choosePick(list, 0, 'tv').id).toBe(3);
+    expect(choosePick(list, 0, 'anime').id).toBe(1);
   });
 
   it('leaves Korean shows for the dorama card', () => {

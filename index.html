@@ -12,12 +12,12 @@
     <meta name="apple-mobile-web-app-title" content="OQueAssistir">
     <meta name="application-name" content="O Que Assistir?">
     <meta name="msapplication-TileColor" content="#111214">
-    <meta name="description" content="Sorteie o filme, a série ou o dorama da noite, com os filtros que você escolher">
+    <meta name="description" content="Sorteie o filme, a série, o dorama, o anime ou a novela da noite, com os filtros que você escolher">
 
     <!-- Open Graph / Social -->
     <meta property="og:type" content="website">
     <meta property="og:title" content="O Que Assistir?">
-    <meta property="og:description" content="Sorteie o filme, a série ou o dorama da noite, com os filtros que você escolher">
+    <meta property="og:description" content="Sorteie o filme, a série, o dorama, o anime ou a novela da noite, com os filtros que você escolher">
     <meta property="og:url" content="https://o-que-assistir-watch.vercel.app/">
     <meta property="og:image" content="https://o-que-assistir-watch.vercel.app/icons/og-image.png">
     <meta property="og:image:width" content="1200">
@@ -165,11 +165,13 @@
                 <button type="button" id="btn-movie" class="type-tab selected" role="radio" tabindex="0" aria-checked="true" data-action="selecionarTipo" data-arg="movie" data-label="Filmes">Filmes</button>
                 <button type="button" id="btn-tv" class="type-tab" role="radio" tabindex="-1" aria-checked="false" data-action="selecionarTipo" data-arg="tv" data-label="Séries">Séries</button>
                 <button type="button" id="btn-dorama" class="type-tab" role="radio" tabindex="-1" aria-checked="false" data-action="selecionarTipo" data-arg="dorama" data-label="Doramas">Doramas</button>
+                <button type="button" id="btn-anime" class="type-tab" role="radio" tabindex="-1" aria-checked="false" data-action="selecionarTipo" data-arg="anime" data-label="Animes">Animes</button>
+                <button type="button" id="btn-novela" class="type-tab" role="radio" tabindex="-1" aria-checked="false" data-action="selecionarTipo" data-arg="novela" data-label="Novelas">Novelas</button>
                 <span class="nav-underline" aria-hidden="true"></span>
             </div>
             <section class="home-search" aria-label="Buscar títulos">
                 <div class="input-wrapper direct-search-row">
-                    <div class="input-wrapper input-field"><input id="direct-search" class="input-dark m-0" placeholder="Buscar filme, série ou dorama…" data-enter="buscarDireto" aria-label="Buscar título específico"><button type="button" class="input-clear" data-action="clearInput" data-arg="direct-search" aria-label="Apagar o que foi escrito"><svg class="ph icon-x" data-icon="x" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></svg></button></div>
+                    <div class="input-wrapper input-field"><input id="direct-search" class="input-dark m-0" placeholder="Buscar pelo nome…" data-enter="buscarDireto" aria-label="Buscar título específico"><button type="button" class="input-clear" data-action="clearInput" data-arg="direct-search" aria-label="Apagar o que foi escrito"><svg class="ph icon-x" data-icon="x" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></svg></button></div>
                     <button class="btn-outline btn-compact m-0" data-action="buscarDireto" aria-label="Buscar">
                         <svg class="ph icon" data-icon="magnifying-glass" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.49,215.51,185,168a92.12,92.12,0,1,0-17,17l47.53,47.54a12,12,0,0,0,17-17ZM44,112a68,68,0,1,1,68,68A68.07,68.07,0,0,1,44,112Z"/></svg>
                     </button>
@@ -1132,7 +1134,7 @@
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" fill-opacity="0.2" d="M2 8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v2.5a1.5 1.5 0 0 0 0 3V16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-2.5a1.5 1.5 0 0 0 0-3z"/><path d="M16 6v2M16 11v2M16 16v2"/><path fill="currentColor" stroke="none" d="M8 9v6l5-3z"/></svg>
             </div>
             <h2 class="onboarding-title" id="onboarding-title">O Que Assistir?</h2>
-            <p class="onboarding-desc" id="onboarding-desc">Filme, série ou dorama: o app escolhe por você. Conte duas coisas e ele já começa do seu jeito.</p>
+            <p class="onboarding-desc" id="onboarding-desc">Filme, série, dorama, anime ou novela: o app escolhe por você. Conte duas coisas e ele já começa do seu jeito.</p>
             <fieldset class="onboarding-group">
                 <legend class="onboarding-group__title">Onde você assiste?</legend>
                 <div class="onboarding-services" id="onboarding-services"></div>
@@ -1156,9 +1158,9 @@
             <details class="help__topic" id="guia-comecar">
                 <summary><span class="ph-slot" data-ph="film-slate" data-weight="duotone" aria-hidden="true"></span> Sortear o que assistir</summary>
                 <ol>
-                    <li>No <strong>Início</strong>, escolha <strong>Filme</strong>, <strong>Série</strong> ou <strong>Dorama</strong>.</li>
-                    <li>Se quiser, marque os <strong>Filtros</strong>.</li>
-                    <li>Toque em <strong>Sortear agora</strong>. Não gostou? Na tela do título, <strong>Sortear outro</strong>.</li>
+                    <li>No <strong>Início</strong>, escolha nas abas: <strong>Filmes</strong>, <strong>Séries</strong>, <strong>Doramas</strong>, <strong>Animes</strong> ou <strong>Novelas</strong>.</li>
+                    <li>Se quiser, escolha os filtros (<strong>Gênero</strong>, <strong>Onde assistir</strong>, <strong>Duração</strong>, <strong>+ filtros</strong>).</li>
+                    <li>Toque em <strong>Sortear</strong>. Não gostou? Na tela do título, <strong>Sortear outro</strong>.</li>
                 </ol>
                 <p>No celular, a barra de baixo leva ao <strong>Início</strong>, à <strong>Roleta</strong>, ao <strong>Match</strong> e à <strong>Biblioteca</strong>. O botão do meio, <strong>Sortear</strong>, sorteia na hora com o tipo e os filtros escolhidos, de qualquer tela. No computador, use as abas do topo.</p>
                 <p>O sorteio evita o que você já assistiu e o que saiu há pouco. <strong>Histórico</strong> mostra os últimos sorteados.</p>
@@ -1181,8 +1183,8 @@
                 <ul>
                     <li>Ficam no alto do Início, com os resultados logo abaixo. Toque de novo em Top 10 ou Lançamentos, ou em <strong>Fechar</strong>, para esconder a lista.</li>
                     <li><strong>Top 10</strong>: os mais populares e bem avaliados, com os seus filtros.</li>
-                    <li><strong>Lançamentos</strong>: filmes que chegaram ao streaming e ao aluguel nas últimas semanas; séries e doramas que acabaram de estrear.</li>
-                    <li><strong>Busca</strong>: procure um filme, série ou dorama pelo nome.</li>
+                    <li><strong>Lançamentos</strong>: filmes que chegaram ao streaming e ao aluguel nas últimas semanas; séries, doramas, animes e novelas que acabaram de estrear.</li>
+                    <li><strong>Busca</strong>: procure um título do tipo escolhido pelo nome.</li>
                 </ul>
             </details>
 
@@ -1241,7 +1243,7 @@
 
             <details class="help__topic" id="guia-diario">
                 <summary><span class="ph-slot" data-ph="sparkle" data-weight="duotone" aria-hidden="true"></span> Indicações do dia</summary>
-                <p>No alto do <strong>Início</strong>, um filme, uma série e um dorama novos todo dia, trocados à meia-noite. Depois de 5 títulos assistidos, eles seguem os gêneros de que você mais gosta.</p>
+                <p>No alto do <strong>Início</strong>, um de cada tipo (filme, série, dorama, anime e novela) novo todo dia, trocados à meia-noite. Depois de 5 títulos assistidos, eles seguem os gêneros de que você mais gosta.</p>
             </details>
 
             <details class="help__topic" id="guia-perfil">

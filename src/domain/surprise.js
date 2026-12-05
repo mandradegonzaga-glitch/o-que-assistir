@@ -10,6 +10,9 @@ export const SURPRISE_GENRES = {
   tv: [10759, 16, 35, 80, 99, 18, 10751, 9648, 10765, 10768, 37],
   // Doramas: só os gêneros que existem de verdade entre os coreanos bem avaliados
   dorama: [10759, 35, 80, 18, 10751, 9648, 10765],
+  // Anime e novela: vão junto com o gênero que a vitrine exige (ver discoverRequest)
+  anime: [10759, 35, 18, 10765, 9648, 80, 10751],
+  novela: [18, 35, 10751, 80, 9648],
 };
 
 // Nota mínima e votos mínimos: surpresa, sim; filme ruim, não
@@ -17,6 +20,8 @@ export const SURPRISE_QUALITY = {
   movie: { minRating: 7, minVotes: 300 },
   tv: { minRating: 7.5, minVotes: 150 },
   dorama: { minRating: 7.5, minVotes: 30 },
+  anime: { minRating: 7.5, minVotes: 100 },
+  novela: { minRating: 7, minVotes: 10 },
 };
 
 export function genreScores(history, type) {

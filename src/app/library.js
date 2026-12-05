@@ -15,7 +15,7 @@ import { escapeHtml } from '../utils/escapeHtml.js';
 import { formatRating, joinMeta, pluralize } from '../utils/format.js';
 import { IMG_URL } from '../config/constants.js';
 import { CLOSE_ICON, TV_ICON, posterImg, reactionImg } from '../ui/icons.js';
-import { toLibraryItem } from '../domain/mediaItem.js';
+import { MEDIA_KIND, MEDIA_TYPES, toLibraryItem } from '../domain/mediaItem.js';
 import { emit, on } from '../state/events.js';
 import { createWatchedEntry } from '../domain/history.js';
 import { registerActions } from '../ui/actions.js';
@@ -75,11 +75,8 @@ on('tab:changed', () => { kindFilter = 'all'; editing = false; });
 on('library:changed', renderLibrary);
 on('tab:changed', renderLibrary);
 
-const KINDS = [
-    { kind: 'movie', name: 'Filmes', match: i => i.type === 'movie' || !i.type },
-    { kind: 'tv', name: 'Séries', match: i => i.type === 'tv' },
-    { kind: 'dorama', name: 'Doramas', match: i => i.type === 'dorama' },
-];
+// Um filtro por tipo do app (sem tipo guardado: filme, como nos salvos mais antigos)
+const KINDS = MEDIA_TYPES.map(kind => ({ kind, name: MEDIA_KIND[kind].many, match: i => (i.type || 'movie') === kind }));
 
 async function renderLibrary() {
     if (!session.currentUser) return;

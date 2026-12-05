@@ -1,4 +1,5 @@
 // DNA do usuário no perfil: desenha o que src/domain/tasteDna.js calcula
+import { MEDIA_KIND, MEDIA_TYPES } from '../domain/mediaItem.js';
 import { computeTasteDna, decadeLabel, otherNamesText } from '../domain/tasteDna.js';
 import { hideLifeStats, renderLifeStats } from './lifeStats.js';
 import { renderTasteCard } from './tasteCard.js';
@@ -91,11 +92,8 @@ export function renderTasteDna(history = session.user.history, now = new Date())
   note.textContent = `Seu DNA ainda está se formando: ele usa ${formatCount(dna.genreTitles)} ${titleWord(dna.genreTitles)} até agora.`;
   genres.replaceChildren(...dna.genres.map(genreRow));
 
-  const { movie, tv, dorama } = dna.types;
   facts.replaceChildren(
-    fact('Filmes', formatCount(movie)),
-    fact('Séries', formatCount(tv)),
-    fact('Doramas', formatCount(dorama)),
+    ...MEDIA_TYPES.map(type => fact(MEDIA_KIND[type].many, formatCount(dna.types[type]))),
     fact('Década favorita', dna.decade ? decadeLabel(dna.decade.decade) : '—'),
   );
 

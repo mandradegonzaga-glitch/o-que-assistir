@@ -46,6 +46,37 @@ describe('buildDiscoverUrl', () => {
     expect(url).toContain('without_genres=16');
   });
 
+  it('anime: série japonesa de animação', () => {
+    const url = buildDiscoverUrl('anime', {});
+    expect(url).toContain('/discover/tv');
+    expect(url).toContain('with_origin_country=JP');
+    expect(url).toContain('with_genres=16');
+  });
+
+  it('novela: gênero novela, só brasileiras', () => {
+    const url = buildDiscoverUrl('novela', { country: 'FR' }); // o país escolhido não vale aí
+    expect(url).toContain('/discover/tv');
+    expect(url).toContain('with_genres=10766');
+    expect(url).toContain('with_origin_country=BR&');
+  });
+
+  // Novela brasileira tem poucos votos no TMDB (69 com 20+, 2026-12-05): com o mínimo de sempre
+  // (50; Em alta pede 100) as fileiras e o sorteio ficariam quase vazios
+  it('novela pede no máximo 10 votos; os outros tipos, o que vier', () => {
+    expect(buildDiscoverUrl('novela', { minVotes: 100 })).toContain('vote_count.gte=10&');
+    expect(buildDiscoverUrl('novela', { minVotes: 5 })).toContain('vote_count.gte=5&');
+    expect(buildDiscoverUrl('anime', { minVotes: 100 })).toContain('vote_count.gte=100&');
+  });
+
+  // O TMDB não mistura "e" com "ou" (16,35|10751 vira só 16 e 35, conferido em 2026-12-05):
+  // o gênero da vitrine vai com o primeiro do clima; se o clima já inclui o da vitrine, só ele
+  it('anime e novela: o gênero escolhido ou o clima entram junto com o da vitrine', () => {
+    expect(decodeURIComponent(buildDiscoverUrl('anime', { genre: '35' }))).toContain('with_genres=16,35');
+    expect(decodeURIComponent(buildDiscoverUrl('novela', { mood: 'chorar' }))).toContain('with_genres=10766,18');
+    expect(decodeURIComponent(buildDiscoverUrl('novela', { mood: 'tensao' }))).toContain('with_genres=10766,9648&');
+    expect(decodeURIComponent(buildDiscoverUrl('anime', { mood: 'leve' }))).toContain('with_genres=16&');
+  });
+
   it('filme não leva os filtros de dorama', () => {
     const url = buildDiscoverUrl('movie', {});
     expect(url).not.toContain('with_origin_country=KR');

@@ -34,7 +34,7 @@ describe('addMatchEntry', () => {
   it('ignora entrada inválida', () => {
     const list = [entry()];
     expect(addMatchEntry(list, entry({ ids: [] }))).toBe(list);
-    expect(addMatchEntry(list, entry({ type: 'anime' }))).toBe(list);
+    expect(addMatchEntry(list, entry({ type: 'desenho' }))).toBe(list);
     expect(addMatchEntry(list, entry({ with: '  ' }))).toBe(list);
     expect(addMatchEntry(list, entry({ at: 'ontem' }))).toBe(list);
   });

@@ -13,7 +13,7 @@ import { rankTrailers } from '../domain/trailers.js';
 import { firstAvailableVideo } from '../api/youtube.js';
 import { localDay } from '../utils/date.js';
 import { IMG_URL } from '../config/constants.js';
-import { getTmdbEndpoint, getTitle, isSeriesType, tmdbImage } from '../domain/mediaItem.js';
+import { SHOWCASES, getTitle, getTmdbEndpoint, isSeriesType, tmdbImage } from '../domain/mediaItem.js';
 import { emit, on } from '../state/events.js';
 import { closeModal, isModalOpen, onModalClose, openModal } from '../ui/modals.js';
 import { posterImg } from '../ui/icons.js';
@@ -42,8 +42,8 @@ export async function carregarDetalhes(id, type) {
     try {
         // Dois cliques seguidos: vale o último, mesmo que a resposta do primeiro chegue depois
         const data = await titleDetails(type, id, { signal: latestSignal('details') });
-        // cópia: a resposta fica no cache. Dorama continua dorama (vai para o grupo certo em "Já assistidos")
-        const f = { ...data, media_type: type === 'dorama' ? 'dorama' : endpoint };
+        // cópia: a resposta fica no cache. Dorama, anime e novela continuam o que são (vão para o grupo certo em "Já assistidos")
+        const f = { ...data, media_type: type in SHOWCASES ? type : endpoint };
         await abrirModal(f);
     } catch(e) {
         if (isAbortError(e)) return;

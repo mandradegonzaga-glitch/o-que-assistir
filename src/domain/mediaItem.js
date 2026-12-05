@@ -5,13 +5,42 @@ export const MEDIA_KIND = {
   movie: { one: 'Filme', many: 'Filmes', a: 'Um filme' },
   tv: { one: 'Série', many: 'Séries', a: 'Uma série' },
   dorama: { one: 'Dorama', many: 'Doramas', a: 'Um dorama' },
+  anime: { one: 'Anime', many: 'Animes', a: 'Um anime' },
+  novela: { one: 'Novela', many: 'Novelas', a: 'Uma novela' },
 };
 export const MEDIA_TYPES = Object.keys(MEDIA_KIND);
-export const isSeriesType = type => type === 'tv' || type === 'dorama';
 
-// O TMDB não tem "dorama": é série coreana, e o app deixa a animação de fora
-export const DORAMA_PARAMS = { with_origin_country: 'KR', without_genres: '16' };
-export const isKorean = item => Array.isArray(item?.origin_country) && item.origin_country.includes('KR');
+// Vitrines do app: o TMDB não tem "dorama", "anime" nem "novela". São séries de uma origem, que
+// precisam ter (genre) ou não ter (without) um gênero. Dorama: coreana, sem animação. Anime:
+// japonesa de animação. Novela: gênero Novela (10766), só brasileira (pedido do usuário, 2026-12-05).
+// `origin_note`: por que o filtro de país fica desligado nela. `max_votes`: teto para o mínimo de
+// votos, porque novela brasileira tem poucos no TMDB (69 com 20+ votos, 238 com 5+, em 2026-12-05)
+export const SHOWCASES = {
+  dorama: { origin: 'KR', without: '16', origin_note: 'Doramas já são coreanos' },
+  anime: { origin: 'JP', genre: '16', origin_note: 'Animes já são japoneses' },
+  novela: { origin: 'BR', genre: '10766', origin_note: 'Novelas já são brasileiras', max_votes: 10 },
+};
+
+// Os mesmos critérios, nos parâmetros do /discover do TMDB
+export function showcaseParams(type) {
+  const { origin, genre, without } = SHOWCASES[type];
+  return { with_origin_country: origin, ...(genre && { with_genres: genre }), ...(without && { without_genres: without }) };
+}
+
+export const isSeriesType = type => type !== 'movie' && type in MEDIA_KIND;
+
+// A vitrine de uma série, pelo país e pelos gêneros (genre_ids na busca, genres nos detalhes).
+// Sem gêneros conhecidos, uma coreana continua dorama, como sempre foi
+export function showcaseOf(item) {
+  const origins = Array.isArray(item?.origin_country) ? item.origin_country : [];
+  const genres = (item?.genre_ids || item?.genres?.map(g => g.id) || []).map(String);
+  return Object.keys(SHOWCASES).find(type => {
+    const { origin, genre, without } = SHOWCASES[type];
+    return origin.split('|').some(c => origins.includes(c))
+      && (!genre || genres.includes(genre))
+      && (!without || !genres.includes(without));
+  }) || null;
+}
 
 export function getTitle(item) {
   return item.title || item.name || '';
@@ -22,9 +51,9 @@ export function getYear(item) {
   return date.split('-')[0] || '';
 }
 
-// Dorama é uma vitrine do app; no TMDB é série
+// As vitrines (dorama, anime, novela) são séries no TMDB
 export function getTmdbEndpoint(appType) {
-  return appType === 'dorama' ? 'tv' : appType;
+  return appType in SHOWCASES ? 'tv' : appType;
 }
 
 // Caminho de imagem do TMDB, como o banco aceita (CHECK em database/title_shares.sql e user_lists.sql): só isso vai para o banco e para o HTML

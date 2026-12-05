@@ -20,7 +20,7 @@
 
 ## Para retomar
 
-**2026-12-05: topo do computador (T001-151), parte C (T001-152) e parte B (T001-153) commitados, só local.** Próximo: novos tipos Anime e Novela (pedido do usuário; como o Dorama: série + origem/gênero, com cor própria). Desenho em stand-by (provavelmente só série animada).
+**2026-12-05: topo do computador (T001-151), parte C (T001-152) e parte B (T001-153) e novos tipos Anime e Novela (T001-154) commitados, só local; migração do banco aplicada.** Desenho em stand-by (provavelmente só série animada). Depois: etapa 6 parte 2, etapas 7-9.
 
 **PAUSA 2026-12-02 ("salve tudo, seguimos na próxima sessão"). Branch `redesign/o-que-jogar` (de `redesign/repasse`), tudo commitado, só local (nada enviado ao GitHub).** O usuário achou o layout do O que jogar (`E:\Trabalhos\O que jogar\OqueJogar`) melhor e aprovou trazê-lo em partes, antes da etapa 6 parte 2. Referência é o próprio O que jogar (sem captação externa; clleancode só para detalhe de animação).
 - **Feito:** A1 (T001-149, D001-060, `b96654a`): fundo grafite, cor do tipo (filme amarelo, série turquesa, dorama rosa) só em botão/seleção/foco e no ingresso do logo, uma letra só (Big Shoulders só na marca e nos momentos). A2 (T001-150, D001-061): barra de baixo só com nomes + traço que desliza + Sortear no centro; sem conta abre direto como convidado, "Entrar" no topo no lugar de Amigos, "Agora não" no login, sair volta ao convidado; primeira visita = aviso `#welcome-hint` no Início.

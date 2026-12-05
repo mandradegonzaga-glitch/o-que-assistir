@@ -2,6 +2,12 @@
 
 All notable changes to this feature will be documented in this file.
 
+## [2026-12-05, novos tipos Anime e Novela] — branch `redesign/o-que-jogar` (local)
+
+### Added
+- Abas Animes e Novelas (só séries; novela só brasileira), com cor própria, nas fileiras, sorteio, Indicações do dia (5 cartões), Biblioteca e DNA (T001-154, D001-065).
+- Migração `database/media_types_anime_novela.sql` (aplicada no banco).
+
 ## [2026-12-05, trazer o O que jogar: parte B] — branch `redesign/o-que-jogar` (local)
 
 ### Changed

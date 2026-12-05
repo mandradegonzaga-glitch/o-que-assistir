@@ -1,8 +1,8 @@
-// Indicações do dia: um filme, uma série e um dorama. Iguais para todo mundo no mesmo dia, ou,
+// Indicações do dia: um de cada tipo do app (filme, série, dorama, anime e novela). Iguais para todo mundo no mesmo dia, ou,
 // com histórico suficiente, pelos gêneros que a pessoa mais assiste (o DNA).
 // Lógica pura: quem busca no TMDB e desenha é src/app/dailyPicks.js.
 import { movieGenreOnTv } from './genres.js';
-import { DORAMA_PARAMS, isKorean } from './mediaItem.js';
+import { showcaseOf, showcaseParams } from './mediaItem.js';
 import { DNA_STABLE_TITLES, genreWeights } from './tasteDna.js';
 import { dayNumber } from '../utils/date.js';
 
@@ -25,12 +25,21 @@ export const PICK_KINDS = [
   },
   {
     kind: 'tv', label: 'Série', endpoint: 'tv', pages: 10,
-    // Sem animação, reality e talk show. As coreanas ficam para o cartão Dorama (ver choosePick)
+    // Sem animação, reality e talk show. Doramas e novelas ficam para os cartões deles (ver choosePick)
     params: { 'vote_average.gte': 7.8, 'vote_count.gte': 800, without_genres: '16|10764|10767' },
   },
   {
     kind: 'dorama', label: 'Dorama', endpoint: 'tv', pages: 6,
-    params: { 'vote_average.gte': 7.8, 'vote_count.gte': 100, ...DORAMA_PARAMS },
+    params: { 'vote_average.gte': 7.8, 'vote_count.gte': 100, ...showcaseParams('dorama') },
+  },
+  // Contados no TMDB em 2026-12-05: 435 animes e 88 novelas com essas notas
+  {
+    kind: 'anime', label: 'Anime', endpoint: 'tv', pages: 10,
+    params: { 'vote_average.gte': 7.8, 'vote_count.gte': 100, ...showcaseParams('anime') },
+  },
+  {
+    kind: 'novela', label: 'Novela', endpoint: 'tv', pages: 4,
+    params: { 'vote_average.gte': 7, 'vote_count.gte': 10, ...showcaseParams('novela') },
   },
 ];
 
@@ -53,13 +62,13 @@ export function pickRequest(kindIndex, day) {
   };
 }
 
-// A página pode vir menor que o previsto, com título sem pôster ou (em Série) com uma coreana:
+// A página pode vir menor que o previsto, com título sem pôster ou (em Série) com um dorama, anime ou novela:
 // anda até achar um que sirva
 export function choosePick(results, index, kind, exclude = null) {
   const list = Array.isArray(results) ? results : [];
   for (let step = 0; step < list.length; step++) {
     const item = list[(index + step) % list.length];
-    if (item?.poster_path && !(kind === 'tv' && isKorean(item)) && !exclude?.has(item.id)) return item;
+    if (item?.poster_path && !(kind === 'tv' && showcaseOf(item)) && !exclude?.has(item.id)) return item;
   }
   return null;
 }
@@ -99,7 +108,8 @@ export function usableGenres(genres, kindIndex, limit = PERSONAL_TOP_GENRES) {
   return ranked.filter(([, weight]) => weight >= top * ROTATION_MIN_SHARE - 1e-9).slice(0, limit).map(([id]) => id);
 }
 
-// Pedido sob medida: um dos gêneros favoritos (revezando por dia), com os mesmos filtros de qualidade.
+// Pedido sob medida: um dos gêneros favoritos (revezando por dia), com os mesmos filtros de qualidade
+// (junto com o gênero que o cartão exige: um anime de comédia continua anime).
 // null = nenhum gênero da pessoa serve para este cartão.
 export function personalRequest(kindIndex, day, profile) {
   const kind = PICK_KINDS[kindIndex];
@@ -111,7 +121,7 @@ export function personalRequest(kindIndex, day, profile) {
   const position = (((n + kindIndex * 11) * 37) % size + size) % size;
   return {
     path: `/discover/${kind.endpoint}`,
-    params: { sort_by: 'vote_count.desc', include_adult: 'false', page: Math.floor(position / PAGE_SIZE) + 1, ...kind.params, with_genres: String(genre) },
+    params: { sort_by: 'vote_count.desc', include_adult: 'false', page: Math.floor(position / PAGE_SIZE) + 1, ...kind.params, with_genres: [kind.params.with_genres, genre].filter(Boolean).join(',') },
     index: position % PAGE_SIZE,
     genre,
     exclude: profile.watched[kind.endpoint === 'movie' ? 'movie' : 'tv'],

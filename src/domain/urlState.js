@@ -23,7 +23,7 @@ const FIELDS = {
 const DEFAULTS = { mode: 'discover', type: 'movie' };
 const DURATIONS = ['short', 'medium', 'long'];
 export const MIN_RATINGS = ['6', '7', '8']; // nota mínima do TMDB (6+, 7+, 8+)
-const TITLE_PATTERN = /^(movie|tv|dorama)-(\d+)$/;
+const TITLE_PATTERN = new RegExp(`^(${MEDIA_TYPES.join('|')})-(\\d+)$`);
 
 // Valores inválidos (link editado à mão) são ignorados em vez de quebrar o app
 export function parseUrlState(search) {

@@ -2,6 +2,7 @@
 // Roleta. Caixa de combinação acessível: setas escolhem, Enter abre a escolhida (sem escolhida,
 // o Enter segue para a ação do campo, ex.: a busca completa), Esc fecha. Pesquisa 300 ms depois da
 // última tecla, a partir da 2ª letra; uma resposta atrasada não troca a lista de uma busca nova.
+import { MEDIA_KIND } from '../domain/mediaItem.js';
 import { isAbortError, latestSignal } from '../api/tmdb.js';
 import { SUGGESTION_MIN_CHARS, titleSuggestions } from '../domain/titleSuggestions.js';
 import { debounce } from '../utils/debounce.js';
@@ -10,7 +11,6 @@ import { joinMeta } from '../utils/format.js';
 import { posterImg } from './icons.js';
 
 const WAIT_MS = 300;
-const KIND = { movie: 'Filme', tv: 'Série', dorama: 'Dorama' };
 let count = 0;
 
 // search(query, signal) devolve { results, type } (resposta do TMDB e o tipo pesquisado)
@@ -47,7 +47,7 @@ export function bindTitleSuggest(input, { search, onPick }) {
       <div class="suggestion-item title-suggest__item" role="option" id="${optionId(i)}" aria-selected="false" data-i="${i}">
         ${posterImg(s.poster, { cls: 'title-suggest__poster' })}
         <span class="title-suggest__text"><span class="title-suggest__name">${escapeHtml(s.name)}</span>
-        <span class="title-suggest__meta">${escapeHtml(joinMeta([s.year, KIND[s.type]]))}</span></span>
+        <span class="title-suggest__meta">${escapeHtml(joinMeta([s.year, MEDIA_KIND[s.type]?.one]))}</span></span>
       </div>`).join('');
     box.hidden = false;
     input.setAttribute('aria-expanded', 'true');

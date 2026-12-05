@@ -1,5 +1,5 @@
 import { getMoodGenres } from './moods.js';
-import { DORAMA_PARAMS, getTmdbEndpoint } from './mediaItem.js';
+import { SHOWCASES, getTmdbEndpoint } from './mediaItem.js';
 import { localDay } from '../utils/date.js';
 
 export const MY_PROVIDERS_VALUE = 'minhas';
@@ -18,7 +18,7 @@ export function normalizeProviderIds(ids) {
   return [...new Set(ids.map(String).filter(id => /^\d+$/.test(id)))];
 }
 
-// Pedido ao /discover do TMDB com os filtros do app; type é o tipo do app (movie, tv ou dorama)
+// Pedido ao /discover do TMDB com os filtros do app; type é o tipo do app (MEDIA_TYPES)
 export function discoverRequest(type, filters = {}) {
   const {
     genre = '',
@@ -39,20 +39,20 @@ export function discoverRequest(type, filters = {}) {
     streaming = true,
   } = filters;
   const endpoint = getTmdbEndpoint(type);
-  const isDorama = type === 'dorama';
+  const showcase = SHOWCASES[type];
 
   // Gênero escolhido à mão vence o clima
   const moodGenres = genre ? null : getMoodGenres(mood, endpoint);
   const special = SPECIAL_GENRES[genre];
   const params = {
     sort_by: sortBy,
-    'vote_count.gte': minVotes,
+    'vote_count.gte': Math.min(minVotes, showcase?.max_votes ?? Infinity),
     'vote_average.gte': minRating,
-    // Dorama já é coreano: o país escolhido não vale aí
-    with_origin_country: isDorama ? DORAMA_PARAMS.with_origin_country : country,
-    with_genres: (special ? '' : genre) || moodGenres?.with,
+    // Dorama, anime e novela já têm a origem deles: o país escolhido não vale aí
+    with_origin_country: showcase ? showcase.origin : country,
+    with_genres: withShowcaseGenre(showcase?.genre, (special ? '' : genre) || moodGenres?.with),
     with_keywords: special?.keywords,
-    without_genres: [isDorama ? DORAMA_PARAMS.without_genres : '', moodGenres?.without].filter(Boolean).join('|'),
+    without_genres: [showcase?.without, moodGenres?.without].filter(Boolean).join('|'),
     with_people: personId,
     ...(provider
       ? { with_watch_providers: provider, watch_region: 'BR' }
@@ -73,6 +73,16 @@ export function discoverRequest(type, filters = {}) {
   }
 
   return { path: `/discover/${endpoint}`, params };
+}
+
+// O gênero que a vitrine exige vai junto ("e") com o escolhido. O TMDB não mistura "e" com "ou"
+// (16,35|10751 vira só 16 e 35; conferido em 2026-12-05): de uma lista "ou" do clima vai o primeiro,
+// e se a lista já inclui o gênero da vitrine (Leve inclui Animação), basta ele
+function withShowcaseGenre(required, chosen) {
+  if (!required) return chosen;
+  const options = chosen ? chosen.split('|') : [];
+  if (!options.length || options.includes(required)) return required;
+  return `${required},${options[0]}`;
 }
 
 const RUNTIME = {

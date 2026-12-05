@@ -9,6 +9,7 @@ describe('parseUrlState', () => {
   });
 
   it('ignores invalid values', () => {
+    expect(parseUrlState('?tipo=anime&titulo=novela-9')).toEqual({ type: 'anime', title: { type: 'novela', id: 9 } });
     expect(parseUrlState('?modo=x&tipo=<b>&genero=abc&de=19&duracao=y&titulo=movie-abc&pessoa=z&pessoaNome=q')).toEqual({});
   });
 

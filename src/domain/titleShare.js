@@ -1,15 +1,15 @@
 // Regras puras do ingresso e do compartilhar: tipo do título, cor, texto da mensagem e o que vai para o banco.
 import { formatRating } from '../utils/format.js';
-import { MEDIA_KIND, MEDIA_TYPES, getYear, getTitle, isKorean, isPosterPath } from './mediaItem.js';
+import { MEDIA_KIND, MEDIA_TYPES, SHOWCASES, getYear, getTitle, isPosterPath, showcaseOf } from './mediaItem.js';
 
 
-// O TMDB não tem "dorama": é uma série coreana. Os detalhes trazem origin_country;
-// os cards da busca às vezes não, e aí vale o modo em que a pessoa está.
+// O TMDB não tem "dorama", "anime" nem "novela": são séries (ver SHOWCASES). Os detalhes trazem
+// origin_country; os cards da busca às vezes não, e aí vale o modo em que a pessoa está.
 export function titleKind(item, appType) {
   const type = item?.media_type || appType;
-  if (type === 'movie' || type === 'dorama') return type;
-  if (Array.isArray(item?.origin_country)) return isKorean(item) ? 'dorama' : 'tv';
-  if (appType === 'dorama') return 'dorama';
+  if (type === 'movie' || type in SHOWCASES) return type;
+  if (Array.isArray(item?.origin_country)) return showcaseOf(item) || 'tv';
+  if (appType in SHOWCASES) return appType;
   return type === 'tv' || appType === 'tv' ? 'tv' : 'movie';
 }
 

@@ -65,6 +65,13 @@ describe('usableGenres', () => {
 });
 
 describe('personalRequest', () => {
+  // O gênero favorito vai junto com o que a vitrine exige: um anime de comédia continua anime
+  it('anime keeps the animation genre next to the favourite one', () => {
+    const profile = { genres: [{ id: 35, weight: 5 }], watched: { movie: new Set(), tv: new Set() } };
+    expect(personalRequest(3, '2026-11-06', profile).params).toMatchObject({ with_genres: '16,35', with_origin_country: 'JP' });
+    expect(personalRequest(4, '2026-11-06', profile).params).toMatchObject({ with_genres: '10766,35' });
+  });
+
   const profile = pickProfile(HISTORY);
 
   it('asks for one favorite genre with the same quality filters', () => {

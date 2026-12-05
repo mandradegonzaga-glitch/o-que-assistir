@@ -1,5 +1,6 @@
 import { describe, it, expect } from '@jest/globals';
-import { SURPRISE_GENRES, genreScores, surpriseGenres } from '../../src/domain/surprise.js';
+import { SURPRISE_GENRES, SURPRISE_QUALITY, genreScores, surpriseGenres } from '../../src/domain/surprise.js';
+import { MEDIA_TYPES } from '../../src/domain/mediaItem.js';
 
 const movie = genres => ({ type: 'movie', genres });
 const fixed = () => 0; // sem sorte: a ordem fica previsível
@@ -22,6 +23,13 @@ describe('surpriseGenres', () => {
 
   it('with no history, any genre of the type can come up', () => {
     expect(new Set(surpriseGenres([], 'dorama'))).toEqual(new Set(SURPRISE_GENRES.dorama));
+  });
+
+  it('every app type has its genres and quality floor', () => {
+    MEDIA_TYPES.forEach(type => {
+      expect(SURPRISE_GENRES[type]?.length).toBeGreaterThan(2);
+      expect(SURPRISE_QUALITY[type]).toBeDefined();
+    });
   });
 
   it('never suggests genres that do not make good surprises', () => {

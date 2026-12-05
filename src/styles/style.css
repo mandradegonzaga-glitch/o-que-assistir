@@ -27,10 +27,12 @@
     --text-tertiary: rgba(255, 255, 255, 0.6);
     --text-muted: rgba(255, 255, 255, 0.5);
 
-    /* Cor de cada tipo (filme, série, dorama): o tema troca o destaque para a do tipo escolhido */
+    /* Cor de cada tipo (MEDIA_KIND): o tema troca o destaque para a do tipo escolhido */
     --type-movie: #ffc94d;
     --type-tv: #3dd6c6;
     --type-dorama: #ff8fb8;
+    --type-anime: #b69cff;
+    --type-novela: #ff8c69;
 
     /* Estados: perigo/erro e alerta (sucesso é --accent-success) */
     --danger: #ef4444;
@@ -112,6 +114,20 @@
     --accent-primary: var(--type-dorama);
     --accent-text: var(--type-dorama);
     --accent-hover: #ffb0cd;
+}
+
+/* Anime: neon violeta */
+[data-theme="anime"] {
+    --accent-primary: var(--type-anime);
+    --accent-text: var(--type-anime);
+    --accent-hover: #cbb8ff;
+}
+
+/* Novela: coral quente */
+[data-theme="novela"] {
+    --accent-primary: var(--type-novela);
+    --accent-text: var(--type-novela);
+    --accent-hover: #ffa98d;
 }
 
 /* ==================== RESET & BASE ==================== */
@@ -635,16 +651,33 @@ header {
     font-size: 0.9rem;
 }
 
-/* Indicações do dia: 3 colunas que cabem na largura, nenhuma cortada */
-.home-row__list--grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    overflow: visible;
-    scroll-snap-type: none;
-}
-
+/* Indicações do dia: um de cada tipo, 5 cartões (2026-12-05). Computador: os 5 numa linha, do
+   mesmo tamanho. Celular: 3 inteiros à vista e o resto com o dedo, sem barra (como Em alta) */
 .home-row__list--grid > li {
     min-width: 0;
+}
+
+@media (min-width: 641px) {
+    .home-row__list--grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: var(--space-lg);
+        overflow: visible;
+        scroll-snap-type: none;
+    }
+}
+
+@media (max-width: 640px) {
+    .home-row__list--grid {
+        overflow-y: hidden;
+        scrollbar-width: none;
+    }
+    .home-row__list--grid::-webkit-scrollbar {
+        display: none;
+    }
+    .home-row__list.home-row__list--grid > li {
+        flex-basis: calc((100% - 2 * var(--space-md)) / 3);
+    }
 }
 
 /* Continue assistindo: cartão deitado e baixo (pôster pequeno, nome, episódio e progresso) */
@@ -770,8 +803,6 @@ header {
     font-weight: 700;
 }
 
-/* Cada indicação na cor do próprio tipo */
-
 .home-card__title {
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -798,66 +829,8 @@ header {
     .home-row__list > li {
         flex-basis: 150px;
     }
-
-    /* No computador, as 3 indicações ocupam a largura toda, cada uma deitada:
-       pôster à esquerda e tipo, nome, nota e um trecho da sinopse à direita */
-    .home-row__list--grid {
-        gap: var(--space-lg);
-    }
-
-    .home-card.home-card--pick {
-        display: grid;
-        grid-template-columns: 104px minmax(0, 1fr);
-        grid-template-rows: auto auto auto auto 1fr;
-        column-gap: var(--space-md);
-        row-gap: 3px;
-        align-content: start;
-        height: 100%;
-        padding: var(--space-sm);
-        background: var(--bg-card);
-        border: 1px solid var(--border-subtle);
-        border-radius: var(--radius-md);
-        transition: border-color var(--duration-normal) var(--ease-smooth);
-    }
-
-    .home-card--pick .home-card__poster {
-        grid-row: 1 / 6;
-        margin: 0;
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-        .home-card.home-card--pick:hover {
-            border-color: var(--border-strong);
-        }
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-        .home-card.home-card--pick:hover .home-card__poster {
-            transform: none;
-        }
-    }
-
-    .home-card--pick .home-card__overview {
-        display: -webkit-box;
-    }
 }
 
-/* Trecho da sinopse: só cabe no cartão deitado do computador */
-.home-card__overview {
-    display: none;
-    -webkit-line-clamp: 4;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    margin-top: var(--space-xs);
-    color: var(--text-secondary);
-    font-size: 0.82rem;
-    line-height: 1.4;
-}
-
-/* Cor de cada tipo nas pílulas Filme, Série e Dorama, seja qual for o tema ativo */
-#btn-movie { --type-color: var(--type-movie); }
-#btn-tv { --type-color: var(--type-tv); }
-#btn-dorama { --type-color: var(--type-dorama); }
 
 /* ==================== INPUTS ==================== */
 .input-dark {
@@ -7705,10 +7678,16 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
     position: relative;
     display: flex;
     gap: var(--space-xs);
-    margin: 0 0 var(--space-md) calc(-1 * var(--space-md));
+    margin: 0 calc(-1 * var(--space-md)) var(--space-md);
+    /* 5 abas não cabem no celular: a fileira rola de lado, sem barra (como as fileiras de pôsteres) */
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    padding-right: var(--space-sm); /* a última aba não encosta na borda da tela */
 }
 
 .type-tab {
+    flex: none;
     min-height: 44px;
     padding: 0 var(--space-md);
     background: none;

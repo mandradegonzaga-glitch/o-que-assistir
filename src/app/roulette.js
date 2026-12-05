@@ -47,7 +47,7 @@ export function initRoulette() {
     state.rouletteItems = normalizeRouletteItems(storage.get(ITEMS_KEY, []));
     bindTitleSuggest(document.getElementById('roulette-input'), {
         search: searchMoviesAndSeries,
-        onPick: s => addItem({ name: s.name, id: s.id, type: s.type === 'dorama' ? 'tv' : s.type, poster: s.poster }),
+        onPick: s => addItem({ name: s.name, id: s.id, type: getTmdbEndpoint(s.type), poster: s.poster }),
     });
     renderRoleta();
 }

@@ -77,8 +77,8 @@ describe('genreDna', () => {
 
 describe('typeSplit', () => {
   it('counts movies, series and doramas (missing type counts as movie)', () => {
-    expect(typeSplit([{ type: 'movie' }, { type: 'tv' }, { type: 'dorama' }, { type: 'dorama' }, {}]))
-      .toEqual({ movie: 2, tv: 1, dorama: 2 });
+    expect(typeSplit([{ type: 'movie' }, { type: 'tv' }, { type: 'dorama' }, { type: 'dorama' }, { type: 'anime' }, {}]))
+      .toEqual({ movie: 2, tv: 1, dorama: 2, anime: 1, novela: 0 });
   });
 });
 
@@ -141,7 +141,7 @@ describe('computeTasteDna', () => {
     const dna = computeTasteDna(history, new Date(2026, 10, 5));
     expect(dna.total).toBe(2);
     expect(dna.sentence).toBe('100% Terror');
-    expect(dna.types).toEqual({ movie: 1, tv: 1, dorama: 0 });
+    expect(dna.types).toEqual({ movie: 1, tv: 1, dorama: 0, anime: 0, novela: 0 });
     expect(dna.decade).toEqual({ decade: 1990, count: 1 });
     expect(dna.forming).toBe(true);
     expect(dna.months).toHaveLength(6);

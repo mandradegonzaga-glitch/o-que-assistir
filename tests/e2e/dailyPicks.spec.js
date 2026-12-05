@@ -4,13 +4,13 @@ const row = page => page.locator('#daily-row');
 const cards = page => page.locator('#daily-picks-list .home-card');
 
 test.describe('indicações do dia', () => {
-  test('ficam no alto do Início, um filme, uma série e um dorama', async ({ page, tmdbUrls }) => {
+  test('ficam no Início, um de cada tipo: filme, série, dorama, anime e novela', async ({ page, tmdbUrls }) => {
     await page.clock.setFixedTime(new Date(2026, 10, 3, 12, 0));
     await page.goto('/');
     await guestReady(page);
 
     await expect(row(page)).toBeVisible();
-    await expect(cards(page).locator('.home-card__kind')).toHaveText(['Filme', 'Série', 'Dorama']);
+    await expect(cards(page).locator('.home-card__kind')).toHaveText(['Filme', 'Série', 'Dorama', 'Anime', 'Novela']);
     await expect(cards(page).first().locator('.home-card__meta')).toHaveText('2020 · ★ 8,5');
     await expect(cards(page).first().locator('.home-card__genre')).toHaveText('Drama');
     await expect(cards(page).first()).toHaveAttribute('aria-label', /^Filme do dia: /);
@@ -18,10 +18,12 @@ test.describe('indicações do dia', () => {
     // Nada abre por cima da tela: não há mais painel nem botão no canto
     await expect(page.locator('#daily-panel, #daily-launcher')).toHaveCount(0);
 
-    // Pedidos ao TMDB: bem avaliados, ordenados por votos; o dorama é coreano
+    // Pedidos ao TMDB: bem avaliados, ordenados por votos; dorama coreano, anime japonês, novela pelo gênero
     const asked = tmdbUrls.filter(u => u.searchParams.get('sort_by') === 'vote_count.desc');
-    expect(asked.map(u => u.pathname.replace(/^.*\/tmdb/, ''))).toEqual(['/discover/movie', '/discover/tv', '/discover/tv']);
+    expect(asked.map(u => u.pathname.replace(/^.*\/tmdb/, ''))).toEqual(['/discover/movie', '/discover/tv', '/discover/tv', '/discover/tv', '/discover/tv']);
     expect(asked[2].searchParams.get('with_origin_country')).toBe('KR');
+    expect(asked[3].searchParams.get('with_origin_country')).toBe('JP');
+    expect(asked[4].searchParams.get('with_genres')).toBe('10766');
   });
 
   test('escolher uma indicação abre o título', async ({ page }) => {
@@ -34,15 +36,15 @@ test.describe('indicações do dia', () => {
   test('é o mesmo ao recarregar no mesmo dia e muda no dia seguinte', async ({ page }) => {
     await page.clock.setFixedTime(new Date(2026, 10, 3, 12, 0));
     await enterAsGuest(page);
-    await expect(cards(page)).toHaveCount(3);
+    await expect(cards(page)).toHaveCount(5);
     const today = await cards(page).evaluateAll(els => els.map(e => e.dataset.id));
     await page.reload();
-    await expect(cards(page)).toHaveCount(3);
+    await expect(cards(page)).toHaveCount(5);
     expect(await cards(page).evaluateAll(els => els.map(e => e.dataset.id))).toEqual(today);
 
     await page.clock.setFixedTime(new Date(2026, 10, 4, 12, 0));
     await page.reload();
-    await expect(cards(page)).toHaveCount(3);
+    await expect(cards(page)).toHaveCount(5);
     expect(await cards(page).evaluateAll(els => els.map(e => e.dataset.id))).not.toEqual(today);
   });
 
@@ -55,15 +57,22 @@ test.describe('indicações do dia', () => {
     await expect(row(page)).toBeHidden();
   });
 
-  test('no celular, as 3 cabem inteiras na largura e ficam depois do sorteio', async ({ page }) => {
+  // 2026-12-05: 5 cartões (um de cada tipo). No celular, como as fileiras Em alta e Lançamentos:
+  // 3 inteiros na largura e o resto com o dedo, sem a página rolar de lado nem barra de rolagem
+  test('no celular, 3 inteiros na largura, o resto desliza de lado, e ficam depois do sorteio', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await enterAsGuest(page);
-    await expect(cards(page)).toHaveCount(3);
+    await expect(cards(page)).toHaveCount(5);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-    for (const box of await cards(page).evaluateAll(els => els.map(e => e.getBoundingClientRect().toJSON()))) {
+    const boxes = await cards(page).evaluateAll(els => els.map(e => e.getBoundingClientRect().toJSON()));
+    for (const box of boxes.slice(0, 3)) {
       expect(box.left).toBeGreaterThanOrEqual(0);
       expect(box.right).toBeLessThanOrEqual(360);
     }
+    expect(boxes[4].left).toBeGreaterThan(360);
+    expect(new Set(boxes.map(b => Math.round(b.top))).size).toBe(1);
+    const list = page.locator('#daily-picks-list');
+    expect(await list.evaluate(el => el.scrollWidth > el.clientWidth && getComputedStyle(el).scrollbarWidth === 'none')).toBe(true);
     // O sorteio vem antes: as indicações são um extra (no celular o Sortear mora na barra de baixo;
     // os filtros dele, na fileira)
     const draw = await page.locator('.filter-bar').boundingBox();
@@ -71,12 +80,23 @@ test.describe('indicações do dia', () => {
     expect(row.y).toBeGreaterThan(draw.y);
   });
 
+  test('no computador, os 5 numa linha, do mesmo tamanho, sem sair da largura', async ({ page }) => {
+    await enterAsGuest(page);
+    await expect(cards(page)).toHaveCount(5);
+    const list = await page.locator('#daily-picks-list').boundingBox();
+    const boxes = await cards(page).evaluateAll(els => els.map(e => e.getBoundingClientRect().toJSON()));
+    expect(new Set(boxes.map(b => Math.round(b.top))).size).toBe(1);
+    expect(new Set(boxes.map(b => Math.round(b.width))).size).toBe(1);
+    expect(boxes[0].left).toBeGreaterThanOrEqual(list.x - 1);
+    expect(boxes[4].right).toBeLessThanOrEqual(list.x + list.width + 1);
+  });
+
   // Repasse da etapa 1 (2026-11-11): no cartão estreito a linha quebrava logo depois de um "·"
   // ("2012 · ★ 8,2 ·" e o gênero embaixo). Nenhum separador pode terminar uma linha.
   test('no celular, nenhum "·" fica sozinho no fim de uma linha', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await enterAsGuest(page);
-    await expect(cards(page)).toHaveCount(3);
+    await expect(cards(page)).toHaveCount(5);
     const orphans = await page.locator('#daily-picks-list .home-card__meta').evaluateAll(metas => metas.flatMap(meta => {
       const walker = document.createTreeWalker(meta, NodeFilter.SHOW_TEXT);
       const chars = [];
@@ -161,6 +181,8 @@ test.describe('indicações do dia pelo DNA', () => {
   // Ids que não estão na lista falsa do TMDB: nada é tirado por "já assistido"
   const horror = n => Array.from({ length: n }, (_, i) => ({ id: 100 + i, title: `T${i}`, poster: '/t.jpg', type: 'movie', year: '1990', genres: [27] }));
   const discover = urls => urls.filter(u => u.pathname.includes('/discover/'));
+  // Pedidos sob medida: com gênero. Anime e novela sempre pedem o gênero deles, mas também a origem
+  const isPersonal = u => u.searchParams.has('with_genres') && !u.searchParams.has('with_origin_country');
 
   test.beforeEach(async ({ page }) => {
     await page.clock.setFixedTime(new Date(2026, 10, 6, 12, 0));
@@ -169,25 +191,26 @@ test.describe('indicações do dia pelo DNA', () => {
   test('sem histórico, os gêneros da primeira visita já guiam as indicações', async ({ page, tmdbUrls }) => {
     await page.addInitScript(() => localStorage.setItem('taste_seed', JSON.stringify([27])));
     await enterAsGuest(page);
-    await expect(cards(page)).toHaveCount(3);
+    await expect(cards(page)).toHaveCount(5);
     await expect(cards(page).first().locator('.home-card__why')).toHaveText('Porque você curte Terror');
-    const personal = discover(tmdbUrls).filter(u => u.searchParams.has('with_genres'));
+    const personal = discover(tmdbUrls).filter(isPersonal);
     expect(personal.map(u => u.searchParams.get('with_genres'))).toEqual(['27']);
   });
 
-  test('só vê terror: o filme vem de terror; série e dorama, sem terror em série, ficam com as de todo mundo', async ({ page, tmdbUrls }) => {
+  test('só vê terror: o filme vem de terror; os outros tipos, sem terror em série, ficam com as de todo mundo', async ({ page, tmdbUrls }) => {
     await seedHistory(page, horror(5));
     await enterAsGuest(page);
-    await expect(cards(page)).toHaveCount(3);
+    await expect(cards(page)).toHaveCount(5);
 
     await expect(cards(page).first().locator('.home-card__why')).toHaveText('Porque você curte Terror');
     // o gênero que trouxe a indicação vem primeiro
     await expect(cards(page).first().locator('.home-card__genre')).toHaveText('Terror');
     await expect(cards(page).nth(1).locator('.home-card__why')).toHaveCount(0);
     await expect(cards(page).nth(2).locator('.home-card__why')).toHaveCount(0);
+    await expect(cards(page).nth(4).locator('.home-card__why')).toHaveCount(0);
     await expect(page.locator('#daily-picks-note')).toHaveText('Escolhidos pelo seu gosto, novos à meia-noite');
 
-    const personal = discover(tmdbUrls).filter(u => u.searchParams.has('with_genres'));
+    const personal = discover(tmdbUrls).filter(isPersonal);
     expect(personal.map(u => [u.pathname.replace(/^.*\/tmdb/, ''), u.searchParams.get('with_genres')])).toEqual([['/discover/movie', '27']]);
     expect(personal[0].searchParams.get('vote_average.gte')).toBe('7.3');
   });
@@ -195,24 +218,24 @@ test.describe('indicações do dia pelo DNA', () => {
   test('com menos de 5 títulos, são as de todo mundo', async ({ page, tmdbUrls }) => {
     await seedHistory(page, horror(4));
     await enterAsGuest(page);
-    await expect(cards(page)).toHaveCount(3);
+    await expect(cards(page)).toHaveCount(5);
     await expect(page.locator('#daily-picks-list .home-card__why')).toHaveCount(0);
     await expect(page.locator('#daily-picks-note')).toHaveText('Um de cada, novos à meia-noite');
-    expect(discover(tmdbUrls).some(u => u.searchParams.has('with_genres'))).toBe(false);
+    expect(discover(tmdbUrls).some(isPersonal)).toBe(false);
   });
 
   test('gênero sem resultado no TMDB: tenta a primeira página e volta para a de todo mundo', async ({ page, tmdbUrls }) => {
     await seedHistory(page, horror(5));
     await page.route('**/functions/v1/tmdb/discover/**', route => {
       const url = new URL(route.request().url());
-      if (!url.searchParams.has('with_genres')) return route.fallback();
+      if (!isPersonal(url)) return route.fallback();
       tmdbUrls.push(url);
       return route.fulfill({ contentType: 'application/json', json: { results: [] } });
     });
     await enterAsGuest(page);
-    await expect(cards(page)).toHaveCount(3);
+    await expect(cards(page)).toHaveCount(5);
     await expect(page.locator('#daily-picks-list .home-card__why')).toHaveCount(0);
-    const tried = discover(tmdbUrls).filter(u => u.searchParams.has('with_genres')).map(u => u.searchParams.get('page'));
+    const tried = discover(tmdbUrls).filter(isPersonal).map(u => u.searchParams.get('page'));
     expect(tried.at(-1)).toBe('1');
   });
 });

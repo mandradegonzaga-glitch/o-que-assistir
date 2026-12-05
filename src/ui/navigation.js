@@ -4,7 +4,7 @@ import { emit } from '../state/events.js';
 import { isHorizontalSwipe } from '../domain/gestures.js';
 import { closeModalWithAnimation, getActiveModal } from './modals.js';
 import { SHEET_QUERY } from './sheet.js';
-import { MEDIA_TYPES } from '../domain/mediaItem.js';
+import { MEDIA_TYPES, SHOWCASES } from '../domain/mediaItem.js';
 import { registerActions } from './actions.js';
 import { MODES, LIBRARY_TABS } from '../domain/screens.js';
 import { storage } from '../utils/storage.js';
@@ -37,7 +37,8 @@ function placeNavUnderline(bar, animate) {
     if (!underline || !tab) return;
     const t = tab.getBoundingClientRect();
     const box = bar.getBoundingClientRect();
-    const x = t.left - box.left - bar.clientLeft + t.width / 2 - underline.getBoundingClientRect().width / 2;
+    // + scrollLeft: numa barra que rola de lado (as abas de tipo no celular) o traço anda com as abas
+    const x = t.left - box.left - bar.clientLeft + bar.scrollLeft + t.width / 2 - underline.getBoundingClientRect().width / 2;
     underline.classList.toggle('is-instant', !animate);
     underline.style.transform = `translateX(${x}px)`;
     if (animate) {
@@ -112,6 +113,16 @@ export function initRovingGroups() {
     });
 }
 
+// No celular as 5 abas não cabem e a fileira rola de lado: a escolhida fica inteira à vista
+// (scrollIntoView também rolaria a página)
+function revealTab(bar, tab) {
+    // Medidas fracionadas, arredondadas para fora: offsetLeft/offsetWidth arredondam e a aba ficava 0,03 px cortada
+    const t = tab.getBoundingClientRect();
+    const b = bar.getBoundingClientRect();
+    if (t.left < b.left) bar.scrollLeft -= Math.ceil(b.left - t.left);
+    else if (t.right > b.right) bar.scrollLeft += Math.ceil(t.right - b.right);
+}
+
 export function selecionarTipo(t) {
     const changed = state.type !== t;
     state.type = t;
@@ -123,15 +134,20 @@ export function selecionarTipo(t) {
         btn.setAttribute('aria-checked', isSelected);
         btn.setAttribute('tabindex', isSelected ? '0' : '-1');
     });
-    placeNavUnderline(document.querySelector('.type-tabs'), changed);
+    const bar = document.querySelector('.type-tabs');
+    revealTab(bar, document.getElementById(`btn-${t}`));
+    placeNavUnderline(bar, changed);
 
     document.body.setAttribute('data-theme', t);
 
-    // Dorama já é coreano: o filtro de país não se aplica
+    // Dorama, anime e novela já têm a origem deles: o filtro de país não se aplica
     const country = document.getElementById('input-country');
     if (country) {
-        country.disabled = t === 'dorama';
-        document.getElementById('hint-country').hidden = t !== 'dorama';
+        const showcase = t in SHOWCASES;
+        country.disabled = showcase;
+        const hint = document.getElementById('hint-country');
+        hint.hidden = !showcase;
+        if (showcase) hint.textContent = `${SHOWCASES[t].origin_note}: o país não muda nada aqui.`;
     }
 
     rememberPreferences({ last_type: t });

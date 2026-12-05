@@ -151,8 +151,27 @@ test.describe('filtro por país', () => {
     await openMoreFilters(page); // as abas de tipo ficam fora da fileira: tocar nelas fecha o painel
     await expect(page.locator('#input-country')).toBeDisabled();
     await expect(page.locator('#hint-country')).toBeVisible();
+    await expect(page.locator('#hint-country')).toHaveText('Doramas já são coreanos: o país não muda nada aqui.');
     await page.locator('#btn-movie').click();
     await expect(page.locator('#input-country')).toBeEnabled();
+  });
+
+  // Anime e Novela (2026-12-05) também já têm a origem deles: o país fica desligado, cada um com o seu aviso,
+  // e as fileiras pedem a vitrine (anime: série japonesa de animação; novela: gênero Novela)
+  test('em Animes e Novelas também fica desligado, e as fileiras pedem a vitrine', async ({ page, tmdbUrls }) => {
+    await page.goto('/?pais=FR');
+    await guestReady(page);
+    await page.locator('#btn-anime').click();
+    await openMoreFilters(page);
+    await expect(page.locator('#input-country')).toBeDisabled();
+    await expect(page.locator('#hint-country')).toHaveText('Animes já são japoneses: o país não muda nada aqui.');
+    await expect.poll(() => tmdbUrls.some(u => u.pathname.endsWith('/discover/tv') && u.searchParams.get('with_origin_country') === 'JP'
+      && u.searchParams.get('with_genres') === '16' && u.searchParams.get('sort_by') === 'popularity.desc')).toBe(true);
+    await page.locator('#btn-novela').click();
+    await openMoreFilters(page);
+    await expect(page.locator('#hint-country')).toHaveText('Novelas já são brasileiras: o país não muda nada aqui.');
+    await expect.poll(() => tmdbUrls.some(u => u.searchParams.get('with_genres') === '10766' && u.searchParams.get('sort_by') === 'popularity.desc')).toBe(true);
+    await expect(page.locator('body')).toHaveAttribute('data-theme', 'novela');
   });
 });
 

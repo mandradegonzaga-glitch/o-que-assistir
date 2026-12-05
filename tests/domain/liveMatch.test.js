@@ -54,7 +54,7 @@ describe('parseLiveMessage', () => {
   it('start traz tipo, ids e os dois nomes válidos', () => {
     const start = { event: 'start', from: HOST, to: GUEST, type: 'movie', ids: [1, 2, 3], names: ['Ana', 'Bia'] };
     expect(parseLiveMessage(start, 0)).toEqual(start);
-    expect(parseLiveMessage({ ...start, type: 'anime' }, 0)).toBeNull();
+    expect(parseLiveMessage({ ...start, type: 'desenho' }, 0)).toBeNull();
     expect(parseLiveMessage({ ...start, ids: [1] }, 0)).toBeNull();
     expect(parseLiveMessage({ ...start, ids: [1, -2] }, 0)).toBeNull();
     expect(parseLiveMessage({ ...start, names: ['Ana'] }, 0)).toBeNull();

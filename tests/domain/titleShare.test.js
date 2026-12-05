@@ -16,6 +16,14 @@ describe('titleKind', () => {
     expect(titleKind({ media_type: 'tv', origin_country: ['US'] }, 'dorama')).toBe('tv');
   });
 
+  it('anime e novela também valem em qualquer modo, pelo país e pelos gêneros', () => {
+    expect(titleKind({ media_type: 'tv', origin_country: ['JP'], genre_ids: [16] }, 'tv')).toBe('anime');
+    expect(titleKind({ media_type: 'tv', origin_country: ['BR'], genres: [{ id: 10766 }] }, 'movie')).toBe('novela');
+    expect(titleKind({ media_type: 'tv', origin_country: ['JP'], genre_ids: [18] }, 'anime')).toBe('tv');
+    expect(titleKind({ media_type: 'anime' }, 'tv')).toBe('anime'); // já guardado como anime
+    expect(titleKind({ media_type: 'tv' }, 'novela')).toBe('novela');
+  });
+
   it('sem país, vale o modo', () => {
     expect(titleKind({ media_type: 'tv' }, 'dorama')).toBe('dorama');
     expect(titleKind({ media_type: 'tv' }, 'movie')).toBe('tv');
@@ -88,7 +96,7 @@ describe('shareRow', () => {
   });
 
   it('recusa tipo, id ou título inválidos', () => {
-    expect(shareRow({ id: 1, title: 'X' }, 'anime')).toBeNull();
+    expect(shareRow({ id: 1, title: 'X' }, 'desenho')).toBeNull();
     expect(shareRow({ id: -1, title: 'X' }, 'movie')).toBeNull();
     expect(shareRow({ id: 1, title: '  ' }, 'movie')).toBeNull();
   });

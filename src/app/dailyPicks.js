@@ -1,5 +1,5 @@
-// Indicações do dia: último tópico do Início (filme, série e dorama), novas à meia-noite.
-// Celular: 3 colunas de pôster. Computador: 3 cartões deitados na largura toda, com um trecho da sinopse.
+// Indicações do dia: último tópico do Início, um de cada tipo (PICK_KINDS), novas à meia-noite.
+// Computador: os 5 pôsteres numa linha. Celular: 3 à vista e o resto com o dedo.
 // A escolha é de src/domain/dailyPicks.js.
 import { tmdbGet } from '../api/tmdb.js';
 import { PICK_KINDS, choosePick, msUntilMidnight, personalRequest, pickProfile, pickRequest, profileKey } from '../domain/dailyPicks.js';
@@ -57,14 +57,6 @@ async function loadPick(kind, index, day, profile) {
   return item ? { kind, item } : null;
 }
 
-// Sinopse curta; corta no fim de uma palavra
-function shortOverview(text, max = 180) {
-  const clean = (text || '').trim();
-  if (!clean) return 'Sem sinopse.';
-  if (clean.length <= max) return clean;
-  return `${clean.slice(0, max).replace(/\s+\S*$/, '')}…`;
-}
-
 function cardHtml({ kind, item, genre }) {
   const why = genre ? `<span class="home-card__why">Porque você curte ${escapeHtml(GENRE_NAMES[genre])}</span>` : '';
   const title = escapeHtml(getTitle(item));
@@ -81,7 +73,6 @@ function cardHtml({ kind, item, genre }) {
         <span class="home-card__meta">${escapeHtml(meta)}</span>
         ${genreName ? `<span class="home-card__genre">${escapeHtml(genreName)}</span>` : ''}
         ${why}
-        <span class="home-card__overview">${escapeHtml(shortOverview(item.overview))}</span>
       </button>
     </li>`;
 }

@@ -351,7 +351,7 @@ export async function drawTicket(movie, {
   ctx.shadowBlur = 0;
   ctx.shadowColor = 'transparent';
 
-  // Selo na cor do tipo: âmbar filme, verde-água série, rosa dorama
+  // Selo na cor do tipo (--type-<tipo> de style.css)
   ctx.font = `700 22px ${TEXT}`;
   if ('letterSpacing' in ctx) ctx.letterSpacing = '2px';
   const kicker = 'HOJE É DIA DE';

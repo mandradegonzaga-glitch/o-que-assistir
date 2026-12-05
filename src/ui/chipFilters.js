@@ -126,7 +126,7 @@ function moreCount() {
   ].filter(Boolean).length;
 }
 
-// Dorama já é coreano: o país fica desligado e não conta
+// Dorama, anime e novela já têm a origem deles: o país fica desligado e não conta
 function countryActive() {
   const country = filterField('country');
   return Boolean(country && !country.disabled && country.value);

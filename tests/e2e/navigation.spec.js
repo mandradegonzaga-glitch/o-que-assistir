@@ -279,18 +279,24 @@ test('no celular, tocar num resultado não deixa o hover preso', async ({ browse
   await context.close();
 });
 
-// Filmes, Séries e Doramas em abas de texto acima da busca (parte B, 2026-12-05): a atual em branco
-// e negrito, com o traço na cor do tipo embaixo, que desliza até a outra
+// Os tipos em abas de texto acima da busca (parte B, 2026-12-05): a atual em branco e negrito, com o
+// traço na cor do tipo embaixo, que desliza até a outra. Com Anime e Novela (2026-12-05) são 5: no
+// celular a fileira rola de lado, sem barra, e a escolhida fica sempre inteira à vista
 for (const [label, viewport] of [['celular', { width: 390, height: 844 }], ['estreito', { width: 320, height: 640 }], ['computador', { width: 1280, height: 800 }]]) {
-  test(`tipo em 3 abas acima da busca (${label})`, async ({ page }) => {
+  test(`tipo em 5 abas acima da busca (${label})`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await enterAsGuest(page);
-    const tabs = ['#btn-movie', '#btn-tv', '#btn-dorama'].map(id => page.locator(id));
+    const ids = ['#btn-movie', '#btn-tv', '#btn-dorama', '#btn-anime', '#btn-novela'];
+    const tabs = ids.map(id => page.locator(id));
+    await expect(page.locator('.type-tab')).toHaveText(['Filmes', 'Séries', 'Doramas', 'Animes', 'Novelas']);
     const boxes = await Promise.all(tabs.map(t => t.boundingBox()));
     expect(new Set(boxes.map(b => Math.round(b.y))).size).toBe(1);
     for (const b of boxes) expect(b.height).toBeGreaterThanOrEqual(44); // alvo de toque
     for (const t of tabs) expect(await t.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
-    for (const b of boxes) expect(b.x + b.width).toBeLessThanOrEqual(viewport.width);
+    // a página não rola de lado; a fileira de abas, se precisar, rola sem barra
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    expect(await page.locator('.type-tabs').evaluate(el => getComputedStyle(el).scrollbarWidth)).toBe('none');
+    if (viewport.width >= 1280) for (const b of boxes) expect(b.x + b.width).toBeLessThanOrEqual(viewport.width);
     const underline = page.locator('.type-tabs .nav-underline');
     const center = async (loc) => { const b = await loc.boundingBox(); return b.x + b.width / 2; };
     await expect(underline).toHaveCSS('background-color', 'rgb(255, 201, 77)');
@@ -302,5 +308,26 @@ for (const [label, viewport] of [['celular', { width: 390, height: 844 }], ['est
     await expect(underline).toHaveCSS('background-color', 'rgb(61, 214, 198)');
     await expect.poll(async () => Math.abs(await center(underline) - await center(tabs[1]))).toBeLessThan(2);
     await expect(tabs[0]).not.toHaveCSS('font-weight', '700');
+    // a última (Novelas, coral): inteira à vista, com o traço embaixo dela
+    await page.keyboard.press('End');
+    await expect(tabs[4]).toHaveAttribute('aria-checked', 'true');
+    await expect(underline).toHaveCSS('background-color', 'rgb(255, 140, 105)');
+    await expect.poll(async () => Math.abs(await center(underline) - await center(tabs[4]))).toBeLessThan(2);
+    const last = await tabs[4].boundingBox();
+    expect(last.x).toBeGreaterThanOrEqual(0);
+    expect(last.x + last.width).toBeLessThanOrEqual(viewport.width);
   });
 }
+
+// Escolhida por código (o tipo salvo da última visita, um link): a aba também aparece inteira
+test('tipo vindo do link: a aba de Novelas já aparece inteira no celular estreito', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/?tipo=novela');
+  await guestReady(page);
+  const tab = page.locator('#btn-novela');
+  await expect(tab).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('body')).toHaveAttribute('data-theme', 'novela');
+  const box = await tab.boundingBox();
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(320);
+});

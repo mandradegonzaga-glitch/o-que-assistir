@@ -4,7 +4,7 @@
 // que são assíncronas (ex.: a biblioteca terminar de desenhar antes de mover o foco).
 //
 //   'mode:changed'    { mode, changed }  tela principal (discover, roulette, match, library); changed: veio de outra tela
-//   'type:changed'    { type }  filme, série ou dorama
+//   'type:changed'    { type }  o tipo escolhido (MEDIA_TYPES)
 //   'tab:changed'     { tab }   aba da biblioteca
 //   'filters:changed' {}        um filtro mudou (pela pessoa, por um link ou pelo código); valores em state.filters
 //   'providers:changed' { select }  as opções de "Minhas plataformas" mudaram; select: passar a filtrar por elas

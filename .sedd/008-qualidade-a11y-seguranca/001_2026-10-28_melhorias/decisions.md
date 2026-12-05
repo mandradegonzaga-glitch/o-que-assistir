@@ -771,3 +771,18 @@ Regras combinadas: cada etapa numa branch `redesign/etapa-N`, com commit e envio
 - Tipo e Sortear dentro da fileira de filtros (feito primeiro) → o usuário achou sem sentido e solto.
 - Fileira com barra de rolagem → o usuário não gostou das barras.
 
+## D001-065 — Anime e Novela como tipos próprios
+
+**Data:** 2026-12-05 · **Tarefa:** T001-154
+
+**Decisão (do usuário):**
+- Anime e Novela entram como abas, só séries, iguais ao Dorama (série + origem/gênero).
+- Novela só brasileira (pedido no meio do trabalho); como novela brasileira tem poucos votos no TMDB, o mínimo de votos nela vai até 10.
+- Cores: anime violeta, novela coral. Indicações do dia: um de cada tipo (5 cartões).
+- Banco: migração dos CHECK de media_type aplicada em produção (autorizada).
+
+**Alternativas consideradas:**
+- Novela de vários países (BR, MX, CO, AR, PT, TR) → o usuário preferiu só BR.
+- Anime com filmes → mais trabalho no sorteio, Roleta e Match; ficou só série.
+- Desenho → em stand-by (provavelmente só série animada).
+
