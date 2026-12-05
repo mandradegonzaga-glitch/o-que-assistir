@@ -5,17 +5,9 @@
 // Uma vez por sessão, ~1,4 s, e tocar pula. Com "reduzir movimento", não aparece (o CSS já esconde).
 // O movimento inteiro mora no CSS (atrasos por cartão); aqui só montar a pilha e tirar a tela no fim.
 import { tmdbImage } from '../domain/mediaItem.js';
-import { ticketIcon } from '../ui/icons.js';
+import { TICKET_BACK } from '../ui/ticketBack.js';
 import { prefersReducedMotion } from '../ui/motion.js';
 import { getGuestData } from './guestLibrary.js';
-
-// Verso do ingresso da marca: o bilhete grande, o letreiro e o canhoto
-const TICKET_BACK = `
-  <span class="ticket-back" aria-hidden="true">
-    ${ticketIcon('ticket-back__logo')}
-    <span class="ticket-back__brand">O que<br>assistir?</span>
-    <span class="ticket-back__stub">Sessão de hoje</span>
-  </span>`;
 
 const SEEN = 'splash_seen'; // na sessão: recarregar a página não repete a abertura
 const CARDS = 4;

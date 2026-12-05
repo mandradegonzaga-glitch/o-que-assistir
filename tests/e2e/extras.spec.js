@@ -1,4 +1,4 @@
-import { test, expect, enterAsGuest, lastDiscover, pickChip, openMoreFilters, guestReady } from './support/app.js';
+import { test, expect, enterAsGuest, lastDiscover, pickChip, openMoreFilters, guestReady, showReleases, showTop10 } from './support/app.js';
 
 test.describe('lançamentos e estreias', () => {
   test.beforeEach(async ({ page }) => {
@@ -8,9 +8,9 @@ test.describe('lançamentos e estreias', () => {
   test('filmes: o que chegou ao streaming no Brasil nos últimos 45 dias, com os filtros', async ({ page, tmdbUrls }) => {
     await enterAsGuest(page);
     await pickChip(page, 'input-genero', '27');
-    await page.locator('#btn-lancamentos').click();
-    await expect(page.locator('.results-caption')).toHaveText('Chegaram ao streaming e ao aluguel nos últimos 45 dias');
-    await expect(page.locator('#results-area .result-item')).toHaveCount(5);
+    await showReleases(page);
+    await expect(page.locator('#releases-note')).toHaveText('Chegaram ao streaming e ao aluguel nos últimos 45 dias');
+    await expect(page.locator('#releases-row .result-item')).toHaveCount(5);
     const url = lastDiscover(tmdbUrls);
     expect(url.pathname).toMatch(/\/discover\/movie$/);
     expect(Object.fromEntries(['with_genres', 'release_date.gte', 'release_date.lte', 'with_release_type', 'region'].map(k => [k, url.searchParams.get(k)])))
@@ -20,8 +20,8 @@ test.describe('lançamentos e estreias', () => {
   test('doramas: os coreanos que estrearam nos últimos 60 dias', async ({ page, tmdbUrls }) => {
     await enterAsGuest(page);
     await page.locator('#btn-dorama').click();
-    await page.locator('#btn-lancamentos').click();
-    await expect(page.locator('.results-caption')).toHaveText('Doramas que estrearam nos últimos 60 dias');
+    await showReleases(page);
+    await expect(page.locator('#releases-note')).toHaveText('Doramas que estrearam nos últimos 60 dias');
     const url = lastDiscover(tmdbUrls);
     expect(url.searchParams.get('with_origin_country')).toBe('KR');
     expect(url.searchParams.get('first_air_date.gte')).toBe('2026-09-07');
@@ -34,9 +34,9 @@ test.describe('lançamentos e estreias', () => {
       return route.fulfill({ contentType: 'application/json', json: { results: [] } });
     });
     await enterAsGuest(page);
-    await page.locator('#btn-lancamentos').click();
-    await expect(page.locator('#results-area .empty-state-title')).toHaveText('Nenhum lançamento com esses filtros nas últimas semanas');
-    await expect(page.locator('.results-caption')).toHaveCount(0);
+    await showReleases(page);
+    await expect(page.locator('#releases-row .home-row__empty')).toHaveText('Nenhum lançamento com esses filtros nas últimas semanas');
+    await expect(page.locator('#releases-note')).toBeEmpty(); // nada de "chegaram nos últimos dias" sobre uma fileira vazia
   });
 });
 
@@ -130,11 +130,11 @@ test.describe('filtro por país', () => {
     await openMoreFilters(page);
     await page.locator('#input-country').selectOption('JP');
     await expect(page).toHaveURL(/[?&]pais=JP/);
-    await page.locator('#btn-top10').click();
-    await expect(page.locator('#results-area .result-item').first()).toBeVisible();
+    await showTop10(page);
+    await expect(page.locator('#trending-row .result-item').first()).toBeVisible();
     expect(lastDiscover(tmdbUrls).searchParams.get('with_origin_country')).toBe('JP');
-    await page.locator('#btn-lancamentos').click();
-    await expect(page.locator('.results-caption')).toBeVisible();
+    await showReleases(page);
+    await expect(page.locator('#releases-note')).toBeVisible();
     expect(lastDiscover(tmdbUrls).searchParams.get('with_origin_country')).toBe('JP');
     await page.locator('#btn-sortear').click();
     await expect(page.locator('#modal-resultado')).toBeVisible();
@@ -144,9 +144,11 @@ test.describe('filtro por país', () => {
   test('abre do link e, em Dorama, fica desligado com o aviso', async ({ page }) => {
     await page.goto('/?pais=FR');
     await guestReady(page);
+    await openMoreFilters(page);
     await expect(page.locator('#input-country')).toHaveValue('FR');
     await expect(page.locator('#hint-country')).toBeHidden();
     await page.locator('#btn-dorama').click();
+    await openMoreFilters(page); // as abas de tipo ficam fora da fileira: tocar nelas fecha o painel
     await expect(page.locator('#input-country')).toBeDisabled();
     await expect(page.locator('#hint-country')).toBeVisible();
     await page.locator('#btn-movie').click();
@@ -206,8 +208,8 @@ test.describe('cine-batalha', () => {
 test.describe('efeito 3D nos pôsteres', () => {
   test('inclina seguindo o mouse e volta ao sair', async ({ page }) => {
     await enterAsGuest(page);
-    await page.locator('#btn-top10').click();
-    const poster = page.locator('#results-area .result-item').first();
+    await showTop10(page);
+    const poster = page.locator('#trending-row .result-item').first();
     await expect(poster).toBeVisible();
     await poster.scrollIntoViewIfNeeded(); // o mouse só passa por cima do que está na tela
     const box = await poster.boundingBox();
@@ -227,8 +229,8 @@ test.describe('efeito 3D nos pôsteres', () => {
     test.use({ reducedMotion: 'reduce' });
     test('não inclina', async ({ page }) => {
       await enterAsGuest(page);
-      await page.locator('#btn-top10').click();
-      const poster = page.locator('#results-area .result-item').first();
+      await showTop10(page);
+      const poster = page.locator('#trending-row .result-item').first();
       await expect(poster).toBeVisible();
       const box = await poster.boundingBox();
       await page.mouse.move(box.x + 10, box.y + 10);
@@ -256,6 +258,7 @@ test.describe('como usar', () => {
 
   test('"Como funcionam?" dos filtros abre direto no tópico dos filtros, e o rodapé também abre o guia', async ({ page }) => {
     await enterAsGuest(page);
+    await openMoreFilters(page); // o "Como funcionam os filtros?" fica no fim do "+ filtros"
     await page.locator('[data-action="openHelp"][data-arg="guia-filtros"]').click();
     await expect(page.locator('#guia-filtros')).toHaveAttribute('open', '');
     await expect(page.locator('#modal-help details[open]')).toHaveCount(1);

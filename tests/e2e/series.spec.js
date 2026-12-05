@@ -1,10 +1,10 @@
 // Séries: temporadas, episódios, "Já vi" e "Como foi?" — iguais para conta e convidado (T001-115)
-import { test, expect, enterAsGuest, openApp, modal, openLibraryTab, guestReady } from './support/app.js';
+import { test, expect, enterAsGuest, openApp, modal, openLibraryTab, guestReady, showTop10 } from './support/app.js';
 
 const openFirstSeries = async page => {
   await page.locator('#btn-tv').click();
-  await page.locator('#btn-top10').click();
-  await page.locator('#results-area .result-item').first().click();
+  await showTop10(page);
+  await page.locator('#trending-row .result-item').first().click();
   await expect(modal(page)).toBeVisible();
 };
 
@@ -155,8 +155,8 @@ test.describe('séries com conta', () => {
   test('dorama: "Já vi" vai para Doramas e, aberto pela biblioteca, continua dorama', async ({ page }) => {
     await openApp(page);
     await page.locator('#btn-dorama').click();
-    await page.locator('#btn-top10').click();
-    await page.locator('#results-area .result-item').first().click();
+    await showTop10(page);
+    await page.locator('#trending-row .result-item').first().click();
     await expect(page.locator('.episode-checkbox')).toHaveCount(3);
     await seen(page).click();
     await expect(reactions(page)).toBeVisible();

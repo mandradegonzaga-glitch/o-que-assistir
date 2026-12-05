@@ -102,7 +102,7 @@ test.describe('gavetas no celular', () => {
   test('a página do título vira gaveta e as abas continuam grudando no alto', async ({ page }) => {
     await openApp(page);
     await showTop10(page);
-    await page.locator('#results-area .result-item').first().click();
+    await page.locator('#trending-row .result-item').first().click();
     await expect(modal(page)).toBeVisible();
     await expect(page.locator('#modal-resultado .sheet-handle')).toBeVisible();
     // Os dados do teste são curtos: alonga a página para haver rolagem depois das abas, como com dados reais

@@ -1,4 +1,4 @@
-import { test, expect, enterAsGuest, modal, openApp, guestReady } from './support/app.js';
+import { test, expect, enterAsGuest, modal, openApp, guestReady, showTop10 } from './support/app.js';
 
 const openProfile = async page => {
   await page.locator('.user-pill').click();
@@ -70,8 +70,8 @@ test.describe('DNA do usuário', () => {
 
   test('marcar como visto atualiza o DNA ao abrir o perfil de novo', async ({ page }) => {
     await enterAsGuest(page);
-    await page.locator('#btn-top10').click();
-    await page.locator('#results-area .result-item').first().click();
+    await showTop10(page);
+    await page.locator('#trending-row .result-item').first().click();
     await expect(modal(page)).toBeVisible();
     await page.locator('#btn-visto').click();
     await page.keyboard.press('Escape');

@@ -757,3 +757,17 @@ Regras combinadas: cada etapa numa branch `redesign/etapa-N`, com commit e envio
 **Alternativas consideradas:**
 - Esperar todos os dados antes de animar → até 0,8 s de tela escura parada.
 
+## D001-064 — Início com conteúdo primeiro
+
+**Data:** 2026-12-05 · **Tarefa:** T001-153
+
+**Decisão (plano aprovado e ajustado pelo usuário depois de ver):**
+- Busca no alto, uma fileira de filtros em pílulas com painéis, e fileiras de pôsteres (Em alta, Lançamentos) no lugar das pílulas Top 10/Lançamentos.
+- O tipo vira abas de texto acima da busca e o Sortear fica ao lado dela: na fileira, os dois pareciam soltos.
+- Fileiras de 5 com setas que passam 5, sem barra de rolagem; "Ver tudo" em grade de 5.
+- Sorteio começa pelo ingresso da marca e não espera as imagens.
+
+**Alternativas consideradas:**
+- Tipo e Sortear dentro da fileira de filtros (feito primeiro) → o usuário achou sem sentido e solto.
+- Fileira com barra de rolagem → o usuário não gostou das barras.
+

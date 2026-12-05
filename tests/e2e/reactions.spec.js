@@ -1,11 +1,11 @@
-import { test, expect, enterAsGuest, modal, openApp, openLibraryTab, guestReady } from './support/app.js';
+import { test, expect, enterAsGuest, modal, openApp, openLibraryTab, guestReady, showTop10 } from './support/app.js';
 
 const reactions = page => page.locator('#m-reactions');
 const reaction = (page, label) => reactions(page).getByRole('button', { name: label });
 
 const openFirst = async page => {
-  await page.locator('#btn-top10').click();
-  await page.locator('#results-area .result-item').first().click();
+  await showTop10(page);
+  await page.locator('#trending-row .result-item').first().click();
   await expect(modal(page)).toBeVisible();
 };
 

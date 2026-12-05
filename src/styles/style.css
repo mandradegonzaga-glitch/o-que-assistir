@@ -153,19 +153,8 @@ body {
                 box-shadow 0.2s var(--ease-smooth);
 }
 
-.card.selected {
-    transition: background-color 0.2s var(--ease-smooth),
-                border-color 0.2s var(--ease-smooth),
-                box-shadow 0.2s var(--ease-smooth);
-}
-
 .toast {
     transition: transform 0.2s var(--ease-smooth);
-}
-
-.badge-num {
-    transition: background-color 0.2s var(--ease-smooth),
-                border-color 0.2s var(--ease-smooth);
 }
 
 /* Noise Texture Overlay - Vintage Film Grain */
@@ -267,7 +256,7 @@ header {
 
 /* User Pill */
 /* Controles que eram <div>: herdam fonte/cor e não ganham o visual padrão de botão */
-:where(.user-pill, .mode-tab, .card, .selected-pill, .library-tab, .library-item__open, .history-item, .pool-tag__remove, .up-next-card__title) {
+:where(.user-pill, .mode-tab, .selected-pill, .library-tab, .library-item__open, .history-item, .pool-tag__remove, .up-next-card__title) {
     appearance: none;
     margin: 0;
     padding: 0;
@@ -399,6 +388,7 @@ header {
 /* Cópia invisível do nome em negrito: a aba já nasce na largura do negrito, e marcar a atual
    não mexe nas vizinhas nem no traço */
 .mode-tab::before,
+.type-tab::before,
 .bottom-nav__item::before {
     content: attr(data-label);
     display: block;
@@ -466,33 +456,6 @@ header {
         border-color: var(--border-default);
         box-shadow: var(--shadow-lg);
     }
-}
-
-.section-header {
-    display: flex;
-    align-items: center;
-    gap: var(--space-md);
-    margin-bottom: var(--space-lg);
-}
-
-.badge-num {
-    width: 28px;
-    height: 28px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-full);
-    color: var(--text-primary);
-    font-size: 0.8rem;
-    font-weight: 700;
-}
-
-.section-title {
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: var(--text-secondary);
 }
 
 /* ==================== INÍCIO: FILEIRAS ==================== */
@@ -578,6 +541,98 @@ header {
 .home-row__list > li {
     flex: 0 0 132px;
     scroll-snap-align: start;
+}
+
+/* Em alta e Lançamentos (src/app/homeLists.js): no computador, 5 pôsteres inteiros por vez e setas
+   que passam 5; no celular, arrastar. Sem barra de rolagem à vista (pedido do usuário, 2026-12-05).
+   O respiro de 12px em volta (desfeito pela margem negativa) é onde o pôster cresce ao passar o
+   mouse (scale 1.05 do .is-tilting): sem ele, a borda cortava o pôster e aparecia uma barra vertical.
+   "Ver tudo" abre a lista inteira na grade dos resultados da busca. */
+.home-row__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+}
+
+.home-row__arrow {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-full);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: opacity 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
+}
+
+.home-row__arrow .icon {
+    width: 16px;
+    height: 16px;
+}
+
+.home-row__arrow:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.home-row__arrow:focus-visible {
+    outline: 3px solid var(--accent-primary);
+    outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .home-row__arrow:not(:disabled):hover { border-color: var(--border-strong); }
+}
+
+.home-row.is-expanded .home-row__arrow {
+    display: none;
+}
+
+.home-row__list--posters {
+    --row-room: 12px;
+    margin-inline: calc(-1 * var(--row-room));
+    padding: var(--row-room);
+    overflow-y: hidden;
+    scroll-padding-inline: var(--row-room);
+    scrollbar-width: none;
+}
+
+.home-row__list--posters::-webkit-scrollbar {
+    display: none;
+}
+
+@media (min-width: 641px) {
+    /* Aberta, a grade segue a fileira: 5 por linha, do mesmo tamanho */
+    .home-row.is-expanded .home-row__list--posters {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    .home-row__list.home-row__list--posters > li {
+        flex-basis: calc((100% - 4 * var(--space-md)) / 5);
+    }
+}
+
+@media (max-width: 640px) {
+    .home-row__arrow { display: none; }
+    .home-row.is-expanded .home-row__list--posters {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.home-row.is-expanded .home-row__list--posters {
+    display: grid;
+    gap: var(--space-md);
+    overflow: visible;
+    scroll-snap-type: none;
+}
+
+.home-row__list > .home-row__empty {
+    flex: 1 0 100%;
+    padding: var(--space-md) 0;
+    color: var(--text-tertiary);
+    font-size: 0.9rem;
 }
 
 /* Indicações do dia: 3 colunas que cabem na largura, nenhuma cortada */
@@ -799,103 +854,10 @@ header {
     line-height: 1.4;
 }
 
-/* ==================== OPTIONS GRID (Content Type Selection) ==================== */
-.options-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--space-md);
-}
-
-.card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-md);
-    padding: var(--space-xl) var(--space-lg);
-    background: var(--bg-secondary);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    cursor: pointer;
-    overflow: hidden;
-    transition: transform 0.25s var(--ease-smooth),
-                border-color 0.25s var(--ease-smooth),
-                box-shadow 0.25s var(--ease-smooth),
-                background 0.25s var(--ease-smooth);
-}
-
-.card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at center, transparent 0%, var(--bg-secondary) 100%);
-    opacity: 0;
-    transition: opacity var(--duration-normal) var(--ease-smooth);
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .card:hover {
-        border-color: var(--border-strong);
-    }
-}
-
-.card .icon {
-    width: 48px;
-    height: 48px;
-    color: var(--text-tertiary);
-    transition: color var(--duration-normal) var(--ease-smooth),
-                filter var(--duration-normal) var(--ease-smooth);
-}
-
-.card .card__label {
-    display: block;
-    line-height: 1.2;
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: var(--text-secondary);
-    transition: color var(--duration-normal) var(--ease-smooth);
-}
-
-/* Genre Color Indicators (always visible) */
-/* Cada card tem a cor do seu tipo, seja qual for o tema ativo */
+/* Cor de cada tipo nas pílulas Filme, Série e Dorama, seja qual for o tema ativo */
 #btn-movie { --type-color: var(--type-movie); }
 #btn-tv { --type-color: var(--type-tv); }
 #btn-dorama { --type-color: var(--type-dorama); }
-
-#btn-movie,
-#btn-tv,
-#btn-dorama {
-    border-bottom: 3px solid color-mix(in srgb, var(--type-color) 30%, transparent);
-}
-
-#btn-movie .icon,
-#btn-tv .icon,
-#btn-dorama .icon {
-    color: color-mix(in srgb, var(--type-color) 60%, transparent);
-}
-
-#btn-movie.selected,
-#btn-tv.selected,
-#btn-dorama.selected {
-    border-color: color-mix(in srgb, var(--type-color) 50%, transparent);
-    border-bottom-color: var(--type-color);
-    background: linear-gradient(180deg, color-mix(in srgb, var(--type-color) 15%, transparent) 0%, transparent 100%);
-    box-shadow: 0 8px 32px color-mix(in srgb, var(--type-color) 20%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-}
-
-#btn-movie.selected .icon,
-#btn-tv.selected .icon,
-#btn-dorama.selected .icon {
-    color: var(--type-color);
-    filter: drop-shadow(0 0 16px color-mix(in srgb, var(--type-color) 60%, transparent));
-}
-
-#btn-movie.selected .card__label,
-#btn-tv.selected .card__label,
-#btn-dorama.selected .card__label {
-    color: var(--type-color);
-}
 
 /* ==================== INPUTS ==================== */
 .input-dark {
@@ -1089,19 +1051,6 @@ header {
     .selected-pill:hover {
         background: var(--accent-hover);
     }
-}
-
-/* ==================== ACTION BUTTONS ==================== */
-.actions-container {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-md);
-    margin: var(--space-xl) 0;
-}
-
-/* Sortear é a ação principal: linha inteira; Top 10 e Lançamentos dividem a de baixo */
-.actions-container #btn-sortear {
-    grid-column: 1 / -1;
 }
 
 /* Outros jeitos de escolher: Surpreenda-me, Sessão às escuras e Cine-batalha */
@@ -3878,7 +3827,6 @@ button.roulette-center:focus-visible {
 }
 
 button:focus-visible,
-.card:focus-visible,
 .mode-tab:focus-visible {
     outline-offset: 3px;
 }
@@ -3896,26 +3844,13 @@ button:focus-visible,
         padding: var(--space-lg) var(--space-md) 80px;
     }
 
-    .options-grid {
-        grid-template-columns: 1fr;
-    }
+    
 
-    .card {
-        flex-direction: row;
-        padding: var(--space-lg);
-        text-align: left;
-        gap: var(--space-lg);
-    }
+    
 
-    .card .icon {
-        width: 40px;
-        height: 40px;
-    }
+    
 
-    .actions-container {
-        grid-template-columns: 1fr;
-        gap: var(--space-md);
-    }
+    
 
     .results-grid {
         grid-template-columns: repeat(3, 1fr);
@@ -3963,9 +3898,7 @@ button:focus-visible,
         min-height: 48px;
     }
 
-    .card {
-        min-height: 68px;
-    }
+    
 
     /* Hide tooltips on touch */
     .tooltip::after,
@@ -3975,9 +3908,7 @@ button:focus-visible,
 }
 
 @media (min-width: 641px) and (max-width: 900px) {
-    .options-grid {
-        grid-template-columns: repeat(3, 1fr);
-    }
+    
 
     .results-grid {
         grid-template-columns: repeat(4, 1fr);
@@ -4302,7 +4233,6 @@ button:focus-visible,
         background: var(--bg-elevated);
     }
 }
-
 
 .episode-item.is-watched .episode-item__label {
     text-decoration: line-through;
@@ -4672,7 +4602,6 @@ button:focus-visible,
     text-align: left;
 }
 
-
 /* ==================== IDENTIDADE: LETREIRO ==================== */
 /* A fonte estreita do cartaz fica na marca e nos momentos (ingresso, carimbo do Match, VS).
    Títulos, botões e números usam a fonte do texto (DESIGN.md) */
@@ -4682,14 +4611,6 @@ button:focus-visible,
     font-size: 1.9rem;
     font-weight: 900;
     text-transform: uppercase;
-}
-
-.section-title {
-    font-size: 1.35rem;
-    font-weight: 700;
-    letter-spacing: var(--letter-spacing-tight);
-    text-transform: none;
-    color: var(--text-primary);
 }
 
 .modal-title {
@@ -4702,40 +4623,6 @@ button:focus-visible,
 /* Título longo ou com palavra longa: letra menor em vez de partir a palavra (titleSize em domain/titleFacts.js) */
 .modal-title[data-size="mid"] { font-size: 1.6rem; }
 .modal-title[data-size="long"] { font-size: 1.35rem; line-height: 1.15; }
-
-.card__label {
-    font-size: 1.1rem;
-    font-weight: 700;
-}
-
-/* O bilhete: recortes laterais e picote no botão que decide a noite */
-#btn-sortear {
-    --notch: 11px;
-    min-height: 60px;
-    font-size: 1.15rem;
-    font-weight: 700;
-    border-radius: 6px;
-    -webkit-mask:
-        radial-gradient(circle var(--notch) at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat,
-        radial-gradient(circle var(--notch) at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
-    mask:
-        radial-gradient(circle var(--notch) at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat,
-        radial-gradient(circle var(--notch) at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
-}
-
-#btn-sortear::before {
-    content: '';
-    position: absolute;
-    inset: 8px 26px;
-    border-inline: 2px dashed color-mix(in srgb, var(--accent-on) 35%, transparent);
-    pointer-events: none;
-}
-
-/* A máscara cortaria o contorno de foco externo: desenha por dentro */
-#btn-sortear:focus-visible {
-    outline: 3px solid var(--accent-on);
-    outline-offset: -6px;
-}
 
 /* ==================== CONQUISTAS ==================== */
 .achievement {
@@ -5081,21 +4968,6 @@ header { gap: var(--space-sm); }
     font-size: 1rem;
     font-weight: 900;
     line-height: 1;
-}
-
-/* Ícones de tipo: visíveis mesmo sem seleção */
-#btn-movie .icon,
-#btn-tv .icon,
-#btn-dorama .icon {
-    width: 56px;
-    height: 56px;
-    color: color-mix(in srgb, var(--type-color) 85%, transparent);
-}
-
-#btn-movie.selected .icon,
-#btn-tv.selected .icon,
-#btn-dorama.selected .icon {
-    color: var(--type-color);
 }
 
 /* Conquistas: bloqueada fica neutra só no ícone; o card mantém o fundo do app */
@@ -6321,7 +6193,6 @@ select.input-dark {
     object-fit: cover;
 }
 
-
 /* Amigos no cabeçalho, junto da conta */
 /* "Entrar" do convidado, como no O que jogar: botão de contorno, a ação de cor fica com o Sortear */
 .header-login {
@@ -6431,19 +6302,6 @@ select.input-dark {
 }
 
 /* Etapas: número legível, na fonte de títulos */
-.badge-num {
-    flex-shrink: 0;
-    width: 32px;
-    height: 32px;
-    background: var(--bg-elevated);
-    border: 0;
-    color: var(--text-primary);
-    font-family: var(--font-family);
-    font-size: 1.25rem;
-    font-weight: 900;
-    font-variant-numeric: lining-nums;
-    line-height: 1;
-}
 
 /* ==================== CANTO INFERIOR DIREITO ==================== */
 /* "Voltar ao topo" ocupa o canto; avisos ficam à esquerda dele, a conquista acima e a faixa
@@ -6625,7 +6483,6 @@ body:has(#pwa-install-banner) {
     }
 }
 
-
 /* Celular comum (até 420px): com cinco itens, "Biblioteca" encostava na borda; letra de menu
    (12px) e menos respiro, como no O que jogar */
 @media (max-width: 420px) {
@@ -6669,10 +6526,6 @@ body:has(#pwa-install-banner) {
 }
 
 /* "Como funcionam?" desce para a linha de baixo quando não cabe ao lado do título */
-.section-header:has(.help-link) {
-    flex-wrap: wrap;
-    row-gap: 0;
-}
 
 /* Celular estreito: o ? não cabe ao lado do logo e dos outros botões; o guia fica no rodapé
    ("Como usar") e nos "Como funciona?" das seções */
@@ -7549,68 +7402,7 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
     color: var(--text-secondary);
 }
 
-/* ---------- Mais filtros ---------- */
-.more-filters {
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    background: color-mix(in srgb, var(--bg-card) 60%, transparent);
-}
-
-.more-filters__summary {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--space-xs) var(--space-sm);
-    min-height: 52px;
-    padding: var(--space-sm) var(--space-md);
-    color: var(--text-primary);
-    font-weight: 700;
-    cursor: pointer;
-    list-style: none;
-}
-
-.more-filters__summary::-webkit-details-marker {
-    display: none;
-}
-
-/* Setinha que gira ao abrir */
-.more-filters__summary::before {
-    content: '';
-    width: 8px;
-    height: 8px;
-    margin-right: var(--space-xs);
-    border-right: 2px solid currentColor;
-    border-bottom: 2px solid currentColor;
-    transform: rotate(-45deg);
-    transition: transform 0.2s var(--ease-smooth);
-}
-
-.more-filters[open] > .more-filters__summary::before {
-    transform: rotate(45deg);
-}
-
-.more-filters__hint {
-    color: var(--text-tertiary);
-    font-size: 0.82rem;
-    font-weight: 500;
-}
-
-.more-filters__count {
-    margin-left: auto;
-    padding: 2px 12px;
-    background: var(--accent-primary);
-    border-radius: var(--radius-full);
-    color: var(--accent-on);
-    font-size: 0.75rem;
-    font-weight: 800;
-}
-
-.more-filters__summary:focus-visible {
-    outline: 3px solid var(--accent-primary);
-    outline-offset: 2px;
-    border-radius: var(--radius-md);
-}
-
+/* ---------- + filtros ---------- */
 .more-filters__body {
     padding: 0 var(--space-md) var(--space-md);
 }
@@ -7631,47 +7423,12 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
     border-top: 0;
 }
 
-.home-search__lists {
+.home-search__bar {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-sm);
     margin-top: var(--space-md);
 }
 
-.list-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-sm);
-    min-height: 40px;
-    padding: 0 var(--space-md);
-    background: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-full);
-    color: var(--text-primary);
-    font: inherit;
-    font-size: 0.9rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: border-color 0.2s var(--ease-smooth);
-}
-
-.list-pill .icon {
-    width: 18px;
-    height: 18px;
-    color: currentColor;
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .list-pill:hover {
-        border-color: var(--border-strong);
-    }
-}
-
-.list-pill:focus-visible {
-    outline: 3px solid var(--accent-primary);
-    outline-offset: 2px;
-}
-
+.home-search__bar:has(.results-close[hidden]),
 .home-search #results-area:empty {
     display: none;
 }
@@ -7704,7 +7461,7 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
     color: var(--accent-on);
 }
 
-/* ---------- Filtros recolhíveis ---------- */
+/* ---------- Cabeçalho que abre e fecha (Episódios) ---------- */
 /* O título é o botão; recolhido, o resumo diz o que está valendo */
 .section-toggle {
     flex: 1;
@@ -7721,10 +7478,6 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
     font: inherit;
     text-align: left;
     cursor: pointer;
-}
-
-.section-toggle .section-title {
-    grid-column: 1;
 }
 
 .section-toggle__summary {
@@ -7771,72 +7524,7 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
     border-radius: var(--radius-sm);
 }
 
-/* Sanfona (efeito do FAQ do clleancode): a altura vai de 0 até o tamanho do conteúdo em 0,45 s e
-   o conteúdo aparece logo depois. Sem medir no JS: interpolate-size deixa animar até "auto".
-   Navegador sem suporte (Safari, hoje) abre e fecha na hora, como antes. */
-:root { interpolate-size: allow-keywords; }
-
-.filters-body {
-    margin-top: var(--space-md);
-    height: auto;
-    overflow: clip;
-}
-
-.filters-body.is-closed {
-    height: 0;
-    margin-top: 0;
-    opacity: 0;
-}
-
-/* só depois do primeiro toque (o estado lembrado, ao abrir o app, entra parado) */
-.filters-body.is-animated {
-    transition: height 0.45s var(--ease-out), margin-top 0.45s var(--ease-out), opacity 0.35s var(--ease-out) 0.08s;
-}
-
-.filters-body.is-animated.is-closed {
-    transition: height 0.45s var(--ease-out), margin-top 0.45s var(--ease-out), opacity 0.2s var(--ease-out);
-}
-
-/* "Mais filtros" (<details>): a mesma sanfona no conteúdo */
-.more-filters::details-content {
-    height: 0;
-    overflow: clip;
-    overflow-clip-margin: 6px; /* o contorno de foco do campo de ator (o 1º) não sai cortado em cima */
-    opacity: 0;
-    transition: height 0.45s var(--ease-out), opacity 0.35s var(--ease-out), content-visibility 0.45s allow-discrete;
-}
-
-.more-filters[open]::details-content {
-    height: auto;
-    opacity: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .filters-body.is-animated,
-    .filters-body.is-animated.is-closed,
-    .more-filters::details-content { transition: none; }
-}
-
-/* ---------- Top 10 e Lançamentos: abertos ficam marcados; "Fechar" ao lado ---------- */
-.list-pill[aria-pressed="true"] {
-    background: var(--accent-primary);
-    border-color: var(--accent-primary);
-    color: var(--accent-on);
-}
-
-.list-pill[aria-pressed="true"] .icon {
-    color: var(--accent-on);
-}
-
-.list-pill.is-loading .icon {
-    animation: spin 1s linear infinite;
-}
-
-.list-pill:disabled {
-    cursor: progress;
-    opacity: 0.75;
-}
-
+/* ---------- "Fechar" os resultados da busca ---------- */
 .results-close {
     display: inline-flex;
     align-items: center;
@@ -7875,169 +7563,241 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
     outline-offset: 2px;
 }
 
-/* Cabeçalho dos filtros: título numa linha só; sem espaço, o "Como funcionam?" desce */
-.section-header:has(#filters-toggle) {
+/* ===== Fileira de filtros do Início (parte B, 2026-12-05, como o "Descobrir" do O que jogar) =====
+   Os filtros em pílulas da mesma altura das fichas (40px), no lugar dos passos ① ②, do cartão
+   "Filtros" e do botão-ingresso. Cada pílula abre o painel dela logo embaixo (src/ui/chipFilters.js).
+   O tipo virou abas acima da busca e o Sortear fica ao lado dela (o usuário achou os dois soltos na
+   fileira). No celular a fileira rola de lado e o Sortear fica só na barra de baixo. */
+.home-filters {
+    margin: var(--space-lg) 0 var(--space-xl);
+}
+
+.filter-bar {
+    display: flex;
     flex-wrap: wrap;
-    row-gap: var(--space-xs);
-}
-
-.section-toggle {
-    flex: 1 1 220px;
-}
-
-.section-toggle .section-title {
-    white-space: nowrap;
-}
-
-.section-header:has(#filters-toggle) .help-link {
-    margin-left: auto;
-}
-
-/* Celular: o link desce para baixo do resumo, na coluna do título, em vez de ficar sozinho
-   no canto direito */
-@media (max-width: 640px) {
-    .section-header:has(#filters-toggle) {
-        display: grid;
-        grid-template-columns: auto 1fr;
-    }
-    .section-header:has(#filters-toggle) .help-link {
-        grid-column: 2;
-        justify-self: start;
-        margin: calc(-1 * var(--space-sm)) 0 0;
-        padding: 0;
-    }
-}
-
-/* Recolhido, o cartão dos filtros fica só com o cabeçalho */
-.section:has(#filters-toggle[aria-expanded="false"]) .section-header {
-    margin-bottom: 0;
-}
-
-@media (max-width: 640px) {
-    /* Celular: "Fechar" vira só o ×, na mesma linha de Top 10 e Lançamentos */
-    .results-close {
-        width: 40px;
-        padding: 0;
-        justify-content: center;
-    }
-
-    .results-close__text {
-        display: none;
-    }
-}
-
-/* ===== Tipo de conteúdo em pílulas (redesign, depois da etapa 4) =====
-   Filme, Série e Dorama numa fileira de 3 colunas iguais (também no computador), no lugar das
-   3 caixas grandes: no celular, busca, tipo, filtros recolhidos e SORTEAR AGORA cabem na primeira tela.
-   A escolhida fica preenchida na cor do tipo; as outras, com o fundo dos cartões e o ícone na própria cor.
-   Seletores com os ids (:is) para vencer as regras antigas das caixas, que também usam os ids. */
-.options-grid.type-pills {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: center;
     gap: var(--space-sm);
 }
 
-.type-pills :is(#btn-movie, #btn-tv, #btn-dorama) {
-    flex-direction: row;
-    gap: var(--space-sm);
-    height: 52px;
-    min-height: 0;
-    padding: 0 var(--space-sm);
-    background: var(--bg-card);
-    border: 1px solid var(--border-subtle); /* inclusive a de baixo, que nas caixas era de 3px na cor do tipo */
-    border-radius: var(--radius-full);
-    box-shadow: none;
-    transition: background-color 0.2s var(--ease-out),
-                border-color 0.2s var(--ease-out),
-                color 0.2s var(--ease-out);
-}
-
-.type-pills :is(#btn-movie, #btn-tv, #btn-dorama)::before { content: none; }
-
-.type-pills :is(#btn-movie, #btn-tv, #btn-dorama) .icon,
-.type-pills :is(#btn-movie, #btn-tv, #btn-dorama).selected .icon {
+.filter-pill {
     flex-shrink: 0;
-    width: 22px;
-    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-full);
     color: var(--text-secondary);
-    filter: none;
-}
-
-.type-pills :is(#btn-movie, #btn-tv, #btn-dorama) .card__label {
-    font-family: var(--font-family);
-    font-size: 0.95rem;
+    font: inherit;
+    font-size: 0.9rem;
     font-weight: 700;
-    text-transform: none;
-    letter-spacing: 0;
-    color: var(--text-secondary);
     white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.2s var(--ease-out), border-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
 }
 
-.type-pills :is(#btn-movie, #btn-tv, #btn-dorama).selected {
-    background: var(--type-color);
-    border-color: var(--type-color);
-    box-shadow: none;
-}
-
-.type-pills :is(#btn-movie, #btn-tv, #btn-dorama).selected .icon,
-.type-pills :is(#btn-movie, #btn-tv, #btn-dorama).selected .card__label {
-    color: var(--accent-on);
+.filter-pill:focus-visible {
+    outline: 3px solid var(--accent-primary);
+    outline-offset: 2px;
 }
 
 @media (hover: hover) and (pointer: fine) {
-    .type-pills :is(#btn-movie, #btn-tv, #btn-dorama):not(.selected):hover {
-        transform: none;
-        background: var(--bg-elevated);
+    .filter-pill:hover {
         border-color: var(--border-strong);
-        box-shadow: none;
+        color: var(--text-primary);
     }
-    .type-pills :is(#btn-movie, #btn-tv, #btn-dorama):not(.selected):hover .card__label { color: var(--text-primary); }
 }
 
-/* Telas bem estreitas (até 360px): ícone em cima do nome, para "Dorama" caber sem cortar */
-@media (max-width: 360px) {
-    .type-pills :is(#btn-movie, #btn-tv, #btn-dorama) { flex-direction: column; gap: 2px; padding: 0 var(--space-xs); }
-    .type-pills :is(#btn-movie, #btn-tv, #btn-dorama) .icon { width: 18px; height: 18px; }
-    .type-pills :is(#btn-movie, #btn-tv, #btn-dorama) .card__label { font-size: 0.75rem; line-height: 1.1; }
+.filter-pill--menu[aria-expanded="true"] {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
 }
 
-/* ===== Títulos das seções do Início em proporção (redesign, 2026-11-08) =====
-   "O que você procura?" e "Filtros" ficavam pequenos (1,35rem na fonte condensada) perto
-   das pílulas de 52px. Título maior; no celular, caixas com menos respiro para o SORTEAR AGORA
-   continuar na primeira tela. */
-.section-title {
-    font-size: 1.6rem;
-    line-height: 1.15;
+/* Com algo escolhido, a pílula mostra o valor na cor do tipo */
+.filter-pill--menu.is-active {
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
 }
-.badge-num {
-    width: 36px;
-    height: 36px;
-    font-size: 1.4rem;
+
+.filter-pill__caret {
+    width: 7px;
+    height: 7px;
+    margin: -3px 0 0 2px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform 0.2s var(--ease-out);
 }
-.section-header {
-    gap: 12px;
+
+.filter-pill--menu[aria-expanded="true"] .filter-pill__caret {
+    margin-top: 3px;
+    transform: rotate(-135deg);
+}
+
+.filter-pill__count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: var(--radius-full);
+    background: var(--accent-primary);
+    color: var(--accent-on);
+    font-size: 0.75rem;
+}
+
+.filter-clear {
+    min-height: 40px;
+    padding: 0 var(--space-xs);
+    background: none;
+    border: none;
+    color: var(--text-tertiary);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.filter-clear:focus-visible {
+    outline: 3px solid var(--accent-primary);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+}
+
+/* Sortear: ao lado da busca, preenchido na cor do tipo e da altura dela */
+.btn-draw {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: 0 var(--space-lg);
+    background: var(--accent-primary);
+    border: 0;
+    border-radius: var(--radius-md);
+    color: var(--accent-on);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s var(--ease-out);
+}
+
+.btn-draw .icon {
+    width: 18px;
+    height: 18px;
+}
+
+.btn-draw:focus-visible {
+    outline: 3px solid var(--accent-primary);
+    outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .btn-draw:hover { background: var(--accent-hover); }
+}
+
+/* Filmes · Séries · Doramas: abas de texto acima da busca, com o traço que desliza (.nav-underline,
+   src/ui/navigation.js), maiores que as do topo: escolhem o que a tela inteira mostra */
+.type-tabs {
+    position: relative;
+    display: flex;
+    gap: var(--space-xs);
+    margin: 0 0 var(--space-md) calc(-1 * var(--space-md));
+}
+
+.type-tab {
+    min-height: 44px;
+    padding: 0 var(--space-md);
+    background: none;
+    border: 0;
+    border-radius: var(--radius-md);
+    color: var(--text-tertiary);
+    font: inherit;
+    font-size: 1.1rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color var(--duration-normal) var(--ease-out);
+}
+
+.type-tab.selected {
+    color: var(--text-primary);
+    font-weight: 700;
+}
+
+.type-tab:focus-visible {
+    outline: 3px solid var(--accent-primary);
+    outline-offset: -2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .type-tab:not(.selected):hover { color: var(--text-primary); }
+}
+
+.type-tabs .nav-underline {
+    bottom: 4px;
+    width: 20px;
+}
+
+/* Painel do filtro: entra deslizando 4px (180 ms, curto: é a resposta a um toque) */
+.filter-panel {
+    margin-top: var(--space-sm);
+    padding: var(--space-md);
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    transition: opacity 0.18s var(--ease-out), translate 0.18s var(--ease-out);
+}
+
+@starting-style {
+    .filter-panel {
+        opacity: 0;
+        translate: 0 -4px;
+    }
+}
+
+.filter-panel .chip-field:last-child {
+    margin-bottom: 0;
+}
+
+/* O nome do filtro já está na pílula: no painel de um filtro só, fica para o leitor de tela */
+.filter-panel:not(.filter-panel--more) .chip-field__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.filter-panel--more .more-filters__body {
+    padding: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .filter-panel { transition: none; }
 }
 
 @media (max-width: 640px) {
+    .home-filters {
+        margin: var(--space-md) 0 var(--space-lg);
+    }
+    /* A fileira rola de lado; o respiro deixa o contorno de foco inteiro */
+    .filter-bar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        margin-inline: calc(-1 * var(--space-md));
+        padding: 4px var(--space-md);
+        scrollbar-width: none;
+    }
+    .filter-bar::-webkit-scrollbar { display: none; }
+    .btn-draw { display: none; }
     .section {
         padding: 20px;
         margin-bottom: var(--space-md);
-    }
-    .section-header {
-        margin-bottom: var(--space-md);
-    }
-    .section-title {
-        font-size: 1.4rem;
-    }
-    /* "Filtros" pode quebrar no celular: sem a fonte (rede lenta) a letra reserva é mais
-       larga e, sem quebra, passava da tela em 345px */
-    .section-toggle .section-title {
-        white-space: normal;
-        text-wrap: balance;
-    }
-    .badge-num {
-        width: 32px;
-        height: 32px;
-        font-size: 1.25rem;
     }
 }
 
@@ -8168,6 +7928,7 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
     --shot-w: min(46vw, 200px);
     --stub-h: 40px;
     --shot-radius: 14px;
+    --ticket-w: var(--shot-w); /* o letreiro do verso do ingresso (.ticket-back) mede por ela */
     position: relative;
     width: var(--shot-w);
     aspect-ratio: 2 / 3;
@@ -8179,8 +7940,7 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
     opacity: 0;
     transform: translate(var(--x), calc(var(--y) - 40px)) rotate(var(--r)) scale(1.06);
 }
-.draw-shot > img,
-.draw-shot__blank {
+.draw-shot__img {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -8188,30 +7948,11 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
     object-fit: cover;
     border-radius: var(--shot-radius);
     box-shadow: 0 12px 32px var(--bg-deep);
-    transition: border-radius 0.3s var(--ease-out);
+    opacity: 0;
+    transition: border-radius 0.3s var(--ease-out), opacity 0.2s var(--ease-out);
 }
-/* Já no clique, onde os pôsteres vão cair (some quando eles chegam) */
-.draw-stack__slot {
-    position: absolute;
-    inset: 0;
-    border: 1px solid var(--border-default);
-    border-radius: var(--shot-radius);
-    background: var(--bg-card);
-    animation: draw-slot-pulse 1.2s var(--ease-in-out) infinite alternate;
-}
-@keyframes draw-slot-pulse {
-    from { opacity: 0.45; }
-    to { opacity: 0.9; }
-}
-
-/* Sorteado sem pôster: o ingresso da marca no lugar */
-.draw-shot__blank {
-    display: grid;
-    place-items: center;
-    background: var(--accent-primary);
-    color: var(--accent-on);
-}
-.draw-shot__logo { width: 42%; height: auto; }
+/* Até a imagem carregar, o verso do ingresso da marca (o mesmo da abertura) */
+.draw-shot__img.is-loaded { opacity: 1; }
 
 /* 1. Caem na pilha, um a cada 110 ms */
 .is-dropping .draw-shot {
@@ -8272,8 +8013,7 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
 .is-settled .draw-shot--chosen {
     filter: drop-shadow(0 12px 24px var(--bg-deep));
 }
-.is-settled .draw-shot--chosen > img,
-.is-settled .draw-shot--chosen > .draw-shot__blank {
+.is-settled .draw-shot--chosen > .draw-shot__img {
     border-radius: var(--shot-radius) var(--shot-radius) 0 0;
     box-shadow: none;
 }
@@ -8348,7 +8088,6 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
     text-transform: uppercase;
     opacity: 0.7;
 }
-
 
 /* ===== Repasse da etapa 3: Biblioteca (src/app/libraryOverview.js e library.js) =====
    Abertura com um cartão por parte (modelo do Binge): pilha de 3 pôsteres levemente tortos,
@@ -8623,10 +8362,11 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
     color: var(--text-primary);
 }
 
-/* Resultados entrando em sequência (efeito do clleancode, repasse da etapa 4): cada pôster sobe
+/* Resultados e fileiras Em alta/Lançamentos entrando em sequência (efeito do clleancode, repasse da etapa 4): cada pôster sobe
    8px e aparece, 30 ms depois do anterior (no máximo 10 esperam: tudo pronto em < 0,5 s).
    "backwards": depois de entrar não sobra transform, e o efeito 3D do mouse segue funcionando. */
-#results-area .result-item {
+#results-area .result-item,
+.home-row__list--posters .result-item {
     animation: result-in 0.3s var(--ease-out) backwards;
     animation-delay: calc(var(--i, 0) * 30ms);
 }
@@ -8636,7 +8376,8 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
 }
 
 @media (prefers-reduced-motion: reduce) {
-    #results-area .result-item { animation: none; }
+    #results-area .result-item,
+    .home-row__list--posters .result-item { animation: none; }
 }
 
 /* ==================== BOAS-VINDAS NO INÍCIO ==================== */

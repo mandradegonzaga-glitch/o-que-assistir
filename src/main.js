@@ -23,8 +23,9 @@ import { initRoulette } from './app/roulette.js';
 import { initUrlState, openTitleFromUrl } from './app/urlSync.js';
 import { initModalA11y } from './ui/modals.js';
 import { hydrateIcons } from './ui/phosphor.js';
-import { initChipFilters, refreshMoreFilters } from './ui/chipFilters.js';
+import { initChipFilters, refreshFilterPills } from './ui/chipFilters.js';
 import { initHomeSearch } from './app/discover.js';
+import { initHomeLists } from './app/homeLists.js';
 import { initFilters } from './app/filters.js';
 import { initTilt } from './ui/tilt.js';
 import { initAccessibility, initNavUnderline, initRovingGroups, initScrollButton, initYearInputs, setupInputWrappers } from './ui/navigation.js';
@@ -59,7 +60,8 @@ showLegacyHint();
   initAccessibility();
   initMyProviders(); // antes da URL: um link com filtro próprio vence a preferência
   initUrlState();
-  refreshMoreFilters({ openIfActive: true }); // link com ator, país ou ano: "Mais filtros" já aberto
+  refreshFilterPills(); // link com filtros: as pílulas já dizem o que vale
+  initHomeLists(); // depois da URL: as fileiras já saem com os filtros do link
   setupInputWrappers();
   if (!isMatchInvite()) checkFirstVisit();
   initScrollButton();

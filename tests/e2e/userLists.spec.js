@@ -13,7 +13,7 @@ const option = (page, name) => saveModal(page).locator('label', { hasText: name 
 const openTitle = async (page, index = 0) => {
   await page.locator('#tab-mode-discover').click(); // o Top 10 fica no Início
   await showTop10(page);
-  await page.locator('#results-area .result-item').nth(index).click();
+  await page.locator('#trending-row .result-item').nth(index).click();
   await expect(modal(page)).toBeVisible();
 };
 

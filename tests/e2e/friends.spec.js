@@ -1,4 +1,4 @@
-import { test, expect, openApp, enterAsGuest, LIST } from './support/app.js';
+import { test, expect, openApp, enterAsGuest, LIST, showTop10 } from './support/app.js';
 
 const BIA = { friendship_id: 'f1', other_id: 'u2', username: 'bia', display_name: 'Bia', status: 'accepted', direction: 'sent' };
 const seed = (page, data) => page.addInitScript(value => {
@@ -93,8 +93,8 @@ test.describe('amigos com conta', () => {
   test('mostra o que os dois querem ver', async ({ page }) => {
     await seed(page, { friends: [BIA], profiles: { u2: PROFILE } });
     await openApp(page);
-    await page.locator('#btn-top10').click();
-    await page.locator('#results-area .result-item', { hasText: 'Filme Dois' }).click();
+    await showTop10(page);
+    await page.locator('#trending-row .result-item', { hasText: 'Filme Dois' }).click();
     await page.locator('#btn-salvar').click();
     await expect(page.locator('#modal-resultado')).toBeHidden();
 

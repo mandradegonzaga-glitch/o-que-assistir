@@ -49,13 +49,34 @@ test('a pilha começa sem esperar os detalhes do sorteado, que chegam durante a 
   await expect(page.locator('#m-title')).toHaveText(/^Filme /);
 });
 
-test('logo depois do clique já há onde os pôsteres vão cair', async ({ page }) => {
+// 2026-12-05, achado do usuário: no clique aparecia um cartão quase invisível e os pôsteres só caíam
+// depois de baixar todas as imagens (~0,75 s com rede de verdade). Agora o ingresso da marca aparece
+// no clique e os pôsteres caem assim que a lista chega; cada um mostra o verso do ingresso até a
+// imagem dele carregar.
+test('logo depois do clique, o ingresso da marca já está onde os pôsteres vão cair', async ({ page }) => {
   let release;
   const held = new Promise(resolve => { release = resolve; });
   await enterAsGuest(page);
   await page.route('**/functions/v1/tmdb/discover/**', async route => { await held; await route.fallback(); });
   await page.locator('#btn-sortear').click();
-  await expect(stage(page).locator('.draw-stack__slot')).toBeVisible();
+  const ticket = stage(page).locator('.draw-stack > .ticket-back');
+  await expect(ticket).toBeVisible();
+  await expect(ticket).toContainText('Sessão de hoje');
+  await expect(ticket).toHaveCSS('opacity', '1');
+  release();
+  await expect(modal(page)).toBeVisible();
+});
+
+test('os pôsteres caem sem esperar as imagens; cada um mostra o ingresso até a imagem chegar', async ({ page }) => {
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  await enterAsGuest(page);
+  await page.route('**/image.tmdb.org/**/w342/**', async route => { await held; await route.fallback(); });
+  await page.locator('#btn-sortear').click();
+  await expect(stage(page).locator('.draw-stack')).toHaveClass(/is-dropping/);
+  const first = stage(page).locator('.draw-shot').first();
+  await expect(first.locator('.ticket-back')).toBeVisible();
+  await expect(first.locator('img')).toHaveCSS('opacity', '0');
   release();
   await expect(modal(page)).toBeVisible();
 });

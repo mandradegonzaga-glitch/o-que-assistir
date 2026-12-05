@@ -29,11 +29,11 @@ export function rememberPreferences(prefs) {
 // centrado embaixo da aba atual. `animate` = desliza (trocou de tela); sem animar quando só o
 // tamanho mudou (fonte chegou, tela girou, a barra apareceu). Posição fracionada: offsetLeft
 // arredonda e o traço saía meio pixel fora do centro.
-const NAV_BARS = '.bottom-nav, .mode-tabs';
+const NAV_BARS = '.bottom-nav, .mode-tabs, .type-tabs'; // as abas de tipo do Início usam o mesmo traço
 
 function placeNavUnderline(bar, animate) {
     const underline = bar.querySelector('.nav-underline');
-    const tab = bar.querySelector('[aria-current="page"], [aria-selected="true"]');
+    const tab = bar.querySelector('[aria-current="page"], [aria-selected="true"], [aria-checked="true"]');
     if (!underline || !tab) return;
     const t = tab.getBoundingClientRect();
     const box = bar.getBoundingClientRect();
@@ -113,15 +113,17 @@ export function initRovingGroups() {
 }
 
 export function selecionarTipo(t) {
+    const changed = state.type !== t;
     state.type = t;
 
     MEDIA_TYPES.forEach(type => {
         const btn = document.getElementById(`btn-${type}`);
         const isSelected = t === type;
-        btn.className = `card ${isSelected ? 'selected' : ''}`;
+        btn.classList.toggle('selected', isSelected);
         btn.setAttribute('aria-checked', isSelected);
         btn.setAttribute('tabindex', isSelected ? '0' : '-1');
     });
+    placeNavUnderline(document.querySelector('.type-tabs'), changed);
 
     document.body.setAttribute('data-theme', t);
 

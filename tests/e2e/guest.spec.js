@@ -2,7 +2,7 @@ import { test, expect, enterAsGuest, modal, openLibrary, openLibraryTab, showTop
 
 const openFirst = async page => {
   await showTop10(page);
-  await page.locator('#results-area .result-item').first().click();
+  await page.locator('#trending-row .result-item').first().click();
   await expect(modal(page)).toBeVisible();
 };
 

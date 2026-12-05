@@ -51,7 +51,7 @@ test.describe('indicações do dia', () => {
     const failed = page.waitForResponse(/\/discover\/.*sort_by=vote_count\.desc/);
     await enterAsGuest(page);
     await failed;
-    await expect(page.locator('#btn-top10')).toBeVisible();
+    await expect(page.locator('.filter-bar')).toBeVisible();
     await expect(row(page)).toBeHidden();
   });
 
@@ -64,8 +64,9 @@ test.describe('indicações do dia', () => {
       expect(box.left).toBeGreaterThanOrEqual(0);
       expect(box.right).toBeLessThanOrEqual(360);
     }
-    // O sorteio vem antes: as indicações são um extra
-    const draw = await page.locator('#btn-sortear').boundingBox();
+    // O sorteio vem antes: as indicações são um extra (no celular o Sortear mora na barra de baixo;
+    // os filtros dele, na fileira)
+    const draw = await page.locator('.filter-bar').boundingBox();
     const row = await page.locator('#daily-row').boundingBox();
     expect(row.y).toBeGreaterThan(draw.y);
   });

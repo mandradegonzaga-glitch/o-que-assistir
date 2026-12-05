@@ -279,27 +279,28 @@ test('no celular, tocar num resultado não deixa o hover preso', async ({ browse
   await context.close();
 });
 
-// Filme, Série e Dorama em pílulas numa fileira (no lugar das 3 caixas grandes)
+// Filmes, Séries e Doramas em abas de texto acima da busca (parte B, 2026-12-05): a atual em branco
+// e negrito, com o traço na cor do tipo embaixo, que desliza até a outra
 for (const [label, viewport] of [['celular', { width: 390, height: 844 }], ['estreito', { width: 320, height: 640 }], ['computador', { width: 1280, height: 800 }]]) {
-  test(`tipo em 3 pílulas numa fileira (${label})`, async ({ page }) => {
+  test(`tipo em 3 abas acima da busca (${label})`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await enterAsGuest(page);
-    const pills = ['#btn-movie', '#btn-tv', '#btn-dorama'].map(id => page.locator(id));
-    const boxes = await Promise.all(pills.map(p => p.boundingBox()));
+    const tabs = ['#btn-movie', '#btn-tv', '#btn-dorama'].map(id => page.locator(id));
+    const boxes = await Promise.all(tabs.map(t => t.boundingBox()));
     expect(new Set(boxes.map(b => Math.round(b.y))).size).toBe(1);
-    for (const b of boxes) expect(Math.round(b.height)).toBe(52);
-    expect(Math.abs(boxes[0].width - boxes[2].width)).toBeLessThan(1);
-    // Nenhum nome é cortado pela borda da pílula
-    for (const p of pills) {
-      const [pill, label] = [await p.boundingBox(), await p.locator('.card__label').boundingBox()];
-      expect(label.x).toBeGreaterThanOrEqual(pill.x);
-      expect(label.x + label.width).toBeLessThanOrEqual(pill.x + pill.width);
-    }
-    // A escolhida fica preenchida na cor do tipo e pode ser trocada pelas setas
-    await expect(pills[0]).toHaveCSS('background-color', 'rgb(255, 201, 77)');
-    await pills[0].focus();
+    for (const b of boxes) expect(b.height).toBeGreaterThanOrEqual(44); // alvo de toque
+    for (const t of tabs) expect(await t.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    for (const b of boxes) expect(b.x + b.width).toBeLessThanOrEqual(viewport.width);
+    const underline = page.locator('.type-tabs .nav-underline');
+    const center = async (loc) => { const b = await loc.boundingBox(); return b.x + b.width / 2; };
+    await expect(underline).toHaveCSS('background-color', 'rgb(255, 201, 77)');
+    expect(Math.abs(await center(underline) - await center(tabs[0]))).toBeLessThan(2);
+    // pelas setas, como antes; o traço vai junto e troca de cor
+    await tabs[0].focus();
     await page.keyboard.press('ArrowRight');
-    await expect(pills[1]).toHaveAttribute('aria-checked', 'true');
-    await expect(pills[1]).toHaveCSS('background-color', 'rgb(61, 214, 198)');
+    await expect(tabs[1]).toHaveAttribute('aria-checked', 'true');
+    await expect(underline).toHaveCSS('background-color', 'rgb(61, 214, 198)');
+    await expect.poll(async () => Math.abs(await center(underline) - await center(tabs[1]))).toBeLessThan(2);
+    await expect(tabs[0]).not.toHaveCSS('font-weight', '700');
   });
 }

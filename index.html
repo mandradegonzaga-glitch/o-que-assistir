@@ -160,22 +160,25 @@
                 <button type="button" class="welcome-hint__close" data-action="dismissWelcome" aria-label="Fechar aviso"><span data-ph="x" data-weight="bold" aria-hidden="true"></span></button>
             </aside>
             <!-- Achar um título: busca, Top 10 e Lançamentos, com os resultados logo abaixo -->
+            <!-- Tipo: o que a tela inteira mostra (abas, como as categorias de um app de streaming) -->
+            <div class="type-tabs" role="radiogroup" aria-label="Tipo de conteúdo">
+                <button type="button" id="btn-movie" class="type-tab selected" role="radio" tabindex="0" aria-checked="true" data-action="selecionarTipo" data-arg="movie" data-label="Filmes">Filmes</button>
+                <button type="button" id="btn-tv" class="type-tab" role="radio" tabindex="-1" aria-checked="false" data-action="selecionarTipo" data-arg="tv" data-label="Séries">Séries</button>
+                <button type="button" id="btn-dorama" class="type-tab" role="radio" tabindex="-1" aria-checked="false" data-action="selecionarTipo" data-arg="dorama" data-label="Doramas">Doramas</button>
+                <span class="nav-underline" aria-hidden="true"></span>
+            </div>
             <section class="home-search" aria-label="Buscar títulos">
                 <div class="input-wrapper direct-search-row">
                     <div class="input-wrapper input-field"><input id="direct-search" class="input-dark m-0" placeholder="Buscar filme, série ou dorama…" data-enter="buscarDireto" aria-label="Buscar título específico"><button type="button" class="input-clear" data-action="clearInput" data-arg="direct-search" aria-label="Apagar o que foi escrito"><svg class="ph icon-x" data-icon="x" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></svg></button></div>
                     <button class="btn-outline btn-compact m-0" data-action="buscarDireto" aria-label="Buscar">
                         <svg class="ph icon" data-icon="magnifying-glass" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.49,215.51,185,168a92.12,92.12,0,1,0-17,17l47.53,47.54a12,12,0,0,0,17-17ZM44,112a68,68,0,1,1,68,68A68.07,68.07,0,0,1,44,112Z"/></svg>
                     </button>
+                    <button id="btn-sortear" class="btn-draw" data-action="sortearFilme" aria-label="Sortear filme ou série aleatório">
+                    <svg class="ph icon" data-icon="shuffle" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M240.49,175.51a12,12,0,0,1,0,17l-24,24a12,12,0,0,1-17-17L203,196h-2.09a76.17,76.17,0,0,1-61.85-31.83L97.38,105.78A52.1,52.1,0,0,0,55.06,84H32a12,12,0,0,1,0-24H55.06a76.17,76.17,0,0,1,61.85,31.83l41.71,58.39A52.1,52.1,0,0,0,200.94,172H203l-3.52-3.51a12,12,0,0,1,17-17Zm-95.62-72.62a12,12,0,0,0,16.93-1.13A52,52,0,0,1,200.94,84H203l-3.52,3.51a12,12,0,0,0,17,17l24-24a12,12,0,0,0,0-17l-24-24a12,12,0,0,0-17,17L203,60h-2.09a76,76,0,0,0-57.2,26A12,12,0,0,0,144.87,102.89Zm-33.74,50.22a12,12,0,0,0-16.93,1.13A52,52,0,0,1,55.06,172H32a12,12,0,0,0,0,24H55.06a76,76,0,0,0,57.2-26A12,12,0,0,0,111.13,153.11Z"/></svg>
+                    Sortear
+                </button>
                 </div>
-                <div class="home-search__lists">
-                    <button type="button" id="btn-top10" class="list-pill" data-action="mostrarTop10" aria-pressed="false">
-                    <svg class="ph icon" data-icon="fire" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M183.89,153.34a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68ZM216,144a88,88,0,0,1-176,0c0-27.92,11-56.47,32.66-84.85a8,8,0,0,1,11.93-.89l24.12,23.41,22-60.41a8,8,0,0,1,12.63-3.41C165.21,36,216,84.55,216,144Zm-16,0c0-46.09-35.79-85.92-58.21-106.33L119.52,98.74a8,8,0,0,1-13.09,3L80.06,76.16C64.09,99.21,56,122,56,144a72,72,0,0,0,144,0Z"/></svg>
-                    <span class="list-pill__label">Top 10</span>
-                    </button>
-                    <button type="button" id="btn-lancamentos" class="list-pill" data-action="mostrarLancamentos" aria-pressed="false">
-                    <svg class="ph icon" data-icon="calendar-check" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Zm-38.34-85.66a8,8,0,0,1,0,11.32l-48,48a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L116,164.69l42.34-42.35A8,8,0,0,1,169.66,122.34Z"/></svg>
-                    <span class="list-pill__label">Lançamentos</span>
-                    </button>
+                <div class="home-search__bar">
                     <button type="button" id="results-close" class="results-close" data-action="fecharResultados" aria-label="Fechar resultados" hidden>
                         <span data-ph="x" data-weight="bold" aria-hidden="true"></span>
                         <span class="results-close__text" aria-hidden="true">Fechar</span>
@@ -185,62 +188,19 @@
             </section>
 
             <!-- Para você: só aparecem quando há conteúdo -->
-            <section id="continue-row" class="home-row" aria-labelledby="continue-title" hidden>
-                <div class="home-row__head">
-                    <h2 id="continue-title" class="home-row__title">Continue assistindo</h2>
-                    <button type="button" class="home-row__more" data-action="openLibraryTab" data-arg="andando">Ver tudo</button>
-                </div>
-                <ul id="continue-list" class="home-row__list"></ul>
-            </section>
 
-            <div class="section">
-                <div class="section-header">
-                    <div class="badge-num">1</div>
-                    <div class="section-title">O que você procura?</div>
-                </div>
-                <div class="options-grid type-pills" role="radiogroup" aria-label="Tipo de conteúdo">
-                    <button type="button" id="btn-movie" class="card selected" role="radio" tabindex="0" aria-checked="true" data-action="selecionarTipo" data-arg="movie">
-                        <svg class="ph icon" data-icon="film-slate" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M67.71,64.59l47.79,27.6L40.43,112,32.27,82a7.76,7.76,0,0,1,5.58-9.52ZM199.84,37.76a7.9,7.9,0,0,0-9.66-5.49L126.61,49.05,174.4,76.64,208,67.77Z" opacity="0.2"/><path d="M216,104H102.09L210,75.51a8,8,0,0,0,5.68-9.84l-8.16-30a15.93,15.93,0,0,0-19.42-11.13L35.81,64.74a15.75,15.75,0,0,0-9.7,7.4,15.51,15.51,0,0,0-1.55,12L32,111.56c0,.14,0,.29,0,.44v88a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V112A8,8,0,0,0,216,104ZM192.16,40l6,22.07-22.62,6L147.42,51.83Zm-66.69,17.6,28.12,16.24-36.94,9.75L88.53,67.37Zm-79.4,44.62-6-22.08,26.5-7L94.69,89.4ZM208,200H48V120H208v80Z"/></svg>
-                        <span class="card__label">Filme</span>
-                    </button>
-                    <button type="button" id="btn-tv" class="card" role="radio" tabindex="-1" aria-checked="false" data-action="selecionarTipo" data-arg="tv">
-                        <svg class="ph icon" data-icon="television" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M152,72V208H40a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8Z" opacity="0.2"/><path d="M216,64H147.31l34.35-34.34a8,8,0,1,0-11.32-11.32L128,60.69,85.66,18.34A8,8,0,0,0,74.34,29.66L108.69,64H40A16,16,0,0,0,24,80V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V80A16,16,0,0,0,216,64ZM40,80H144V200H40ZM216,200H160V80h56V200Zm-16-84a12,12,0,1,1-12-12A12,12,0,0,1,200,116Zm0,48a12,12,0,1,1-12-12A12,12,0,0,1,200,164Z"/></svg>
-                        <span class="card__label">Série</span>
-                    </button>
-                    <button type="button" id="btn-dorama" class="card" role="radio" tabindex="-1" aria-checked="false" data-action="selecionarTipo" data-arg="dorama">
-                        <svg class="ph icon" data-icon="flower" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M206.35,136.29c-8.87-5.13-24.46-7.38-39.4-8.29,14.94-.91,30.53-3.16,39.4-8.29a32,32,0,1,0-32-55.42c-8.87,5.12-18.61,17.48-26.87,30C154.17,80.87,160,66.25,160,56a32,32,0,0,0-64,0c0,10.25,5.83,24.87,12.52,38.26-8.26-12.49-18-24.85-26.87-30a32,32,0,1,0-32,55.42c8.87,5.13,24.46,7.38,39.4,8.29-14.94.91-30.53,3.16-39.4,8.29a32,32,0,1,0,32,55.42c8.87-5.12,18.61-17.48,26.87-30C101.83,175.13,96,189.75,96,200a32,32,0,0,0,64,0c0-10.25-5.83-24.87-12.52-38.26,8.26,12.49,18,24.85,26.87,30a32,32,0,1,0,32-55.42ZM155.71,144A32,32,0,1,1,160,128,31.74,31.74,0,0,1,155.71,144Z" opacity="0.2"/><path d="M210.35,129.36c-.81-.47-1.7-.92-2.62-1.36.92-.44,1.81-.89,2.62-1.36a40,40,0,1,0-40-69.28c-.81.47-1.65,1-2.48,1.59.08-1,.13-2,.13-3a40,40,0,0,0-80,0c0,.94,0,1.94.13,3-.83-.57-1.67-1.12-2.48-1.59a40,40,0,1,0-40,69.28c.81.47,1.7.92,2.62,1.36-.92.44-1.81.89-2.62,1.36a40,40,0,1,0,40,69.28c.81-.47,1.65-1,2.48-1.59-.08,1-.13,2-.13,2.95a40,40,0,0,0,80,0c0-.94-.05-1.94-.13-2.95.83.57,1.67,1.12,2.48,1.59A39.79,39.79,0,0,0,190.29,204a40.43,40.43,0,0,0,10.42-1.38,40,40,0,0,0,9.64-73.28ZM104,128a24,24,0,1,1,24,24A24,24,0,0,1,104,128Zm74.35-56.79a24,24,0,1,1,24,41.57c-6.27,3.63-18.61,6.13-35.16,7.19A40,40,0,0,0,154.53,98.1C163.73,84.28,172.08,74.84,178.35,71.21ZM128,32a24,24,0,0,1,24,24c0,7.24-4,19.19-11.36,34.06a39.81,39.81,0,0,0-25.28,0C108,75.19,104,63.24,104,56A24,24,0,0,1,128,32ZM44.86,80a24,24,0,0,1,32.79-8.79c6.27,3.63,14.62,13.07,23.82,26.89A40,40,0,0,0,88.81,120c-16.55-1.06-28.89-3.56-35.16-7.18A24,24,0,0,1,44.86,80ZM77.65,184.79a24,24,0,1,1-24-41.57c6.27-3.63,18.61-6.13,35.16-7.19a40,40,0,0,0,12.66,21.87C92.27,171.72,83.92,181.16,77.65,184.79ZM128,224a24,24,0,0,1-24-24c0-7.24,4-19.19,11.36-34.06a39.81,39.81,0,0,0,25.28,0C148,180.81,152,192.76,152,200A24,24,0,0,1,128,224Zm83.14-48a24,24,0,0,1-32.79,8.79c-6.27-3.63-14.62-13.07-23.82-26.89A40,40,0,0,0,167.19,136c16.55,1.06,28.89,3.56,35.16,7.18A24,24,0,0,1,211.14,176Z"/></svg>
-                        <span class="card__label">Dorama</span>
-                    </button>
-                </div>
+            <!-- Parte B (2026-12-05), como no O que jogar: os filtros numa fileira de pílulas.
+                 Cada filtro abre o painel dele logo embaixo (src/ui/chipFilters.js); os <select> escondidos
+                 continuam guardando os valores (app/filters.js). -->
+            <section class="home-filters" aria-label="Filtros">
+            <div class="filter-bar">
+                <button type="button" id="filter-genre" class="filter-pill filter-pill--menu" aria-expanded="false" aria-controls="panel-genre"><span class="sr-only">Gênero: </span><span class="filter-pill__value" data-empty="Gênero">Gênero</span><span class="filter-pill__caret" aria-hidden="true"></span></button>
+                <button type="button" id="filter-provider" class="filter-pill filter-pill--menu" aria-expanded="false" aria-controls="panel-provider"><span class="sr-only">Onde assistir: </span><span class="filter-pill__value" data-empty="Onde assistir">Onde assistir</span><span class="filter-pill__caret" aria-hidden="true"></span></button>
+                <button type="button" id="filter-duration" class="filter-pill filter-pill--menu" aria-expanded="false" aria-controls="panel-duration"><span class="sr-only">Duração: </span><span class="filter-pill__value" data-empty="Duração">Duração</span><span class="filter-pill__caret" aria-hidden="true"></span></button>
+                <button type="button" id="filter-more" class="filter-pill filter-pill--menu" aria-expanded="false" aria-controls="more-filters">+ filtros<span id="more-filters-count" class="filter-pill__count" hidden></span></button>
+                <button type="button" id="filters-clear" class="filter-clear" data-action="limparFiltros" hidden>Limpar filtros</button>
             </div>
-
-            <div class="section">
-                <div class="section-header">
-                    <div class="badge-num">2</div>
-                    <button type="button" id="filters-toggle" class="section-toggle" aria-expanded="true" aria-controls="filters-body">
-                        <span class="section-title">Filtros</span>
-                        <span id="filters-summary" class="section-toggle__summary"></span>
-                        <span class="section-toggle__caret" aria-hidden="true"></span>
-                    </button>
-                    <button type="button" id="filters-clear" class="help-link" data-action="limparFiltros" hidden>Limpar filtros</button>
-                    <button type="button" class="help-link" data-action="openHelp" data-arg="guia-filtros">Como funcionam?</button>
-                </div>
-                <div id="filters-body" class="filters-body">
-
-
-                <div class="chip-field">
-                    <span class="chip-field__label" id="chips-input-mood-label">Clima</span>
-                    <div class="chip-group" data-chips-for="input-mood" role="radiogroup" aria-labelledby="chips-input-mood-label"></div>
-                    <select hidden id="input-mood" class="input-dark mb-12" aria-label="Selecionar clima">
-                    <option value="">Clima: Qualquer</option>
-                    <option value="leve">Leve e divertido</option>
-                    <option value="chorar">Para chorar</option>
-                    <option value="tensao">Tensão</option>
-                    <option value="adrenalina">Adrenalina</option>
-                    <option value="imaginacao">Viajar na imaginação</option>
-                    </select>
-                </div>
-
+            <div id="panel-genre" class="filter-panel" role="group" aria-label="Gênero" hidden>
                 <div class="chip-field">
                     <span class="chip-field__label" id="chips-input-genero-label">Gênero</span>
                     <div class="chip-group" data-chips-for="input-genero" role="radiogroup" aria-labelledby="chips-input-genero-label"></div>
@@ -266,7 +226,8 @@
                     <option value="37">Faroeste</option>
                     </select>
                 </div>
-
+            </div>
+            <div id="panel-provider" class="filter-panel" role="group" aria-label="Onde assistir" hidden>
                 <div class="chip-field">
                     <span class="chip-field__label" id="chips-input-provider-label">Onde assistir</span>
                     <div class="chip-group" data-chips-for="input-provider" role="radiogroup" aria-labelledby="chips-input-provider-label"></div>
@@ -274,7 +235,8 @@
                     <option value="">Onde: Todas as plataformas</option>
                     </select>
                 </div>
-
+            </div>
+            <div id="panel-duration" class="filter-panel" role="group" aria-label="Duração" hidden>
                 <div class="chip-field">
                     <span class="chip-field__label" id="chips-duration-select-label">Duração</span>
                     <div class="chip-group" data-chips-for="duration-select" role="radiogroup" aria-labelledby="chips-duration-select-label"></div>
@@ -285,7 +247,20 @@
                     <option value="long">Longo (&gt; 120m)</option>
                     </select>
                 </div>
-
+            </div>
+            <div id="more-filters" class="filter-panel filter-panel--more" role="group" aria-label="Mais filtros" hidden>
+                <div class="chip-field">
+                    <span class="chip-field__label" id="chips-input-mood-label">Clima</span>
+                    <div class="chip-group" data-chips-for="input-mood" role="radiogroup" aria-labelledby="chips-input-mood-label"></div>
+                    <select hidden id="input-mood" class="input-dark mb-12" aria-label="Selecionar clima">
+                    <option value="">Clima: Qualquer</option>
+                    <option value="leve">Leve e divertido</option>
+                    <option value="chorar">Para chorar</option>
+                    <option value="tensao">Tensão</option>
+                    <option value="adrenalina">Adrenalina</option>
+                    <option value="imaginacao">Viajar na imaginação</option>
+                    </select>
+                </div>
                 <div class="chip-field">
                     <span class="chip-field__label" id="chips-input-rating-label">Nota mínima</span>
                     <div class="chip-group" data-chips-for="input-rating" role="radiogroup" aria-labelledby="chips-input-rating-label"></div>
@@ -296,13 +271,6 @@
                     <option value="8">Nota 8+</option>
                     </select>
                 </div>
-
-                <details class="more-filters" id="more-filters">
-                    <summary class="more-filters__summary">
-                        <span>Mais filtros</span>
-                        <span class="more-filters__hint">ator, parecido com, país e ano</span>
-                        <span id="more-filters-count" class="more-filters__count" hidden></span>
-                    </summary>
                     <div class="more-filters__body">
                         <div class="input-wrapper actor-field">
                         <input type="text" id="actor-input" class="input-dark" placeholder="Ator ou diretor" data-input="buscarPessoa" aria-label="Buscar ator ou diretor" aria-describedby="hint-actor" aria-autocomplete="list" aria-controls="actor-list">
@@ -339,18 +307,42 @@
                         </div>
                         <p id="hint-year" class="field-hint">Defina um período (ex: 1990 a 2000) ou deixe em branco.</p>
                     </div>
-                </details>
+                <button type="button" class="help-link" data-action="openHelp" data-arg="guia-filtros">Como funcionam os filtros?</button>
+            </div>
+            </section>
+            <section id="continue-row" class="home-row" aria-labelledby="continue-title" hidden>
+                <div class="home-row__head">
+                    <h2 id="continue-title" class="home-row__title">Continue assistindo</h2>
+                    <button type="button" class="home-row__more" data-action="openLibraryTab" data-arg="andando">Ver tudo</button>
                 </div>
-
-            </div>
-
-            <div class="actions-container">
-                <button id="btn-sortear" class="btn-main" data-action="sortearFilme" aria-label="Sortear filme ou série aleatório">
-                    <svg class="ph icon" data-icon="shuffle" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M240.49,175.51a12,12,0,0,1,0,17l-24,24a12,12,0,0,1-17-17L203,196h-2.09a76.17,76.17,0,0,1-61.85-31.83L97.38,105.78A52.1,52.1,0,0,0,55.06,84H32a12,12,0,0,1,0-24H55.06a76.17,76.17,0,0,1,61.85,31.83l41.71,58.39A52.1,52.1,0,0,0,200.94,172H203l-3.52-3.51a12,12,0,0,1,17-17Zm-95.62-72.62a12,12,0,0,0,16.93-1.13A52,52,0,0,1,200.94,84H203l-3.52,3.51a12,12,0,0,0,17,17l24-24a12,12,0,0,0,0-17l-24-24a12,12,0,0,0-17,17L203,60h-2.09a76,76,0,0,0-57.2,26A12,12,0,0,0,144.87,102.89Zm-33.74,50.22a12,12,0,0,0-16.93,1.13A52,52,0,0,1,55.06,172H32a12,12,0,0,0,0,24H55.06a76,76,0,0,0,57.2-26A12,12,0,0,0,111.13,153.11Z"/></svg>
-                    Sortear agora
-                </button>
-            </div>
-
+                <ul id="continue-list" class="home-row__list"></ul>
+            </section>
+            <!-- Fileiras de pôsteres (src/app/homeLists.js): seguem o tipo e os filtros; "Ver tudo" abre em grade -->
+            <section id="trending-row" class="home-row" aria-labelledby="trending-title" aria-busy="true">
+                <div class="home-row__head">
+                    <h2 id="trending-title" class="home-row__title">Em alta</h2>
+                    <div class="home-row__actions">
+                        <button type="button" class="home-row__arrow home-row__prev" aria-controls="trending-list" aria-label="Anteriores" disabled><span data-ph="caret-left" data-weight="bold" aria-hidden="true"></span></button>
+                        <button type="button" class="home-row__arrow home-row__next" aria-controls="trending-list" aria-label="Próximos"><span data-ph="caret-right" data-weight="bold" aria-hidden="true"></span></button>
+                        <button type="button" class="home-row__more" aria-expanded="false" aria-controls="trending-list">Ver tudo</button>
+                    </div>
+                </div>
+                <ul id="trending-list" class="home-row__list home-row__list--posters"></ul>
+            </section>
+            <section id="releases-row" class="home-row" aria-labelledby="releases-title" aria-busy="true">
+                <div class="home-row__head">
+                    <div>
+                        <h2 id="releases-title" class="home-row__title">Lançamentos</h2>
+                        <p class="home-row__note" id="releases-note"></p>
+                    </div>
+                    <div class="home-row__actions">
+                        <button type="button" class="home-row__arrow home-row__prev" aria-controls="releases-list" aria-label="Anteriores" disabled><span data-ph="caret-left" data-weight="bold" aria-hidden="true"></span></button>
+                        <button type="button" class="home-row__arrow home-row__next" aria-controls="releases-list" aria-label="Próximos"><span data-ph="caret-right" data-weight="bold" aria-hidden="true"></span></button>
+                        <button type="button" class="home-row__more" aria-expanded="false" aria-controls="releases-list">Ver tudo</button>
+                    </div>
+                </div>
+                <ul id="releases-list" class="home-row__list home-row__list--posters"></ul>
+            </section>
             <section class="fun-modes" aria-labelledby="fun-modes-title">
                 <div class="fun-modes__header">
                     <h2 id="fun-modes-title" class="fun-modes__title">Outros jeitos de escolher</h2>

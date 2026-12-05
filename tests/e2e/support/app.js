@@ -122,9 +122,25 @@ export async function openLibrary(page) {
   await openLibraryTab(page, 'watchlist');
 }
 
-// Filtros em pílulas (o <select> fica escondido, guardando o valor): toca na pílula do valor
+// Parte B (2026-12-05): cada filtro é uma pílula da fileira que abre um painel com as fichas dele;
+// Clima, Nota mínima e o resto ficam em "+ filtros"
+const PANEL_PILL = {
+  'input-genero': '#filter-genre',
+  'input-provider': '#filter-provider',
+  'duration-select': '#filter-duration',
+  'input-mood': '#filter-more',
+  'input-rating': '#filter-more',
+};
+
+// Abre o painel do filtro (se ainda não estiver aberto)
+export async function openFilterPanel(page, selectId) {
+  const pill = page.locator(PANEL_PILL[selectId]);
+  if ((await pill.getAttribute('aria-expanded')) !== 'true') await pill.click();
+}
+
+// O <select> fica escondido, guardando o valor: toca na ficha do valor
 export async function pickChip(page, selectId, value) {
-  await expandFilters(page);
+  await openFilterPanel(page, selectId);
   const chip = page.locator(`.chip-group[data-chips-for="${selectId}"] .chip[data-value="${value}"]`);
   if ((await chip.count()) === 0) {
     await page.locator(`.chip-field:has([data-chips-for="${selectId}"]) [data-chips-expand]`).click(); // "Ver todos"
@@ -132,21 +148,18 @@ export async function pickChip(page, selectId, value) {
   await chip.click();
 }
 
-// Ator, parecido com, país e ano ficam em "Mais filtros"
+// Ator, parecido com, país e ano (e Clima e Nota) ficam em "+ filtros"
 export async function openMoreFilters(page) {
-  await expandFilters(page);
-  const details = page.locator('#more-filters');
-  if (!(await details.evaluate(el => el.open))) await page.locator('#more-filters summary').click();
+  await openFilterPanel(page, 'input-mood');
 }
 
-// Os Filtros começam recolhidos (o resumo mostra o que vale)
-export async function expandFilters(page) {
-  const toggle = page.locator('#filters-toggle');
-  if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
+// Em alta e Lançamentos (parte B, 2026-12-05): fileiras que carregam sozinhas e se refazem quando
+// o tipo ou um filtro muda. Espera a fileira terminar de carregar com o que vale agora.
+export async function showRow(page, id) {
+  const row = page.locator(`#${id}`);
+  await expect(row).toHaveAttribute('aria-busy', 'false');
+  await expect(row.locator('.result-item, .home-row__empty').first()).toBeVisible();
 }
 
-// Top 10 abre e fecha pela mesma pílula: só toca se a lista ainda não estiver aberta
-export async function showTop10(page) {
-  const top10 = page.locator('#btn-top10');
-  if ((await top10.getAttribute('aria-pressed')) !== 'true') await top10.click();
-}
+export const showTop10 = page => showRow(page, 'trending-row');
+export const showReleases = page => showRow(page, 'releases-row');

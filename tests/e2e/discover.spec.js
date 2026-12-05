@@ -1,4 +1,4 @@
-import { test, expect, enterAsGuest, modal, lastDiscover, LIST, pickChip, guestReady } from './support/app.js';
+import { test, expect, enterAsGuest, modal, lastDiscover, LIST, pickChip, guestReady, showTop10 } from './support/app.js';
 
 test.describe('sorteio', () => {
   test('abre o modal e "Sortear outro" traz título novo, sem repetir', async ({ page }) => {
@@ -35,8 +35,8 @@ test.describe('sorteio', () => {
 
   test('título aberto pela lista não mostra "Sortear outro"', async ({ page }) => {
     await enterAsGuest(page);
-    await page.locator('#btn-top10').click();
-    await page.locator('#results-area .result-item').first().click();
+    await showTop10(page);
+    await page.locator('#trending-row .result-item').first().click();
     await expect(modal(page)).toBeVisible();
     await expect(page.locator('#btn-sortear-outro')).toBeHidden();
   });
@@ -71,12 +71,12 @@ test.describe('clima', () => {
   test('envia os gêneros do clima, por tipo', async ({ page, tmdbUrls }) => {
     await enterAsGuest(page);
     await pickChip(page, 'input-mood', 'adrenalina');
-    await page.locator('#btn-top10').click();
+    await showTop10(page);
     await expect(page.locator('.result-item').first()).toBeVisible();
     expect(lastDiscover(tmdbUrls).searchParams.get('with_genres')).toBe('28|12');
 
     await page.locator('#btn-tv').click();
-    await page.locator('#btn-top10').click();
+    await showTop10(page);
     await expect.poll(() => lastDiscover(tmdbUrls).pathname).toContain('/discover/tv');
     expect(lastDiscover(tmdbUrls).searchParams.get('with_genres')).toBe('10759');
   });
@@ -118,9 +118,10 @@ test.describe('minhas plataformas', () => {
     await page.locator('[data-action="closeModal"][data-arg="modal-profile"]').click();
     await expect(select).toHaveValue('minhas');
 
-    await page.locator('#btn-top10').click();
+    await showTop10(page);
     await expect(page.locator('.result-item').first()).toBeVisible();
-    expect(lastDiscover(tmdbUrls).searchParams.get('with_watch_providers')).toBe('8|337');
+    // Netflix e depois Disney+: as fileiras se refazem a cada mudança, também com "Minhas" já escolhida
+    await expect.poll(() => lastDiscover(tmdbUrls).searchParams.get('with_watch_providers')).toBe('8|337');
 
     await page.reload();
     await expect(page.locator('#input-provider')).toHaveValue('minhas');
@@ -152,7 +153,7 @@ test.describe('minhas plataformas', () => {
 
     await page.locator('#all-providers label', { hasText: 'Pluto TV' }).locator('input').check();
     await page.locator('[data-action="closeModal"][data-arg="modal-profile"]').click();
-    await page.locator('#btn-top10').click();
+    await showTop10(page);
     await expect(page.locator('.result-item').first()).toBeVisible();
     expect(lastDiscover(tmdbUrls).searchParams.get('with_watch_providers')).toBe('300');
 
@@ -228,7 +229,7 @@ test.describe('site', () => {
 
   test('a chave do TMDB não aparece em nenhuma chamada do navegador', async ({ page, tmdbUrls }) => {
     await enterAsGuest(page);
-    await page.locator('#btn-top10').click();
+    await showTop10(page);
     await expect(page.locator('.result-item').first()).toBeVisible();
     expect(tmdbUrls.length).toBeGreaterThan(0);
     tmdbUrls.forEach(url => expect(url.searchParams.has('api_key')).toBe(false));
@@ -342,14 +343,14 @@ test.describe('selos no pôster', () => {
     const old = { ...LIST[1], id: 51, title: 'Antigo', release_date: '2020-01-01', vote_average: 0 };
     await page.route(/\/tmdb\/discover\//, route => route.fulfill({ contentType: 'application/json', json: { results: [recent, old] } }));
     await enterAsGuest(page);
-    await page.locator('#btn-top10').click();
+    await showTop10(page);
 
-    const first = page.locator('#results-area .result-item').first();
+    const first = page.locator('#trending-row .result-item').first();
     await expect(first.locator('.poster-badge--rating')).toHaveText('8,5');
     await expect(first.locator('.poster-badge--premiere')).toHaveText('Estreia');
     await expect(first).toHaveAttribute('aria-label', 'Saiu Agora, posição 1, nota 8,5, estreia');
 
-    const second = page.locator('#results-area .result-item').nth(1);
+    const second = page.locator('#trending-row .result-item').nth(1);
     await expect(second.locator('.poster-badge')).toHaveCount(0); // sem nota e antigo: nada no pôster
     await expect(second).toHaveAttribute('aria-label', 'Antigo, posição 2');
 
@@ -364,25 +365,25 @@ test.describe('selos no pôster', () => {
 test('selo "Já vi" no pôster do que já foi visto', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('guest_history', JSON.stringify([{ id: 2, title: 'Filme Dois', poster: '/2.jpg', type: 'movie' }])));
   await enterAsGuest(page);
-  await page.locator('#btn-top10').click();
-  const seen = page.locator('#results-area .result-item[data-id="2"]');
+  await showTop10(page);
+  const seen = page.locator('#trending-row .result-item[data-id="2"]');
   await expect(seen.locator('.poster-badge--seen')).toHaveText('Já vi');
   await expect(seen).toHaveAttribute('aria-label', /, já visto$/);
-  await expect(page.locator('#results-area .result-item[data-id="1"] .poster-badge--seen')).toHaveCount(0);
+  await expect(page.locator('#trending-row .result-item[data-id="1"] .poster-badge--seen')).toHaveCount(0);
 });
 
 // Resultados entrando em sequência (efeito do clleancode, repasse da etapa 4): 30 ms entre um e
 // outro, no máximo 10 de espera; com "reduzir movimento", todos juntos e sem animar
 test.describe('resultados em sequência', () => {
-  const timing = page => page.locator('#results-area .result-item').evaluateAll(els => els.map(el => {
+  const timing = page => page.locator('#trending-row .result-item').evaluateAll(els => els.map(el => {
     const cs = getComputedStyle(el);
     return { name: cs.animationName, delay: parseFloat(cs.animationDelay) };
   }));
 
   test('cada pôster entra um pouco depois do anterior', async ({ page }) => {
     await enterAsGuest(page);
-    await page.locator('#btn-top10').click();
-    await expect(page.locator('#results-area .result-item')).toHaveCount(5);
+    await showTop10(page);
+    await expect(page.locator('#trending-row .result-item')).toHaveCount(5);
     const t = await timing(page);
     expect(t.every(x => x.name === 'result-in')).toBe(true);
     expect(t.map(x => x.delay)).toEqual([0, 0.03, 0.06, 0.09, 0.12]);
@@ -391,8 +392,8 @@ test.describe('resultados em sequência', () => {
   test('com "reduzir movimento", sem animação', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await enterAsGuest(page);
-    await page.locator('#btn-top10').click();
-    await expect(page.locator('#results-area .result-item')).toHaveCount(5);
+    await showTop10(page);
+    await expect(page.locator('#trending-row .result-item')).toHaveCount(5);
     expect((await timing(page)).every(x => x.name === 'none')).toBe(true);
   });
 });

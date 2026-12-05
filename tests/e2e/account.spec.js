@@ -1,11 +1,11 @@
-import { test, expect, openApp, modal, openLibrary, guestReady } from './support/app.js';
+import { test, expect, openApp, modal, openLibrary, guestReady, showTop10 } from './support/app.js';
 
 test.use({ logged: true });
 
 const openFirstResult = async (page, type = 'movie') => {
   await page.locator(`#btn-${type}`).click();
-  await page.locator('#btn-top10').click();
-  await page.locator('#results-area .result-item').first().click();
+  await showTop10(page);
+  await page.locator('#trending-row .result-item').first().click();
   await expect(modal(page)).toBeVisible();
 };
 

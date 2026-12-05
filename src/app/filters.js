@@ -1,7 +1,7 @@
 // Os filtros de descobrir têm um dono só. Os valores ficam em `state.filters` e mudam por
 // `setFilters`, que aplica as regras (gênero e clima se excluem), atualiza os campos da tela e
 // avisa 'filters:changed' uma vez. URL, pílulas e resumo escutam o aviso.
-// Eles também saem daqui prontos para o TMDB: sorteio, Top 10, lançamentos, Match, batalha e
+// Eles também saem daqui prontos para o TMDB: sorteio, Em alta, Lançamentos, Match, batalha e
 // sessão às escuras pedem títulos com as mesmas regras.
 import { CHOOSE_PROVIDERS_VALUE, MY_PROVIDERS_VALUE, discoverRequest as buildRequest, getRandomPage } from '../domain/filters.js';
 import { tmdbGet } from '../api/tmdb.js';
@@ -50,7 +50,13 @@ function onFieldEdit(key, el) {
 }
 
 // As opções de "Onde assistir" mudaram: "Minhas plataformas" pode ter sumido ou acabado de ser escolhida
-on('providers:changed', ({ select }) => setFilters({ provider: select ? MY_PROVIDERS_VALUE : state.filters.provider }));
+on('providers:changed', ({ select }) => {
+  const before = state.filters.provider;
+  setFilters({ provider: select ? MY_PROVIDERS_VALUE : before });
+  // Continua "Minhas plataformas", mas agora quer dizer outros serviços: o valor não mudou e
+  // setFilters não avisa, só que os pedidos ao TMDB mudaram (as fileiras do Início refazem)
+  if (before === MY_PROVIDERS_VALUE && state.filters.provider === MY_PROVIDERS_VALUE) emit('filters:changed');
+});
 
 export function initFilters() {
   Object.keys(FILTER_FIELDS).forEach(key => {
@@ -69,8 +75,8 @@ export function discoverRequest(overrides = {}) {
   return buildRequest(state.type, { ...filterOptions(), ...overrides });
 }
 
-export function fetchDiscover({ path, params }, page) {
-  return tmdbGet(path, { ...params, page });
+export function fetchDiscover({ path, params }, page, options) {
+  return tmdbGet(path, { ...params, page }, options);
 }
 
 // Uma página ao acaso, para variar. Filtros estreitos têm poucas páginas: se ela não trouxer `min`
@@ -86,10 +92,6 @@ export async function fetchRandomPage(request, { maxPage, min = 1, keep = () => 
 }
 
 // O que define uma lista aberta: mudou algo desde que abriu?
-export function filtersKey() {
-  return JSON.stringify([state.type, state.filters]);
-}
-
 // "Filmes · Terror · Netflix": os filtros que estão valendo, para mostrar dentro dos modos que os usam
 export function filtersSummary() {
   const chosen = key => {

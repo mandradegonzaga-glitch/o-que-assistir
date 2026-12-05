@@ -9,18 +9,15 @@ import { stackTitles, scatter } from '../domain/drawStack.js';
 import { getTitle, tmdbImage } from '../domain/mediaItem.js';
 import { escapeHtml } from '../utils/escapeHtml.js';
 import { afterAnimations, prefersReducedMotion } from './motion.js';
-import { ticketIcon } from './icons.js';
+import { TICKET_BACK } from './ticketBack.js';
 
 // Quanto cada pôster sai do centro: o bastante para parecer uma pilha jogada, não uma bagunça
 const SPREAD = { x: 28, y: 18, deg: 9 };
-// posterWait: rede lenta não segura o sorteio; hold: pausa para ler o nome antes da página subir
-const DRAW_TIMING = { posterWait: 1500, hold: 250 };
+// Pausa para ler o nome antes da página do título subir
+const HOLD = 250;
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-const decoded = img => (img.decode ? img.decode() : Promise.resolve()).catch(() => {});
 
-// Onde os pôsteres vão cair, já no clique: a lista ainda pode levar uns 200 ms para chegar
-const SLOT = '<span class="draw-stack__slot" aria-hidden="true"></span>';
 // Pôster menor que o da página do título: a pilha tem ~200 px e baixa 6 de uma vez
 const SHOT_SIZE = 'w342';
 
@@ -32,7 +29,7 @@ function ensureStage() {
     stage.className = 'draw-stage';
     stage.hidden = true;
     stage.innerHTML = `
-    <div class="draw-stack">${SLOT}</div>
+    <div class="draw-stack">${TICKET_BACK}</div>
     <p class="draw-stage__caption" role="status" aria-live="polite"></p>`;
     document.body.appendChild(stage);
     return stage;
@@ -40,10 +37,12 @@ function ensureStage() {
 
 function shotHtml(item, index, isChosen) {
     const style = `--i:${index};--x:${scatter(SPREAD.x)}px;--y:${scatter(SPREAD.y)}px;--r:${scatter(SPREAD.deg)}deg`;
-    // Só o sorteado pode estar sem pôster (os outros já vêm filtrados): fica o ingresso da marca
-    const face = item.poster_path
-        ? `<img src="${escapeHtml(tmdbImage(item.poster_path, SHOT_SIZE))}" alt="" decoding="async">`
-        : `<span class="draw-shot__blank">${ticketIcon('draw-shot__logo')}</span>`;
+    // O verso do ingresso fica por baixo até a imagem carregar (e no sorteado sem pôster, sempre):
+    // a pilha cai sem esperar as imagens, que levavam ~0,6 s com rede de verdade
+    const img = item.poster_path
+        ? `<img class="draw-shot__img" src="${escapeHtml(tmdbImage(item.poster_path, SHOT_SIZE))}" alt="" decoding="async">`
+        : '';
+    const face = TICKET_BACK + img;
     const stub = isChosen ? '<span class="draw-shot__stub">Sessão de hoje</span>' : '';
     return `<span class="draw-shot${isChosen ? ' draw-shot--chosen' : ''}" style="${style}">${face}${stub}</span>`;
 }
@@ -68,7 +67,9 @@ export async function drawReveal(pick, complete) {
     const stack = stage.querySelector('.draw-stack');
     const caption = stage.querySelector('.draw-stage__caption');
     stack.className = 'draw-stack';
-    stack.innerHTML = SLOT;
+    // Já no clique, o ingresso da marca onde os pôsteres vão cair (a lista leva uns 200 ms). Antes era
+    // um cartão vazio pulsando, que o usuário viu como "um pôster meio invisível" (2026-12-05).
+    stack.innerHTML = TICKET_BACK;
     caption.textContent = 'Sorteando…';
     stage.classList.remove('is-leaving');
     stage.hidden = false;
@@ -87,9 +88,13 @@ export async function drawReveal(pick, complete) {
 
     const full = complete(drawn.item);
     const titles = stackTitles(drawn.pool, drawn.item);
-    stack.innerHTML = titles.map((item, i) => shotHtml(item, i, i === titles.length - 1)).join('');
-    // Só começa com os pôsteres prontos: imagem pela metade no meio da animação parece defeito
-    await Promise.race([Promise.all([...stack.querySelectorAll('img')].map(decoded)), wait(DRAW_TIMING.posterWait)]);
+    // O ingresso do clique fica embaixo da pilha
+    stack.insertAdjacentHTML('beforeend', titles.map((item, i) => shotHtml(item, i, i === titles.length - 1)).join(''));
+    // A imagem só aparece inteira: até carregar, o verso do ingresso
+    stack.querySelectorAll('.draw-shot__img').forEach(img => {
+        if (img.complete && img.naturalWidth) img.classList.add('is-loaded');
+        else img.addEventListener('load', () => img.classList.add('is-loaded'), { once: true });
+    });
 
     stack.getBoundingClientRect(); // aplica o estado inicial antes de animar
     stack.classList.add('is-dropping');
@@ -100,7 +105,7 @@ export async function drawReveal(pick, complete) {
     caption.textContent = getTitle(drawn.item);
     navigator.vibrate?.(15);
     await afterAnimations(stack);
-    await wait(DRAW_TIMING.hold);
+    await wait(HOLD);
     return full;
 }
 

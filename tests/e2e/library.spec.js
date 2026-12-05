@@ -1,7 +1,7 @@
 // Repasse do redesign, etapa 3 (2026-11-11): abertura da Biblioteca em cartões com a pilha de
 // pôsteres (Binge) que abre em leque (clleancode), "Editar" para remover, filtro por tipo, nota
 // embaixo do pôster, "Sair" no perfil e o boneco no avatar do convidado
-import { test, expect, enterAsGuest, modal, openLibrary } from './support/app.js';
+import { test, expect, enterAsGuest, modal, openLibrary, showTop10 } from './support/app.js';
 
 const seed = (page, { watchlist = [], history = [] }) => page.addInitScript(([w, h]) => {
   if (sessionStorage.getItem('__seeded')) return;
@@ -108,8 +108,8 @@ test.describe('lista da Biblioteca', () => {
 
   test('salvar pelo título guarda a nota do TMDB', async ({ page }) => {
     await enterAsGuest(page);
-    await page.locator('#btn-top10').click();
-    await page.locator('#results-area .result-item').first().click();
+    await showTop10(page);
+    await page.locator('#trending-row .result-item').first().click();
     await expect(modal(page)).toBeVisible();
     await page.locator('#btn-salvar').click();
     await openLibrary(page);

@@ -1,18 +1,15 @@
-// Filtros em pílulas (Clima, Gênero, Onde assistir, Duração) e o "Mais filtros".
-// Tocar numa pílula escolhe no <select> escondido, como a pessoa faria; app/filters.js aplica as
-// regras e avisa 'filters:changed', e só aí as pílulas e o resumo se redesenham.
+// Fileira de filtros do Início (parte B, 2026-12-05, como no O que jogar): cada pílula abre o
+// painel dela logo embaixo, com as fichas do filtro; "+ filtros" junta Clima, Nota e o resto.
+// Tocar numa ficha escolhe no <select> escondido, como a pessoa faria; app/filters.js aplica as
+// regras e avisa 'filters:changed', e só aí as fichas e as pílulas se redesenham.
 import { featuredProviderLogos } from '../api/providerLogos.js';
 import { IMG_URL } from '../config/constants.js';
 import { MAIN_GENRE_IDS } from '../domain/genres.js';
 import { state } from '../state/appState.js';
 import { escapeHtml } from '../utils/escapeHtml.js';
 import { on } from '../state/events.js';
-import { storage } from '../utils/storage.js';
-import { joinMeta } from '../utils/format.js';
-import { FILTER_FIELDS, filterField } from './filterFields.js';
+import { filterField } from './filterFields.js';
 import { CHOOSE_PROVIDERS_VALUE as CHOOSE, MY_PROVIDERS_VALUE } from '../domain/filters.js';
-
-const OPEN_KEY = 'filters_open'; // aberto ou recolhido, lembrado neste aparelho
 
 // Nomes curtos para caber na pílula; o resto usa o texto da própria opção
 const LABELS = {
@@ -63,7 +60,7 @@ function render(select, group) {
     : '';
   const current = select.value;
   group.innerHTML = shown.map(o => chipHtml(id, o, o.value === current)).join('');
-  updateSummary();
+  refreshFilterPills();
   // As ações ficam fora do radiogroup: as setas andam só entre as opções
   const extras = group.nextElementSibling?.classList.contains('chip-extras') ? group.nextElementSibling : null;
   const extraHtml = more + chooseHtml;
@@ -116,66 +113,79 @@ async function loadProviderLogos() {
   renderers.get('input-provider')?.();
 }
 
-// "Mais filtros": quantos estão ativos aparece no resumo, mesmo fechado
-export function refreshMoreFilters({ openIfActive = false } = {}) {
-  const details = document.getElementById('more-filters');
-  if (!details) return;
+// "+ filtros": quantos estão ativos lá dentro aparece na pílula, mesmo fechado
+function moreCount() {
   const { personId, similar, yearFrom, yearTo } = state.filters;
-  const count = [
+  return [
+    filterField('mood')?.value,
+    filterField('rating')?.value,
     personId,
     similar,
-    countryLabel(),
+    countryActive(),
     yearFrom || yearTo,
   ].filter(Boolean).length;
-  const badge = document.getElementById('more-filters-count');
-  badge.hidden = count === 0;
-  badge.textContent = count === 1 ? '1 ativo' : `${count} ativos`;
-  if (openIfActive && count > 0) {
-    details.open = true;
-    setFiltersOpen(true, { remember: false });
-  }
-  updateSummary();
-}
-
-// Resumo do que está valendo, à vista mesmo com os filtros recolhidos
-function activeLabels() {
-  const labels = [];
-  ['mood', 'genre', 'provider', 'duration', 'rating'].forEach(key => {
-    const option = filterField(key)?.selectedOptions[0];
-    if (option && option.value) labels.push(labelOf(FILTER_FIELDS[key], option));
-  });
-  const { personName, similar, yearFrom: from, yearTo: to } = state.filters;
-  if (personName) labels.push(personName);
-  if (similar) labels.push(`Parecido com ${similar}`);
-  labels.push(countryLabel());
-  if (from || to) labels.push(`${from || '…'}–${to || '…'}`);
-  return labels.filter(Boolean);
 }
 
 // Dorama já é coreano: o país fica desligado e não conta
-function countryLabel() {
+function countryActive() {
   const country = filterField('country');
-  return country && !country.disabled && country.value ? country.selectedOptions[0].textContent.trim() : '';
+  return Boolean(country && !country.disabled && country.value);
 }
 
-function updateSummary() {
-  const summary = document.getElementById('filters-summary');
-  if (!summary) return;
-  const labels = activeLabels();
-  summary.textContent = labels.length ? joinMeta(labels) : 'Nenhum filtro: vale tudo';
-  summary.classList.toggle('is-active', labels.length > 0);
-  document.getElementById('filters-clear').hidden = labels.length === 0;
+const menuPills = () => document.querySelectorAll('.filter-bar .filter-pill--menu');
+const panelOf = pill => document.getElementById(pill.getAttribute('aria-controls'));
+
+// Cada pílula diz o que está valendo nela ("Terror" no lugar de "Gênero")
+export function refreshFilterPills() {
+  let active = 0;
+  menuPills().forEach(pill => {
+    const select = panelOf(pill)?.querySelector('[data-chips-for]');
+    const value = pill.querySelector('.filter-pill__value');
+    if (!value) return;
+    const field = select && document.getElementById(select.dataset.chipsFor);
+    const option = field?.value ? field.selectedOptions[0] : null;
+    value.textContent = option ? labelOf(field.id, option) : value.dataset.empty;
+    pill.classList.toggle('is-active', Boolean(option));
+    if (option) active++;
+  });
+  const count = moreCount();
+  const badge = document.getElementById('more-filters-count');
+  if (badge) {
+    badge.hidden = count === 0;
+    badge.textContent = String(count);
+    document.getElementById('filter-more').classList.toggle('is-active', count > 0);
+  }
+  const clear = document.getElementById('filters-clear');
+  if (clear) clear.hidden = active + count === 0;
 }
 
-function setFiltersOpen(open, { remember = true } = {}) {
-  const toggle = document.getElementById('filters-toggle');
-  const body = document.getElementById('filters-body');
-  if (!toggle || !body) return;
-  toggle.setAttribute('aria-expanded', String(open));
-  // Fechado: altura zero (a sanfona anima no CSS) e inerte, sem foco nem toque lá dentro
-  body.classList.toggle('is-closed', !open);
-  body.inert = !open;
-  if (remember) storage.set(OPEN_KEY, open);
+
+// Um painel por vez, logo embaixo da fileira
+function setPanel(pill) {
+  menuPills().forEach(other => {
+    const open = other === pill;
+    other.setAttribute('aria-expanded', String(open));
+    panelOf(other).hidden = !open;
+  });
+}
+
+function initPanels() {
+  menuPills().forEach(pill => pill.addEventListener('click', () => {
+    setPanel(pill.getAttribute('aria-expanded') === 'true' ? null : pill);
+  }));
+  const area = document.querySelector('.home-filters');
+  area?.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    const open = [...menuPills()].find(p => p.getAttribute('aria-expanded') === 'true');
+    if (!open) return;
+    setPanel(null);
+    open.focus();
+  });
+  // Tocar fora fecha. O caminho do clique é o de quando ele aconteceu: tocar numa ficha redesenha
+  // as fichas e o alvo já saiu da página quando este ouvinte roda
+  document.addEventListener('click', e => {
+    if (area && !e.composedPath().includes(area)) setPanel(null);
+  });
 }
 
 export function initChipFilters() {
@@ -183,15 +193,9 @@ export function initChipFilters() {
 
   on('filters:changed', () => {
     renderers.forEach(draw => draw());
-    refreshMoreFilters();
+    refreshFilterPills();
   });
-  on('type:changed', () => refreshMoreFilters());
-  // Recolhido por padrão: o resumo diz o que está valendo; abrir fica lembrado
-  setFiltersOpen(storage.get(OPEN_KEY, false) === true, { remember: false });
-  document.getElementById('filters-toggle')?.addEventListener('click', () => {
-    // Só o toque da pessoa anima; o estado lembrado, ao abrir o app, entra parado
-    document.getElementById('filters-body').classList.add('is-animated');
-    setFiltersOpen(document.getElementById('filters-toggle').getAttribute('aria-expanded') !== 'true');
-  });
+  on('type:changed', refreshFilterPills);
+  initPanels();
   loadProviderLogos();
 }

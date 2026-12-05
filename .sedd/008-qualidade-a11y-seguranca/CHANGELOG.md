@@ -2,6 +2,15 @@
 
 All notable changes to this feature will be documented in this file.
 
+## [2026-12-05, trazer o O que jogar: parte B] — branch `redesign/o-que-jogar` (local)
+
+### Changed
+- Início com conteúdo primeiro: abas Filmes · Séries · Doramas, busca com Sortear ao lado, filtros numa fileira de pílulas, fileiras Em alta e Lançamentos (T001-153, D001-064).
+- Sorteio começa pelo ingresso da marca e a pilha cai sem esperar as imagens.
+
+### Fixed
+- Editar "Minhas plataformas" já escolhida agora atualiza as listas.
+
 ## [2026-12-05, trazer o O que jogar: topo no computador e parte C] — branch `redesign/o-que-jogar` (local)
 
 ### Changed

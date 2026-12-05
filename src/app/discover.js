@@ -1,27 +1,25 @@
 // Descobrir: filtros, sorteio, Top 10 e busca
 import { isAbortError, latestSignal, titleDetails, tmdbGet } from '../api/tmdb.js';
 import { ph } from '../ui/phosphor.js';
-import { RELEASE_DAYS, hasLatinTitle, isRecentRelease } from '../domain/filters.js';
 import { GENRE_NAMES } from '../domain/genres.js';
 import { SURPRISE_QUALITY, surpriseGenres } from '../domain/surprise.js';
 import { session, state } from '../state/appState.js';
 import { showToast } from '../ui/feedback.js';
 import { drawReveal, endDrawReveal } from '../ui/drawStack.js';
 import { escapeHtml } from '../utils/escapeHtml.js';
-import { MEDIA_KIND, getTmdbEndpoint, getTitle, getYear } from '../domain/mediaItem.js';
+import { getTmdbEndpoint, getTitle } from '../domain/mediaItem.js';
 import { debounce } from '../utils/debounce.js';
-import { personPhoto, posterImg } from '../ui/icons.js';
+import { personPhoto } from '../ui/icons.js';
 import { on } from '../state/events.js';
 import { registerActions } from '../ui/actions.js';
-import { discoverRequest, fetchDiscover, fetchRandomPage, filtersKey, setFilters } from './filters.js';
+import { discoverRequest, fetchRandomPage, setFilters } from './filters.js';
+import { resultItems } from './resultItems.js';
 import { openDrawn } from './sorteioHistory.js';
 import { carregarDetalhes } from './titleModal.js';
 import { bindTitleSuggest } from '../ui/titleSuggest.js';
 import { whileBusy } from '../ui/busy.js';
-import { formatRating } from '../utils/format.js';
 
 // Selos do pôster (repasse da etapa 1): a nota no canto de cima e "Estreia" no de baixo
-const POSTER_STAR = ph('star', { weight: 'fill', cls: 'icon' });
 
 const RECENT_DRAWS = 20;
 
@@ -208,24 +206,6 @@ function showSkeletonLoader() {
     }
 }
 
-// Top 10 e Lançamentos são pílulas que abrem e fecham a lista: a que está aberta fica marcada,
-// e tocar nela de novo fecha. "Fechar" ao lado dos resultados faz o mesmo.
-const LIST_PILLS = ['btn-top10', 'btn-lancamentos'];
-
-// O que define a lista: tipo e filtros. Mudou algo desde que abriu? Tocar de novo atualiza em vez de fechar.
-let openListKey = null;
-
-function markOpenList(btn) {
-    LIST_PILLS.forEach(id => document.getElementById(id)?.setAttribute('aria-pressed', String(id === btn?.id)));
-    openListKey = btn ? filtersKey() : null;
-}
-
-function closeIfOpen(btn) {
-    if (btn.getAttribute('aria-pressed') !== 'true' || openListKey !== filtersKey()) return false;
-    fecharResultados();
-    return true;
-}
-
 // A busca pelo nome: do tipo escolhido (filme, série ou dorama). As sugestões usam a mesma pesquisa
 const searchTitles = (query, signal) => tmdbGet(`/search/${getTmdbEndpoint(state.type)}`, { query }, { signal });
 
@@ -245,132 +225,14 @@ export function initHomeSearch() {
 }
 
 function fecharResultados() {
-    const open = LIST_PILLS.map(id => document.getElementById(id)).find(b => b?.getAttribute('aria-pressed') === 'true');
     document.getElementById('results-area').innerHTML = '';
-    markOpenList(null);
-    (open || document.getElementById('direct-search'))?.focus();
+    document.getElementById('direct-search').focus();
 }
 
-// Carregando: só o nome muda e o ícone gira (o conteúdo do botão não é trocado)
-function setPillLoading(btn, on) {
-    const label = btn.querySelector('.list-pill__label');
-    if (on) {
-        btn.dataset.label = label.textContent;
-        label.textContent = 'Carregando…';
-    } else if (btn.dataset.label) {
-        label.textContent = btn.dataset.label;
-    }
-    btn.disabled = on;
-    btn.classList.toggle('is-loading', on);
-    btn.toggleAttribute('aria-busy', on);
-}
-
-async function mostrarTop10() {
-    const btn = document.getElementById('btn-top10');
-    if (btn.disabled) return;
-    if (closeIfOpen(btn)) return;
-    setPillLoading(btn, true);
-
-    showSkeletonLoader();
-
-    try {
-        const data = await fetchDiscover(discoverRequest({ duration: '', personId: null, minVotes: 100, streaming: false }));
-        renderResults(data.results.slice(0,10), true);
-        markOpenList(btn);
-    } catch(e) {
-        showToast("Erro ao carregar Top 10", "error");
-    } finally {
-        setPillLoading(btn, false);
-    }
-}
-
-// Lançamentos: o que chegou nas últimas semanas, com os mesmos filtros de gênero, clima e plataforma
-async function mostrarLancamentos() {
-    const btn = document.getElementById('btn-lancamentos');
-    if (btn.disabled) return;
-    if (closeIfOpen(btn)) return;
-    setPillLoading(btn, true);
-    showSkeletonLoader();
-
-    const endpoint = getTmdbEndpoint(state.type);
-    try {
-        const data = await fetchDiscover(discoverRequest({ duration: '', yearFrom: '', yearTo: '', minVotes: 0, releases: { today: new Date() } }));
-        const days = RELEASE_DAYS[endpoint];
-        const caption = endpoint === 'movie'
-            ? `Chegaram ao streaming e ao aluguel nos últimos ${days} dias`
-            : `${MEDIA_KIND[state.type].many} que estrearam nos últimos ${days} dias`;
-        renderResults((data.results || []).filter(hasLatinTitle).slice(0, 20), false, { caption, empty: 'Nenhum lançamento com esses filtros nas últimas semanas' });
-        markOpenList(btn);
-    } catch (e) {
-        console.error(e);
-        document.getElementById('results-area').innerHTML = '';
-        showToast('Erro ao carregar os lançamentos', 'error');
-    } finally {
-        setPillLoading(btn, false);
-    }
-}
-
-function renderResults(list, rank=false, { caption = '', empty = '' } = {}) {
+function renderResults(list) {
     const area = document.getElementById('results-area');
-    area.innerHTML = '';
+    area.innerHTML = resultItems(list, { type: state.type }).join('');
     area.style.display = 'grid';
-    if (caption && list.length > 0) {
-        const note = document.createElement('p');
-        note.className = 'results-caption grid-full';
-        note.textContent = caption;
-        area.appendChild(note);
-    }
-
-    if(list.length === 0) {
-        area.innerHTML = `
-            <div class="empty-state grid-full">
-                <div class="empty-state-icon">${ph('magnifying-glass', { weight: 'duotone' })}</div>
-                <h3 class="empty-state-title">${escapeHtml(empty || 'Nenhum resultado encontrado')}</h3>
-                <p class="empty-state-desc">Tente ajustar seus filtros ou fazer uma nova busca</p>
-                <button class="empty-state-cta" data-action="focusSearch">
-                    ${ph('magnifying-glass', { weight: 'bold', cls: 'icon-16 icon-lead-8' })}Nova Busca
-                </button>
-            </div>
-        `;
-        return;
-    }
-
-    const seenIds = new Set((session.user?.history || []).map(h => h.id));
-    list.forEach((f, i) => {
-        if(f.poster_path) {
-            const title = getTitle(f);
-            const seen = seenIds.has(f.id);
-            const rating = f.vote_average ? formatRating(f.vote_average) : '';
-            const premiere = isRecentRelease(f, state.type);
-            const item = document.createElement('button');
-            item.type = 'button';
-            item.className = 'result-item';
-            item.setAttribute('aria-label', [title, rank && `posição ${i+1}`, rating && `nota ${rating}`, premiere && 'estreia', seen && 'já visto'].filter(Boolean).join(', '));
-            item.dataset.action = 'carregarDetalhes';
-            item.dataset.id = f.id;
-            item.dataset.media = state.type;
-            item.style.setProperty('--i', Math.min(i, 9)); // entrada em sequência (CSS), até o 10º
-
-            const year = getYear(f);
-            // Os selos ficam presos ao pôster (o nome e o ano vêm embaixo dele)
-            const bottom = [
-                premiere && '<span class="poster-badge poster-badge--premiere">Estreia</span>',
-                seen && '<span class="poster-badge poster-badge--seen">Já vi</span>',
-            ].filter(Boolean).join('');
-            item.innerHTML = `
-                <span class="result-item__poster">
-                    ${rank ? `<span class="result-rank">${i+1}º</span>` : ''}
-                    ${rating ? `<span class="poster-badge poster-badge--rating" aria-hidden="true">${POSTER_STAR}${rating}</span>` : ''}
-                    ${bottom ? `<span class="poster-badges" aria-hidden="true">${bottom}</span>` : ''}
-                    ${posterImg(f.poster_path, { alt: escapeHtml(title) })}
-                </span>
-                <span class="result-item__name" aria-hidden="true">${escapeHtml(title)}</span>
-                ${year ? `<span class="result-item__year" aria-hidden="true">${year}</span>` : ''}
-            `;
-
-            area.appendChild(item);
-        }
-    });
 }
 
 // SEARCH HISTORY
@@ -384,7 +246,6 @@ async function buscarDireto() {
         return;
     }
 
-    markOpenList(null); // a busca toma o lugar da lista que estava aberta
     area.style.display = 'grid';
 
     showSkeletonLoader();
@@ -418,8 +279,6 @@ registerActions({
         buscarDireto,
         focusSearch: () => document.getElementById('direct-search').focus(),
         limparPessoa: () => setFilters({ personId: null }),
-        mostrarTop10,
-        mostrarLancamentos,
         surpreendaMe,
         selectPerson: el => selectPerson(Number(el.dataset.id), el.dataset.name),
         sortearFilme,

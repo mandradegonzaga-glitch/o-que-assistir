@@ -14,7 +14,7 @@ function dayWith(id, guest) {
 
 const openTitle = async (page, index) => {
   await showTop10(page);
-  await page.locator('#results-area .result-item').nth(index).click();
+  await page.locator('#trending-row .result-item').nth(index).click();
   await expect(modal(page)).toBeVisible();
 };
 
