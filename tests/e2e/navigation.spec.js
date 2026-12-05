@@ -44,7 +44,7 @@ test.describe('barra de baixo (celular)', () => {
     await enterAsGuest(page);
     const offset = async (id) => page.evaluate((id) => {
       const tab = document.getElementById(id).getBoundingClientRect();
-      const line = document.querySelector('.bottom-nav__underline').getBoundingClientRect();
+      const line = document.querySelector('.bottom-nav .nav-underline').getBoundingClientRect();
       return Math.abs((line.left + line.width / 2) - (tab.left + tab.width / 2));
     }, id);
     await expect.poll(() => offset('nav-discover')).toBeLessThanOrEqual(1);
@@ -78,6 +78,87 @@ test.describe('barra de baixo (celular)', () => {
     expect(footer.y + footer.height).toBeLessThanOrEqual(bar.y);
   });
 });
+
+// 2026-12-05: no computador as abas do topo seguem a barra do celular: aba atual sem bloco na cor
+// do tipo, com o mesmo traço que desliza até a aba nova
+test.describe('abas do topo (computador)', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+  });
+
+  test('a aba atual não vira um bloco na cor do tipo', async ({ page }) => {
+    await enterAsGuest(page);
+    const colors = await page.evaluate(() => {
+      const tab = getComputedStyle(document.getElementById('tab-mode-discover'));
+      const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent-primary').trim();
+      const probe = document.createElement('i');
+      probe.style.color = accent;
+      document.body.append(probe);
+      const accentRgb = getComputedStyle(probe).color;
+      probe.remove();
+      return { background: tab.backgroundColor, accentRgb };
+    });
+    expect(colors.background).not.toBe(colors.accentRgb);
+  });
+
+  test('o traço fica centrado embaixo da aba atual e vai junto ao trocar de tela', async ({ page }) => {
+    await enterAsGuest(page);
+    const offset = async (id) => page.evaluate((id) => {
+      const tab = document.getElementById(id).getBoundingClientRect();
+      const line = document.querySelector('.mode-tabs .nav-underline').getBoundingClientRect();
+      return { center: Math.abs((line.left + line.width / 2) - (tab.left + tab.width / 2)), below: line.top >= tab.top + tab.height / 2 && line.bottom <= tab.bottom + 1 };
+    }, id);
+    await expect.poll(() => offset('tab-mode-discover')).toEqual(expect.objectContaining({ below: true }));
+    await expect.poll(async () => (await offset('tab-mode-discover')).center).toBeLessThanOrEqual(1);
+    await page.locator('#tab-mode-match').click();
+    await expect.poll(async () => (await offset('tab-mode-match')).center).toBeLessThanOrEqual(1);
+    await page.locator('#tab-mode-library').click();
+    await expect.poll(async () => (await offset('tab-mode-library')).center).toBeLessThanOrEqual(1);
+  });
+
+  // 2026-12-05: a pílula solta no meio ficava pequena perto do resto, que ocupa a largura toda
+  test('as abas ficam no cabeçalho, na linha do logo e do "Entrar"', async ({ page }) => {
+    await enterAsGuest(page);
+    const rows = await page.evaluate(() => {
+      const mid = el => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
+      return {
+        inHeader: Boolean(document.querySelector('header .mode-tabs')),
+        logo: mid(document.querySelector('.logo')),
+        tabs: mid(document.getElementById('tab-mode-discover')),
+        login: mid(document.getElementById('btn-login')),
+      };
+    });
+    expect(rows.inHeader).toBe(true);
+    expect(Math.abs(rows.tabs - rows.logo)).toBeLessThanOrEqual(4);
+    expect(Math.abs(rows.tabs - rows.login)).toBeLessThanOrEqual(4);
+  });
+});
+
+// Entre o celular e o computador largo (tablet, janela estreita) as abas não podem encostar no
+// logo nem nos botões, nem empurrar nada para fora. A página tem overflow-x: clip: o que passa da
+// tela some sem barra de rolagem (com 700px o "?" sumia), então mede cada botão contra a tela.
+for (const width of [700, 800, 900, 1024]) {
+  test(`cabeçalho com ${width}px: abas inteiras, sem encostar em nada`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await enterAsGuest(page);
+    const box = await page.evaluate(() => {
+      const r = el => el.getBoundingClientRect();
+      const tabs = [...document.querySelectorAll('.mode-tab')].map(r);
+      const logo = r(document.querySelector('.logo h1'));
+      const actions = r(document.querySelector('.header-actions'));
+      const overlaps = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+      const controls = [...document.querySelectorAll('header button')].filter(b => b.offsetParent).map(r);
+      const lineHeight = parseFloat(getComputedStyle(document.querySelector('.logo h1')).lineHeight);
+      return {
+        outside: controls.filter(c => c.left < 0 || c.right > innerWidth).length,
+        hits: tabs.filter(t => overlaps(t, logo) || overlaps(t, actions)).length,
+        clipped: [...document.querySelectorAll('.mode-tab')].filter(t => t.scrollWidth > t.clientWidth + 1).length,
+        logoLines: Math.round(logo.height / lineHeight),
+      };
+    });
+    expect(box).toEqual({ outside: 0, hits: 0, clipped: 0, logoLines: 1 });
+  });
+}
 
 test.describe('Biblioteca em tela própria', () => {
   test('no computador, é uma aba do topo e o link volta para ela', async ({ page }) => {

@@ -6,7 +6,7 @@ import { GENRE_NAMES } from '../domain/genres.js';
 import { SURPRISE_QUALITY, surpriseGenres } from '../domain/surprise.js';
 import { session, state } from '../state/appState.js';
 import { showToast } from '../ui/feedback.js';
-import { drawReveal, endDrawReveal } from '../ui/drawReveal.js';
+import { drawReveal, endDrawReveal } from '../ui/drawStack.js';
 import { escapeHtml } from '../utils/escapeHtml.js';
 import { MEDIA_KIND, getTmdbEndpoint, getTitle, getYear } from '../domain/mediaItem.js';
 import { debounce } from '../utils/debounce.js';
@@ -86,10 +86,15 @@ function sortearOutro() {
     });
 }
 
-// Um da lista: com pôster, fora da blacklist e (se der) fora do que já foi visto e do que acabou de sair.
-// `extra` filtra mais (ex.: só com sinopse, para a Sessão às escuras). null se não sobrar nenhum.
+// Quem pode sair no sorteio: com pôster e fora da blacklist. Também é a pilha que aparece no
+// sorteio (src/ui/drawStack.js): um título tirado da lista não passa nem de relance.
+// `extra` filtra mais (ex.: só com sinopse, para a Sessão às escuras).
+const drawCandidates = (lista, extra = () => true) =>
+    (lista || []).filter(m => m.poster_path && !session.blacklist.includes(m.id) && extra(m));
+
+// Um dos candidatos: (se der) fora do que já foi visto e do que acabou de sair. null se não sobrar nenhum.
 export function pickDraw(lista, extra = () => true) {
-    const valid = (lista || []).filter(m => m.poster_path && !session.blacklist.includes(m.id) && extra(m));
+    const valid = drawCandidates(lista, extra);
     if (valid.length === 0) return null;
     const vistos = new Set((session.user?.history || []).map(h => h.id));
     const recentes = new Set(session.sorteioHistory.slice(0, RECENT_DRAWS).map(h => h.id));
@@ -118,13 +123,14 @@ function surpreendaMe() {
             for (const genre of surpriseGenres(session.user?.history, state.type).slice(0, 4)) {
                 // Só o gênero muda: clima, duração, anos e pessoa ficam de fora; plataforma e país valem
                 const request = discoverRequest({ ...quality, genre: String(genre), mood: '', duration: '', yearFrom: '', yearTo: '', personId: null });
-                const escolhido = pickDraw(await fetchRandomPage(request, { maxPage: 3 }));
+                const lista = await fetchRandomPage(request, { maxPage: 3 });
+                const escolhido = pickDraw(lista);
                 if (!escolhido) continue;
                 chosenGenre = genre;
-                return withDetails(escolhido);
+                return { item: escolhido, pool: drawCandidates(lista) };
             }
             return null;
-        });
+        }, withDetails);
         if (!sorteado) {
             showToast('Não achei uma surpresa com esses filtros. Tente outra plataforma.', 'error');
             return;
@@ -176,7 +182,7 @@ function sortearFilme() {
 
 async function drawFromFilters() {
     const endpoint = getTmdbEndpoint(state.type);
-    // O baralho de ingressos embaralha enquanto a busca acontece e vira no sorteado (src/ui/drawReveal.js)
+    // Os pôsteres da lista caem numa pilha e o sorteado fica por cima (src/ui/drawStack.js)
     const sorteado = await drawReveal(async () => {
         const lista = await fetchDrawList(endpoint);
         if (lista === null) return null;
@@ -185,8 +191,8 @@ async function drawFromFilters() {
             showToast("Nada encontrado (ou tudo na sua blacklist)", "error");
             return null;
         }
-        return withDetails(escolhido);
-    });
+        return { item: escolhido, pool: drawCandidates(lista) };
+    }, withDetails);
     if (sorteado) {
         openDrawn(sorteado);
         endDrawReveal();

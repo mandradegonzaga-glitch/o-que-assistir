@@ -11,7 +11,7 @@ Direção decidida nas varreduras do Dribbble (2026-11-06 a 08) e nas etapas 1 a
 - **Produto:** ajuda uma pessoa (ou um casal, ou amigos) a decidir o que assistir hoje: filme, série ou dorama, com sorteio, Match, listas e indicações.
 - **Personalidade:** noturno, divertido e decidido. O app escolhe por você, sem cerimônia.
 - **Mundo:** uma sala de cinema à noite: ingresso, canhoto, letreiro, a luz da tela no escuro.
-- **Momentos** (onde a cor e o capricho moram): o pôster e o fundo ambiente com a cor dele, a revelação do sorteio (baralho de ingressos), o ingresso gerado, o Deu Match! e o cartão do Perfil de gosto.
+- **Momentos** (onde a cor e o capricho moram): o pôster e o fundo ambiente com a cor dele, a revelação do sorteio (pilha de pôsteres; o sorteado vira ingresso com o canhoto "Sessão de hoje", 2026-12-05), o ingresso gerado, o Deu Match! e o cartão do Perfil de gosto.
 - **Assinatura:** o ingresso: cantos recortados, canhoto, picote. Aparece no sorteio, no ingresso compartilhado e no Perfil de gosto, e não vira enfeite em outros lugares.
 
 ## Cor
@@ -45,7 +45,8 @@ Direção decidida nas varreduras do Dribbble (2026-11-06 a 08) e nas etapas 1 a
 - Raio: `--radius-sm` / `-md` / `-lg` / `-xl`; pôster `--radius-poster`. Raio interno = externo − espaço entre eles.
 - **Celular primeiro.** Conteúdo centralizado e limitado em `.container` (960px); no computador as margens crescem, a grade não. (Decisão: não seguir a regra do unslop de "app ocupa a tela toda", que vale para painel de trabalho, não para este app.)
 - **Barra de baixo (celular), como no O que jogar (2026-12-02):** pílula flutuante com Início · Roleta · **Sortear** (centro exato, pílula cheia na cor do tipo) · Match · Biblioteca, só com o nome (sem ícone). A tela atual fica em negrito, com fundo `--bg-tertiary` e um traço na cor do tipo que desliza até ela (250 ms, `--ease-out`; reduzir movimento: aparece). O canto inferior direito tem arranjo próprio (ver fim do `style.css` e o teste que mede os pares).
-- **Abre direto no conteúdo (2026-12-02):** sem conta, o app entra sozinho como convidado; "Entrar" (contorno neutro) fica no topo no lugar de Amigos, que pede conta. A primeira visita é um aviso no alto do Início ("Escolher" abre serviços e gêneros), nunca uma tela por cima.
+- **Abas do computador (2026-12-05):** no cabeçalho, logo depois do logo, como o menu de um site: Início · Roleta · Match · Biblioteca, só com o nome; a atual em branco e negrito, com o mesmo traço que desliza da barra de baixo (`.nav-underline`). Sem pílula (solta no meio, ficava desproporcional) e sem bloco na cor do tipo. Entre 641 e 959px as abas descem para uma fileira própria embaixo do logo; o logo nunca quebra linha. O Sortear do computador continua no botão-ingresso do Início.
+- **Abre direto no conteúdo (2026-12-02):** sem conta, o app entra sozinho como convidado; "Entrar" (contorno neutro) fica no topo no lugar de Amigos, que pede conta, e o avatar do convidado é só o boneco, sem o nome "Convidado" (também no computador, 2026-12-05). Até a sessão responder, nem "Entrar" nem Amigos aparecem. A primeira visita é um aviso no alto do Início ("Escolher" abre serviços e gêneros), nunca uma tela por cima.
 - Gavetas (`src/ui/sheet.js`) no lugar de janelas centrais.
 
 ## Componentes e detalhes
@@ -58,7 +59,7 @@ Direção decidida nas varreduras do Dribbble (2026-11-06 a 08) e nas etapas 1 a
 ## Movimento
 
 - Curvas: `--ease-out` (padrão, saída forte), `--ease-in-out` (algo que já está na tela muda de lugar), `--ease-drawer` (gavetas). `--ease-bounce` só em celebração (Deu Match!, conquista).
-- Durações: `--duration-fast` / `-normal` / `-slow`. Entradas grandes (sorteio, baralho) podem passar disso, porque são momentos.
+- Durações: `--duration-fast` / `-normal` / `-slow`. Entradas grandes (sorteio, abertura) podem passar disso, porque são momentos.
 - Animar só `transform`, `opacity`, cor e filtro curto. Nunca `transition: all`, nunca largura/altura/top/left.
 - `:hover` só dentro de `(hover: hover) and (pointer: fine)`. Apertar = `scale(0.97)`.
 - **Reduzir movimento:** mais suave, não zero; o sorteio abre direto.

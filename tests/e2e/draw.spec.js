@@ -1,5 +1,6 @@
-// Etapa 5b do redesign: o sorteio vira um baralho de ingressos (src/ui/drawReveal.js)
-import { test, expect, enterAsGuest, modal } from './support/app.js';
+// Sorteio em pilha de pôsteres, como no O que jogar (parte C, 2026-12-05; src/ui/drawStack.js).
+// Antes (etapa 5b) era um baralho de ingressos.
+import { test, expect, enterAsGuest, modal, LIST } from './support/app.js';
 
 const stage = page => page.locator('#draw-stage');
 
@@ -11,23 +12,65 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test('o baralho embaralha, vira no sorteado, vibra uma vez e dá lugar à página do título', async ({ page }) => {
+test('os pôsteres caem na pilha, o sorteado fica por cima, ganha o canhoto e dá lugar à página do título', async ({ page }) => {
   await enterAsGuest(page);
   await page.locator('#btn-sortear').click();
   await expect(stage(page)).toBeVisible();
-  await expect(stage(page).locator('.draw-ticket')).toHaveCount(3);
   await expect(stage(page).locator('.draw-stage__caption')).toHaveText('Sorteando…');
-  // Vira e mostra o nome do sorteado antes de abrir a página dele
-  await expect(stage(page)).toHaveClass(/is-revealed/);
+  // Pôsteres da mesma lista (5 títulos no teste): o sorteado e os outros 4, ele por último
+  const shots = stage(page).locator('.draw-shot');
+  await expect(shots).toHaveCount(5);
+  await expect(shots.last()).toHaveClass(/draw-shot--chosen/);
+  // Endireita, mostra o nome e o canhoto antes de abrir a página dele
+  await expect(stage(page).locator('.draw-stack')).toHaveClass(/is-settled/);
+  await expect(stage(page).locator('.draw-shot__stub')).toHaveText('Sessão de hoje');
   const name = await stage(page).locator('.draw-stage__caption').textContent();
   expect(name).toMatch(/^Filme /);
+  const chosen = LIST.find(i => i.title === name);
+  await expect(stage(page).locator('.draw-shot--chosen img')).toHaveAttribute('src', new RegExp(`/${chosen.id}\\.jpg$`));
   await expect(modal(page)).toBeVisible();
   await expect(page.locator('#m-title')).toHaveText(name);
   await expect(stage(page)).toBeHidden();
   expect(await page.evaluate(() => window.__vibrations)).toEqual([15]);
 });
 
-test('"Sortear outro" também passa pelo baralho, por cima da página do título', async ({ page }) => {
+// 2026-12-05: a pilha esperava os detalhes do sorteado (só servem para a página dele) e a tela
+// ficava escura e parada por até 0,8 s depois do clique
+test('a pilha começa sem esperar os detalhes do sorteado, que chegam durante a animação', async ({ page }) => {
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  await enterAsGuest(page);
+  await page.route(/\/tmdb\/(movie|tv)\/\d+\?/, async route => { await held; await route.fallback(); });
+  await page.locator('#btn-sortear').click();
+  await expect(stage(page).locator('.draw-shot')).toHaveCount(5);
+  await expect(stage(page).locator('.draw-stack')).toHaveClass(/is-dropping/);
+  release();
+  await expect(modal(page)).toBeVisible();
+  await expect(page.locator('#m-title')).toHaveText(/^Filme /);
+});
+
+test('logo depois do clique já há onde os pôsteres vão cair', async ({ page }) => {
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  await enterAsGuest(page);
+  await page.route('**/functions/v1/tmdb/discover/**', async route => { await held; await route.fallback(); });
+  await page.locator('#btn-sortear').click();
+  await expect(stage(page).locator('.draw-stack__slot')).toBeVisible();
+  release();
+  await expect(modal(page)).toBeVisible();
+});
+
+test('um título da blacklist não aparece nem de relance na pilha', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('blacklist', JSON.stringify([2])));
+  await enterAsGuest(page);
+  await page.locator('#btn-sortear').click();
+  const shots = stage(page).locator('.draw-shot');
+  await expect(shots).toHaveCount(4);
+  await expect(stage(page).locator('.draw-shot img[src$="/2.jpg"]')).toHaveCount(0);
+  await expect(modal(page)).toBeVisible();
+});
+
+test('"Sortear outro" também passa pela pilha, por cima da página do título', async ({ page }) => {
   await enterAsGuest(page);
   await page.locator('#btn-sortear').click();
   await expect(modal(page)).toBeVisible();
@@ -39,7 +82,7 @@ test('"Sortear outro" também passa pelo baralho, por cima da página do título
   expect(await page.evaluate(() => window.__vibrations.length)).toBe(2);
 });
 
-test('sem nada para sortear, o baralho some e avisa', async ({ page }) => {
+test('sem nada para sortear, a pilha some e avisa', async ({ page }) => {
   await page.route('**/functions/v1/tmdb/**/discover/**', route => route.fulfill({ json: { results: [] } }));
   await enterAsGuest(page);
   await page.locator('#btn-sortear').click();
@@ -49,7 +92,7 @@ test('sem nada para sortear, o baralho some e avisa', async ({ page }) => {
   expect(await page.evaluate(() => window.__vibrations)).toEqual([]);
 });
 
-test('com "reduzir movimento", abre o sorteado direto, sem baralho', async ({ page }) => {
+test('com "reduzir movimento", abre o sorteado direto, sem pilha', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await enterAsGuest(page);
   await page.locator('#btn-sortear').click();

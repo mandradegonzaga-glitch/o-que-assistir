@@ -63,6 +63,7 @@
     --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);   /* algo que já está na tela e muda de lugar */
+    --ease-in: cubic-bezier(0.5, 0, 0.78, 0.46);      /* saída que acelera, como um arremesso */
     --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);    /* gavetas (etapa 5) */
     --ease-reveal: cubic-bezier(0.215, 0.61, 0.355, 1); /* power3.out do clleancode: entradas e revelações */
     --duration-fast: 150ms;
@@ -152,8 +153,7 @@ body {
                 box-shadow 0.2s var(--ease-smooth);
 }
 
-.card.selected,
-.mode-tab.active {
+.card.selected {
     transition: background-color 0.2s var(--ease-smooth),
                 border-color 0.2s var(--ease-smooth),
                 box-shadow 0.2s var(--ease-smooth);
@@ -311,6 +311,13 @@ header {
     }
 }
 
+/* Sem nome (convidado): a pílula é só o avatar, sem a folga da direita */
+.user-pill:has(.user-name[hidden]) {
+    flex-shrink: 0;
+    gap: 0;
+    padding: var(--space-xs);
+}
+
 .avatar {
     width: 36px;
     height: 36px;
@@ -352,39 +359,53 @@ header {
 }
 
 /* ==================== MODE TABS ==================== */
+/* Abas do computador (2026-12-05): no cabeçalho, logo depois do logo, como o menu de um site
+   (a pílula solta no meio ficava pequena perto do resto). Só o nome; a atual em branco e negrito,
+   com o mesmo traço que desliza da barra de baixo do celular (.nav-underline) */
 .mode-tabs {
+    position: relative;
     display: flex;
     gap: var(--space-xs);
-    padding: var(--space-xs);
-    background: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    margin-bottom: var(--space-xl);
+    margin-inline: var(--space-xl) auto;
+}
+
+/* Logo, abas e botões precisam de ~840px numa linha: abaixo disso (tablet, janela estreita) as
+   abas descem para uma fileira própria embaixo do logo, ainda alinhadas à esquerda */
+@media (min-width: 641px) {
+    .logo h1 { white-space: nowrap; } /* o nome em duas linhas desalinha o topo */
+}
+@media (min-width: 641px) and (max-width: 959px) {
+    header { flex-wrap: wrap; row-gap: var(--space-md); }
+    .mode-tabs { order: 1; flex-basis: 100%; margin-inline: calc(-1 * var(--space-md)) 0; }
 }
 
 .mode-tab {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-sm);
-    padding: var(--space-md);
-    background: transparent;
-    border: none;
+    position: relative;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 var(--space-md);
+    background: none;
+    border: 0;
     border-radius: var(--radius-md);
     color: var(--text-tertiary);
-    font-size: 0.9rem;
-    font-weight: 600;
+    font-size: 0.95rem;
+    font-weight: 500;
+    white-space: nowrap;
     cursor: pointer;
-    transition: background-color 0.25s var(--ease-smooth),
-                color 0.25s var(--ease-smooth);
+    transition: background-color var(--duration-normal) var(--ease-out),
+                color var(--duration-normal) var(--ease-out);
 }
 
-.mode-tab .icon {
-    width: 18px;
-    height: 18px;
-    opacity: 0.6;
-    transition: opacity var(--duration-normal) var(--ease-smooth);
+/* Cópia invisível do nome em negrito: a aba já nasce na largura do negrito, e marcar a atual
+   não mexe nas vizinhas nem no traço */
+.mode-tab::before,
+.bottom-nav__item::before {
+    content: attr(data-label);
+    display: block;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    font-weight: 700;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -393,19 +414,40 @@ header {
     }
 }
 
-@media (hover: hover) and (pointer: fine) {
-    .mode-tab:hover .icon {
-        opacity: 0.8;
+.mode-tab.active {
+    color: var(--text-primary);
+    font-weight: 700;
+}
+
+/* Traço da aba atual, nas duas barras: um só, que desliza até a aba nova (navigation.js põe o translateX) */
+.nav-underline {
+    position: absolute;
+    left: 0;
+    bottom: 7px;
+    width: 16px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--accent-primary);
+    pointer-events: none;
+    transition: transform var(--duration-normal) var(--ease-out);
+}
+
+.nav-underline.is-instant {
+    transition: none;
+}
+
+/* Reduzir movimento: o traço não viaja, aparece na aba nova (mais suave, não zero) */
+@media (prefers-reduced-motion: reduce) {
+    .nav-underline {
+        transition: none;
+    }
+    .nav-underline.is-moving {
+        animation: nav-underline-in var(--duration-fast) var(--ease-out);
     }
 }
 
-.mode-tab.active {
-    background: var(--accent-primary);
-    color: var(--accent-on);
-}
-
-.mode-tab.active .icon {
-    opacity: 1;
+@keyframes nav-underline-in {
+    from { opacity: 0; }
 }
 
 /* ==================== SECTIONS (Bento Grid Ready) ==================== */
@@ -5532,11 +5574,6 @@ select.input-dark {
 }
 
 /* Match */
-.mode-tab {
-    min-width: 0;
-    padding-inline: var(--space-sm);
-}
-
 .match-names {
     margin-bottom: var(--space-md);
 }
@@ -6157,10 +6194,6 @@ select.input-dark {
 }
 
 /* Aba e perfil de amigos */
-.mode-tab {
-    position: relative;
-}
-
 .mode-tab__badge {
     min-width: 20px;
     height: 20px;
@@ -6557,17 +6590,6 @@ body:has(#pwa-install-banner) {
                     color var(--duration-normal) var(--ease-out);
     }
 
-    /* Cópia invisível do nome em negrito: a aba já nasce na largura do negrito, e marcar a atual
-       não mexe nas vizinhas nem no traço */
-    .bottom-nav__item::before {
-        content: attr(data-label);
-        display: block;
-        height: 0;
-        overflow: hidden;
-        visibility: hidden;
-        font-weight: 700;
-    }
-
     .bottom-nav__item[aria-current="page"] {
         background: var(--bg-tertiary);
         color: var(--text-primary);
@@ -6592,23 +6614,6 @@ body:has(#pwa-install-banner) {
         transform: scale(0.97);
     }
 
-    /* Traço da aba atual: um só, que desliza até a aba nova (navigation.js põe o translateX) */
-    .bottom-nav__underline {
-        position: absolute;
-        left: 0;
-        bottom: 7px;
-        width: 16px;
-        height: 3px;
-        border-radius: 2px;
-        background: var(--accent-primary);
-        pointer-events: none;
-        transition: transform var(--duration-normal) var(--ease-out);
-    }
-
-    .bottom-nav__underline.is-instant {
-        transition: none;
-    }
-
     .bottom-nav__item:focus-visible,
     .bottom-nav__draw:focus-visible {
         outline: 3px solid var(--accent-primary);
@@ -6620,19 +6625,6 @@ body:has(#pwa-install-banner) {
     }
 }
 
-/* Reduzir movimento: o traço não viaja, aparece na aba nova (mais suave, não zero) */
-@media (max-width: 640px) and (prefers-reduced-motion: reduce) {
-    .bottom-nav__underline {
-        transition: none;
-    }
-    .bottom-nav__underline.is-moving {
-        animation: nav-underline-in var(--duration-fast) var(--ease-out);
-    }
-}
-
-@keyframes nav-underline-in {
-    from { opacity: 0; }
-}
 
 /* Celular comum (até 420px): com cinco itens, "Biblioteca" encostava na borda; letra de menu
    (12px) e menos respiro, como no O que jogar */
@@ -8143,10 +8135,10 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
     .modal-content.is-dragging .sheet-handle { cursor: grabbing; }
 }
 
-/* ===== Etapa 5b: sorteio em baralho de ingressos (src/ui/drawReveal.js) =====
-   Embaralhar é um laço de espera (keyframes, ninguém toca nele); virar é transição (450 ms, curva
-   de entrada e saída: o ingresso já está na tela e muda). Os recortes de ingresso ficam em cada
-   face: uma máscara no elemento que gira achataria o 3D. */
+/* ===== Sorteio em pilha de pôsteres (src/ui/drawStack.js; parte C, 2026-12-05) =====
+   Tempos e curvas do .draw-shot do O que jogar: caem um a cada 110 ms, os de baixo voam para
+   cima (720 ms, saída que acelera), o sorteado endireita e cresce (450 ms, entrada e saída: já
+   está na tela e muda) e o canhoto "Sessão de hoje" desliza de trás dele (300 ms). */
 .draw-stage {
     position: fixed;
     inset: 0;
@@ -8155,7 +8147,7 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: var(--space-2xl); /* os ingressos inclinados passam da própria caixa: espaço para o nome não encostar */
+    gap: var(--space-2xl); /* os pôsteres tortos passam da própria caixa: espaço para o nome não encostar */
     background: color-mix(in srgb, var(--bg-deep) 92%, transparent);
     opacity: 1;
     transition: opacity 0.15s var(--ease-out);
@@ -8170,118 +8162,120 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
     pointer-events: none;
 }
 
-.draw-deck {
-    --ticket-w: min(46vw, 200px);
+/* Pilha: os pôsteres ficam uns sobre os outros, cada um torto (--x, --y, --r vêm do JS).
+   O espaço do canhoto já fica reservado embaixo: quando ele aparece, nada pula. */
+.draw-stack {
+    --shot-w: min(46vw, 200px);
+    --stub-h: 40px;
+    --shot-radius: 14px;
     position: relative;
-    width: var(--ticket-w);
+    width: var(--shot-w);
     aspect-ratio: 2 / 3;
+    margin-bottom: var(--stub-h);
 }
-
-.draw-ticket {
+.draw-shot {
     position: absolute;
     inset: 0;
-    transition: transform 0.25s var(--ease-out), opacity 0.25s var(--ease-out);
+    opacity: 0;
+    transform: translate(var(--x), calc(var(--y) - 40px)) rotate(var(--r)) scale(1.06);
 }
-/* Embaralhar como quem corta o baralho na mão: o ingresso de baixo sai pela lateral e cai por
-   cima, um de cada vez (a cada 0,3 s), alternando os lados; a ordem do monte gira o tempo todo.
-   Cada ingresso faz o mesmo ciclo de 0,9 s, defasado em um terço:
-   0–16% embaixo, saindo pela lateral · 16–33% por cima de todos, caindo · 33–66% no topo ·
-   66–100% no meio, afundando para baixo. O z-index troca enquanto ele está fora do monte. */
-.draw-ticket:nth-child(1) { transform: translate(0, 10px) rotate(-3deg); animation: draw-cut-left 0.9s var(--ease-in-out) infinite; }
-.draw-ticket:nth-child(2) { transform: translate(0, 5px) rotate(2deg); animation: draw-cut-right 0.9s var(--ease-in-out) infinite -0.6s; }
-.draw-ticket--top { perspective: 900px; animation: draw-cut-left 0.9s var(--ease-in-out) infinite -0.3s; }
-
-@keyframes draw-cut-left {
-    0%   { transform: translate(0, 10px) rotate(-3deg); z-index: 1; }
-    15%  { transform: translate(-62%, -4%) rotate(-16deg); z-index: 1; }
-    17%  { transform: translate(-62%, -4%) rotate(-16deg); z-index: 4; }
-    33%  { transform: translate(0, 0) rotate(0deg); z-index: 3; }
-    66%  { transform: translate(0, 5px) rotate(2deg); z-index: 2; }
-    100% { transform: translate(0, 10px) rotate(-3deg); z-index: 1; }
-}
-@keyframes draw-cut-right {
-    0%   { transform: translate(0, 10px) rotate(-3deg); z-index: 1; }
-    15%  { transform: translate(62%, -4%) rotate(16deg); z-index: 1; }
-    17%  { transform: translate(62%, -4%) rotate(16deg); z-index: 4; }
-    33%  { transform: translate(0, 0) rotate(0deg); z-index: 3; }
-    66%  { transform: translate(0, 5px) rotate(2deg); z-index: 2; }
-    100% { transform: translate(0, 10px) rotate(-3deg); z-index: 1; }
-}
-
-/* Faces */
-.draw-ticket__flip {
+.draw-shot > img,
+.draw-shot__blank {
     position: absolute;
     inset: 0;
-    transform-style: preserve-3d;
-    transition: transform 0.45s var(--ease-in-out);
-}
-.draw-ticket__back,
-.draw-ticket__front,
-.splash__poster {
-    --notch: 12px;
-    position: absolute;
-    inset: 0;
-    border-radius: 14px;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-    /* recortes dos dois lados, na altura do canhoto */
-    -webkit-mask:
-        radial-gradient(circle var(--notch) at 0 78%, transparent 98%, #000) left / 51% 100% no-repeat,
-        radial-gradient(circle var(--notch) at 100% 78%, transparent 98%, #000) right / 51% 100% no-repeat;
-    mask:
-        radial-gradient(circle var(--notch) at 0 78%, transparent 98%, #000) left / 51% 100% no-repeat,
-        radial-gradient(circle var(--notch) at 100% 78%, transparent 98%, #000) right / 51% 100% no-repeat;
-}
-.draw-ticket__back {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-sm);
-    padding-bottom: 22%;
-    background: var(--accent-primary);
-    color: var(--accent-on);
-    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent-on) 15%, transparent);
-}
-/* picote do canhoto */
-.draw-ticket__back::after {
-    content: '';
-    position: absolute;
-    left: 16px;
-    right: 16px;
-    top: 78%;
-    border-top: 2px dashed color-mix(in srgb, var(--accent-on) 35%, transparent);
-}
-.draw-ticket__logo { width: 42%; height: auto; }
-.draw-ticket__brand {
-    font-family: var(--font-display);
-    font-weight: 900;
-    font-size: calc(var(--ticket-w) * 0.13);
-    line-height: 0.95;
-    text-align: center;
-    text-transform: uppercase;
-}
-.draw-ticket__stub {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 7%;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.2em;
-    text-align: center;
-    text-transform: uppercase;
-    opacity: 0.7;
-}
-.draw-ticket__front {
-    transform: rotateY(180deg);
-    background: var(--bg-card);
-    overflow: hidden;
-}
-.draw-ticket__poster {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    border-radius: var(--shot-radius);
+    box-shadow: 0 12px 32px var(--bg-deep);
+    transition: border-radius 0.3s var(--ease-out);
+}
+/* Já no clique, onde os pôsteres vão cair (some quando eles chegam) */
+.draw-stack__slot {
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--border-default);
+    border-radius: var(--shot-radius);
+    background: var(--bg-card);
+    animation: draw-slot-pulse 1.2s var(--ease-in-out) infinite alternate;
+}
+@keyframes draw-slot-pulse {
+    from { opacity: 0.45; }
+    to { opacity: 0.9; }
+}
+
+/* Sorteado sem pôster: o ingresso da marca no lugar */
+.draw-shot__blank {
+    display: grid;
+    place-items: center;
+    background: var(--accent-primary);
+    color: var(--accent-on);
+}
+.draw-shot__logo { width: 42%; height: auto; }
+
+/* 1. Caem na pilha, um a cada 110 ms */
+.is-dropping .draw-shot {
+    opacity: 1;
+    transform: translate(var(--x), var(--y)) rotate(var(--r));
+    transition: opacity 200ms var(--ease-out), transform 320ms var(--ease-out);
+    transition-delay: calc(var(--i) * 110ms);
+}
+/* 2. Os de baixo voam para cima; o sorteado endireita e cresce */
+.is-sorting .draw-shot:not(.draw-shot--chosen) {
+    transform: translate(var(--x), -120vh) rotate(-10deg) scale(0.82);
+    transition: transform 720ms var(--ease-in);
+    transition-delay: calc(var(--i) * 40ms);
+}
+.is-sorting .draw-shot--chosen,
+.is-settled .draw-shot--chosen {
+    opacity: 1;
+    transform: scale(1.04);
+    transition: transform 450ms var(--ease-in-out);
+}
+.is-settled .draw-shot:not(.draw-shot--chosen) { display: none; }
+
+/* 3. O canhoto desliza de trás do pôster e o sorteado vira um ingresso */
+.draw-shot__stub {
+    position: absolute;
+    z-index: -1; /* atrás do pôster até descer */
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: var(--stub-h);
+    display: grid;
+    place-items: center;
+    border-top: 2px dashed color-mix(in srgb, var(--accent-on) 35%, transparent); /* picote */
+    border-radius: 0 0 var(--shot-radius) var(--shot-radius);
+    background: var(--accent-primary);
+    color: var(--accent-on);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    opacity: 0;
+    transform: translateY(-100%);
+    /* recortes dos dois lados, na altura do picote */
+    -webkit-mask:
+        radial-gradient(circle 8px at 0 0, transparent 98%, #000) left / 51% 100% no-repeat,
+        radial-gradient(circle 8px at 100% 0, transparent 98%, #000) right / 51% 100% no-repeat;
+    mask:
+        radial-gradient(circle 8px at 0 0, transparent 98%, #000) left / 51% 100% no-repeat,
+        radial-gradient(circle 8px at 100% 0, transparent 98%, #000) right / 51% 100% no-repeat;
+}
+.is-settled .draw-shot__stub {
+    opacity: 1;
+    transform: none;
+    transition: transform 300ms var(--ease-out), opacity 150ms var(--ease-out);
+}
+/* Pôster e canhoto viram uma peça: a sombra passa para o conjunto (drop-shadow segue os recortes);
+   a do pôster caía por cima do canhoto e escondia o picote */
+.is-settled .draw-shot--chosen {
+    filter: drop-shadow(0 12px 24px var(--bg-deep));
+}
+.is-settled .draw-shot--chosen > img,
+.is-settled .draw-shot--chosen > .draw-shot__blank {
+    border-radius: var(--shot-radius) var(--shot-radius) 0 0;
+    box-shadow: none;
 }
 
 .draw-stage__caption {
@@ -8295,14 +8289,65 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
     text-wrap: balance;
     color: var(--text-secondary);
 }
+.draw-stack.is-settled ~ .draw-stage__caption { color: var(--text-primary); }
 
-/* Revelação: o baralho para, os de trás se afastam e somem, o de cima vira */
-.draw-stage.is-revealed .draw-ticket { animation: none; }
-.draw-stage.is-revealed .draw-ticket:nth-child(1) { opacity: 0; transform: rotate(-14deg) translateX(-30%); }
-.draw-stage.is-revealed .draw-ticket:nth-child(2) { opacity: 0; transform: rotate(14deg) translateX(30%); }
-.draw-stage.is-revealed .draw-ticket--top { z-index: 5; transform: scale(1.06); }
-.draw-stage.is-revealed .draw-ticket__flip { transform: rotateY(180deg); }
-.draw-stage.is-revealed .draw-stage__caption { color: var(--text-primary); }
+/* Verso do ingresso da marca (abertura do app, src/app/splash.js). O recorte fica na face:
+   uma máscara no cartão que se move achataria o pôster por cima. */
+.ticket-back,
+.splash__poster {
+    --notch: 12px;
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+    /* recortes dos dois lados, na altura do canhoto */
+    -webkit-mask:
+        radial-gradient(circle var(--notch) at 0 78%, transparent 98%, #000) left / 51% 100% no-repeat,
+        radial-gradient(circle var(--notch) at 100% 78%, transparent 98%, #000) right / 51% 100% no-repeat;
+    mask:
+        radial-gradient(circle var(--notch) at 0 78%, transparent 98%, #000) left / 51% 100% no-repeat,
+        radial-gradient(circle var(--notch) at 100% 78%, transparent 98%, #000) right / 51% 100% no-repeat;
+}
+.ticket-back {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    padding-bottom: 22%;
+    background: var(--accent-primary);
+    color: var(--accent-on);
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent-on) 15%, transparent);
+}
+/* picote do canhoto */
+.ticket-back::after {
+    content: '';
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: 78%;
+    border-top: 2px dashed color-mix(in srgb, var(--accent-on) 35%, transparent);
+}
+.ticket-back__logo { width: 42%; height: auto; }
+.ticket-back__brand {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: calc(var(--ticket-w) * 0.13);
+    line-height: 0.95;
+    text-align: center;
+    text-transform: uppercase;
+}
+.ticket-back__stub {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 7%;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-align: center;
+    text-transform: uppercase;
+    opacity: 0.7;
+}
 
 
 /* ===== Repasse da etapa 3: Biblioteca (src/app/libraryOverview.js e library.js) =====
@@ -8547,7 +8592,7 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
 .splash__poster.is-loaded { opacity: 1; }
 
 .splash.is-playing .splash__card:not(:first-child) {
-    animation: splash-throw 0.55s cubic-bezier(0.5, 0, 0.78, 0.46) forwards;
+    animation: splash-throw 0.55s var(--ease-in) forwards;
     animation-delay: calc(0.2s + (3 - var(--i)) * 0.15s);
 }
 

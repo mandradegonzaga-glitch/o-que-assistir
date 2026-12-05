@@ -118,6 +118,8 @@ export function updateUserDisplay() {
     const name = isGuest() || !session.currentUser ? 'Convidado'
         : (session.userProfile ? session.user.name || 'Usuário' : 'Usuário');
     displayEl.textContent = name;
+    // Convidado: o "Entrar" ao lado já diz que não há conta; o nome só aparece com conta
+    displayEl.hidden = !isAccount();
     // Convidado: um boneco (o "?" de antes parecia o botão de ajuda); com conta, a inicial
     if (isGuest() || !session.userProfile) avatarEl.innerHTML = ph('user', { weight: 'bold' });
     else avatarEl.textContent = name[0].toUpperCase();

@@ -130,4 +130,44 @@ test.describe('topo', () => {
     await expect(page.locator('#modal-profile')).toBeVisible();
     await expect(page.locator('#modal-profile #logout-btn')).toBeHidden();
   });
+
+  // 2026-12-05: sem sessão, o SDK 2.39.3 perguntava ao servidor quem é o usuário e voltava 403
+  // ("missing sub claim") em toda abertura como convidado
+  test('convidado: abrir o app não dá erro de usuário no console', async ({ page }) => {
+    const authErrors = [];
+    page.on('console', msg => { if (msg.type() === 'error' && /usuário/.test(msg.text())) authErrors.push(msg.text()); });
+    await enterAsGuest(page);
+    expect(authErrors).toEqual([]);
+  });
+
+  // 2026-12-05: enquanto a sessão não respondia, o topo mostrava o "?" e Amigos do HTML inicial
+  test('enquanto a sessão não responde, o topo não mostra "?" nem Amigos', async ({ page }) => {
+    await page.addInitScript(() => { window.__TEST.holdAuth = true; });
+    await page.goto('/');
+    await expect(page.locator('.user-pill')).toBeVisible();
+    await expect(page.locator('#user-avatar')).not.toHaveText('?');
+    await expect(page.locator('#btn-friends')).toBeHidden();
+    await page.evaluate(() => window.__releaseAuth());
+    await expect(page.locator('#btn-login')).toBeVisible();
+    await expect(page.locator('#btn-friends')).toBeHidden();
+  });
+
+  // 2026-12-05: no computador, "Entrar" e "Convidado" lado a lado diziam a mesma coisa
+  test('computador, convidado: só o boneco, sem o nome "Convidado"', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await enterAsGuest(page);
+    await expect(page.locator('#user-avatar svg')).toBeVisible();
+    await expect(page.locator('#user-display')).toBeHidden();
+  });
+});
+
+test.describe('topo com conta', () => {
+  test.use({ logged: true });
+
+  test('computador: o nome da pessoa aparece ao lado do avatar', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    await expect(page.locator('#user-display')).toBeVisible();
+    await expect(page.locator('#user-display')).toHaveText('Pessoa Teste');
+  });
 });

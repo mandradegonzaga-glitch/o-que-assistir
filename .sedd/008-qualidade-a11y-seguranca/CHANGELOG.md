@@ -2,6 +2,16 @@
 
 All notable changes to this feature will be documented in this file.
 
+## [2026-12-05, trazer o O que jogar: topo no computador e parte C] — branch `redesign/o-que-jogar` (local)
+
+### Changed
+- Abas do computador no cabeçalho, na linha do logo, com o traço que desliza (T001-151, D001-062).
+- Convidado sem o nome no topo; o topo não pisca "?" e Amigos ao abrir.
+- Sorteio em pilha de pôsteres; o sorteado ganha o canhoto "Sessão de hoje" (T001-152, D001-063).
+
+### Fixed
+- Abrir o app sem conta não dá mais erro 403 no console.
+
 ## [2026-12-02, trazer o O que jogar: parte A2] — branch `redesign/o-que-jogar` (local)
 
 ### Changed

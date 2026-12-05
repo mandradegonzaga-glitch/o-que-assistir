@@ -730,3 +730,30 @@ Regras combinadas: cada etapa numa branch `redesign/etapa-N`, com commit e envio
 **Alternativas consideradas:**
 - Diminuir espaço e letra do topo para caber os três botões → resolvia só numa largura de cada vez.
 
+## D001-062 — Topo do computador: abas no cabeçalho
+
+**Data:** 2026-12-05 · **Tarefa:** T001-151
+
+**Decisão (escolhida pelo usuário):**
+- As abas do computador sobem para a linha do logo, como o menu de um site, só com o nome e o traço que desliza.
+- Convidado: só o boneco no avatar, sem o nome "Convidado" (o "Entrar" ao lado já diz que não há conta).
+
+**Alternativas consideradas:**
+- Pílula centrada embaixo do topo (feita primeiro) → o usuário achou desproporcional: pequena e solta perto do resto, que ocupa a largura toda.
+- Linha de abas na largura toda, ou pílula esticada → mais uma faixa inteira só para navegar.
+
+## D001-063 — Sorteio em pilha de pôsteres
+
+**Data:** 2026-12-05 · **Tarefa:** T001-152
+
+**Decisão (parte C aprovada em 2026-12-02):**
+- Pôsteres da mesma lista caem numa pilha e o sorteado fica por cima, como o .draw-shot do O que jogar; o baralho de ingressos sai.
+- O canhoto "Sessão de hoje" continua: desliza de trás do sorteado, que vira um ingresso.
+
+**Decidido no caminho (avisado ao usuário):**
+- A pilha não mostra títulos da blacklist (mesma regra de quem pode ser sorteado).
+- Os detalhes do sorteado carregam durante a animação e há um cartão vazio no clique: o usuário achou que demorava a aparecer.
+
+**Alternativas consideradas:**
+- Esperar todos os dados antes de animar → até 0,8 s de tela escura parada.
+

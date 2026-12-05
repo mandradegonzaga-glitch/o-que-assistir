@@ -118,14 +118,31 @@
                     O Que Assistir?
                 </h1>
             </div>
+            <!-- Abas do computador, na linha do logo (no celular, a barra de baixo) -->
+            <div class="mode-tabs" role="tablist" aria-label="Modos de navegação">
+                <button type="button" id="tab-mode-discover" class="mode-tab active" role="tab" tabindex="0" aria-selected="true" aria-controls="view-discover" data-action="switchMode" data-arg="discover" data-label="Início">
+                    Início
+                </button>
+                <button type="button" id="tab-mode-roulette" class="mode-tab" role="tab" tabindex="-1" aria-selected="false" aria-controls="view-roulette" data-action="switchMode" data-arg="roulette" data-label="Roleta">
+                    Roleta
+                </button>
+                <button type="button" id="tab-mode-match" class="mode-tab" role="tab" tabindex="-1" aria-selected="false" aria-controls="view-match" data-action="switchMode" data-arg="match" data-label="Match">
+                    Match
+                </button>
+                <button type="button" id="tab-mode-library" class="mode-tab" role="tab" tabindex="-1" aria-selected="false" aria-controls="view-library" data-action="switchMode" data-arg="library" data-label="Biblioteca">
+                    Biblioteca
+                </button>
+                <span class="nav-underline" aria-hidden="true"></span>
+            </div>
             <div class="header-actions">
                 <button type="button" id="btn-login" class="header-login" data-action="openLogin" hidden>Entrar</button>
                 <button type="button" class="user-pill" data-action="abrirPerfil" aria-haspopup="dialog" aria-describedby="user-pill-hint">
-                    <span class="avatar" id="user-avatar" aria-hidden="true">?</span>
-                    <span class="user-name" id="user-display">Convidado</span>
+                    <span class="avatar" id="user-avatar" aria-hidden="true"><span data-ph="user" data-weight="bold"></span></span>
+                    <span class="user-name" id="user-display" hidden></span>
                     <span id="user-pill-hint" class="sr-only">Abrir meu perfil</span>
                 </button>
-                <button type="button" id="btn-friends" class="header-friends" data-action="openFriends" aria-label="Amigos">
+                <!-- Amigos e "Entrar" esperam a sessão responder (auth.js): nenhum aparece antes da hora -->
+                <button type="button" id="btn-friends" class="header-friends" data-action="openFriends" aria-label="Amigos" hidden>
                     <svg class="ph icon icon-24" data-icon="users" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M117.25,157.92a60,60,0,1,0-66.5,0A95.83,95.83,0,0,0,3.53,195.63a8,8,0,1,0,13.4,8.74,80,80,0,0,1,134.14,0,8,8,0,0,0,13.4-8.74A95.83,95.83,0,0,0,117.25,157.92ZM40,108a44,44,0,1,1,44,44A44.05,44.05,0,0,1,40,108Zm210.14,98.7a8,8,0,0,1-11.07-2.33A79.83,79.83,0,0,0,172,168a8,8,0,0,1,0-16,44,44,0,1,0-16.34-84.87,8,8,0,1,1-5.94-14.85,60,60,0,0,1,55.53,105.64,95.83,95.83,0,0,1,47.22,37.71A8,8,0,0,1,250.14,206.7Z"/></svg>
                     <span id="friends-badge" class="mode-tab__badge" aria-hidden="true" hidden></span>
                 </button>
@@ -134,25 +151,6 @@
                 </button>
             </div>
         </header>
-
-        <div class="mode-tabs" role="tablist" aria-label="Modos de navegação">
-            <button type="button" id="tab-mode-discover" class="mode-tab active" role="tab" tabindex="0" aria-selected="true" aria-controls="view-discover" data-action="switchMode" data-arg="discover">
-                <svg data-icon="house" class="ph icon" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z"/></svg>
-                Início
-            </button>
-            <button type="button" id="tab-mode-roulette" class="mode-tab" role="tab" tabindex="-1" aria-selected="false" aria-controls="view-roulette" data-action="switchMode" data-arg="roulette">
-                <svg class="ph icon" data-icon="roulette" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><circle cx="128" cy="146" r="82"/><path d="M128.0,64.0L128.0,228.0M199.0,105.0L57.0,187.0M199.0,187.0L57.0,105.0"/></g><circle cx="128" cy="146" r="14"/><path d="M108,26h40l-20,34Z" stroke="currentColor" stroke-width="8.0" stroke-linejoin="round"/></svg>
-                Roleta
-            </button>
-            <button type="button" id="tab-mode-match" class="mode-tab" role="tab" tabindex="-1" aria-selected="false" aria-controls="view-match" data-action="switchMode" data-arg="match">
-                <svg class="ph icon" data-icon="heart" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M178,40c-20.65,0-38.73,8.88-50,23.89C116.73,48.88,98.65,40,78,40a62.07,62.07,0,0,0-62,62c0,70,103.79,126.66,108.21,129a8,8,0,0,0,7.58,0C136.21,228.66,240,172,240,102A62.07,62.07,0,0,0,178,40ZM128,214.8C109.74,204.16,32,155.69,32,102A46.06,46.06,0,0,1,78,56c19.45,0,35.78,10.36,42.6,27a8,8,0,0,0,14.8,0c6.82-16.67,23.15-27,42.6-27a46.06,46.06,0,0,1,46,46C224,155.61,146.24,204.15,128,214.8Z"/></svg>
-                Match
-            </button>
-            <button type="button" id="tab-mode-library" class="mode-tab" role="tab" tabindex="-1" aria-selected="false" aria-controls="view-library" data-action="switchMode" data-arg="library">
-                <svg data-icon="books" class="ph icon" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M231.65,194.55,198.46,36.75a16,16,0,0,0-19-12.39L132.65,34.42a16.08,16.08,0,0,0-12.3,19l33.19,157.8A16,16,0,0,0,169.16,224a16.25,16.25,0,0,0,3.38-.36l46.81-10.06A16.09,16.09,0,0,0,231.65,194.55ZM136,50.15c0-.06,0-.09,0-.09l46.8-10,3.33,15.87L139.33,66Zm6.62,31.47,46.82-10.05,3.34,15.9L146,97.53Zm6.64,31.57,46.82-10.06,13.3,63.24-46.82,10.06ZM216,197.94l-46.8,10-3.33-15.87L212.67,182,216,197.85C216,197.91,216,197.94,216,197.94ZM104,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V48A16,16,0,0,0,104,32ZM56,48h48V64H56Zm0,32h48v96H56Zm48,128H56V192h48v16Z"/></svg>
-                Biblioteca
-            </button>
-        </div>
 
         <div id="view-discover" role="tabpanel" aria-labelledby="tab-mode-discover">
             <!-- Primeira visita (onboarding.js): um aviso que convida, em vez de uma tela por cima -->
@@ -1387,7 +1385,7 @@
         <button type="button" id="nav-sortear" class="bottom-nav__draw" data-action="sortearFilme">Sortear</button>
         <button type="button" id="nav-match" class="bottom-nav__item" data-action="switchMode" data-arg="match" data-label="Match">Match</button>
         <button type="button" id="nav-library" class="bottom-nav__item" data-action="switchMode" data-arg="library" data-label="Biblioteca">Biblioteca</button>
-        <span class="bottom-nav__underline" aria-hidden="true"></span>
+        <span class="nav-underline" aria-hidden="true"></span>
     </nav>
 
     <script>

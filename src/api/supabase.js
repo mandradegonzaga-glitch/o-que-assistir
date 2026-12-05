@@ -132,7 +132,11 @@ export function supabaseLogout() {
 }
 
 // Devolve o usuário (ou null), não o formato { success }
+// Sem sessão guardada não há quem perguntar: o SDK 2.39.3 perguntaria ao servidor com a chave
+// anônima e receberia 403 ("missing sub claim") em toda abertura como convidado
 export async function supabaseGetCurrentUser() {
+    const { data } = await supabase.auth.getSession();
+    if (!data.session) return null;
     const { user = null } = await run('obter usuário', () => supabase.auth.getUser(), data => ({ user: data.user }));
     return user;
 }

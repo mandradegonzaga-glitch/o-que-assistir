@@ -25,13 +25,15 @@ export function rememberPreferences(prefs) {
 
 // NAVEGAÇÃO
 
-// Traço da barra de baixo: centrado embaixo da aba atual. `animate` = desliza (trocou de tela);
-// sem animar quando só o tamanho mudou (fonte chegou, tela girou). Posição fracionada: offsetLeft
+// Traço da aba atual, nas duas barras (a de baixo no celular, as abas do topo no computador):
+// centrado embaixo da aba atual. `animate` = desliza (trocou de tela); sem animar quando só o
+// tamanho mudou (fonte chegou, tela girou, a barra apareceu). Posição fracionada: offsetLeft
 // arredonda e o traço saía meio pixel fora do centro.
-function placeNavUnderline(animate) {
-    const bar = document.querySelector('.bottom-nav');
-    const underline = bar?.querySelector('.bottom-nav__underline');
-    const tab = bar?.querySelector('.bottom-nav__item[aria-current="page"]');
+const NAV_BARS = '.bottom-nav, .mode-tabs';
+
+function placeNavUnderline(bar, animate) {
+    const underline = bar.querySelector('.nav-underline');
+    const tab = bar.querySelector('[aria-current="page"], [aria-selected="true"]');
     if (!underline || !tab) return;
     const t = tab.getBoundingClientRect();
     const box = bar.getBoundingClientRect();
@@ -46,8 +48,9 @@ function placeNavUnderline(animate) {
 }
 
 export function initNavUnderline() {
-    const bar = document.querySelector('.bottom-nav');
-    if (bar) new ResizeObserver(() => placeNavUnderline(false)).observe(bar);
+    document.querySelectorAll(NAV_BARS).forEach(bar => {
+        new ResizeObserver(() => placeNavUnderline(bar, false)).observe(bar);
+    });
 }
 
 export function switchMode(mode) {
@@ -76,7 +79,7 @@ export function switchMode(mode) {
         if (item.dataset.arg === mode) item.setAttribute('aria-current', 'page');
         else item.removeAttribute('aria-current');
     });
-    placeNavUnderline(changed);
+    document.querySelectorAll(NAV_BARS).forEach(bar => placeNavUnderline(bar, changed));
     // Trocar de tela pela barra começa do alto, como num app
     if (changed && document.activeElement?.closest('.bottom-nav')) window.scrollTo({ top: 0 });
 

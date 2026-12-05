@@ -1,5 +1,5 @@
 // Substitui o SDK do Supabase no navegador: banco em memória, guardado em sessionStorage para sobreviver ao reload.
-// Controlado por window.__TEST = { logged: boolean, failUpsert: boolean, failInsert: boolean, failDeleteRows: boolean, failDelete: boolean, failListsRead: boolean }.
+// Controlado por window.__TEST = { logged: boolean, holdAuth: boolean,failUpsert: boolean, failInsert: boolean, failDeleteRows: boolean, failDelete: boolean, failListsRead: boolean }.
 (() => {
   const empty = () => ({
     profiles: [{ id: 'u1', username: 'teste', display_name: 'Pessoa Teste', email: 't@t.dev', roulette_wins: 0 }],
@@ -77,6 +77,8 @@
 
   const user = { id: 'u1', email: 't@t.dev', get user_metadata() { return store.user_metadata || {}; }, set user_metadata(value) { store.user_metadata = value; } };
   const logged = () => Boolean(window.__TEST?.logged) && !sessionStorage.getItem('__signedOut');
+  // __TEST.holdAuth: a sessão só responde quando o teste chamar window.__releaseAuth() (rede lenta)
+  const authReady = window.__TEST?.holdAuth ? new Promise(resolve => { window.__releaseAuth = resolve; }) : Promise.resolve();
 
   window.supabase = {
     createClient: () => ({
@@ -198,8 +200,17 @@
         },
       },
       auth: {
-        getUser: async () => ({ data: { user: logged() ? user : null }, error: null }),
-        getSession: async () => ({ data: { session: logged() ? { user } : null }, error: null }),
+        // Como o SDK 2.39.3 de verdade: sem sessão, getUser pergunta ao servidor com a chave anônima e volta 403
+        getUser: async () => {
+          await authReady;
+          return logged()
+            ? { data: { user }, error: null }
+            : { data: { user: null }, error: { name: 'AuthApiError', status: 403, message: 'invalid claim: missing sub claim' } };
+        },
+        getSession: async () => {
+          await authReady;
+          return { data: { session: logged() ? { user } : null }, error: null };
+        },
         onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
         updateUser: async ({ data }) => { store.user_metadata = { ...store.user_metadata, ...data }; save(); return { data: { user }, error: null }; },
         signOut: async () => { sessionStorage.setItem('__signedOut', '1'); return { error: null }; },
