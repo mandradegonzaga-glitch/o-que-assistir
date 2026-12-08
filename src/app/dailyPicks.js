@@ -2,7 +2,7 @@
 // Computador: os 5 pôsteres numa linha. Celular: 3 à vista e o resto com o dedo.
 // A escolha é de src/domain/dailyPicks.js.
 import { tmdbGet } from '../api/tmdb.js';
-import { PICK_KINDS, choosePick, msUntilMidnight, personalRequest, pickProfile, pickRequest, profileKey } from '../domain/dailyPicks.js';
+import { PICK_KINDS, cardGenreIds, choosePick, msUntilMidnight, personalRequest, pickProfile, pickRequest, profileKey } from '../domain/dailyPicks.js';
 import { GENRE_NAMES, genreNames } from '../domain/genres.js';
 import { DAY_MS, localDay } from '../utils/date.js';
 import { session } from '../state/appState.js';
@@ -61,10 +61,8 @@ function cardHtml({ kind, item, genre }) {
   const why = genre ? `<span class="home-card__why">Porque você curte ${escapeHtml(GENRE_NAMES[genre])}</span>` : '';
   const title = escapeHtml(getTitle(item));
   const year = getYear(item);
-  // O gênero que trouxe a indicação aparece primeiro, para combinar com o "Porque você curte"
-  const ids = genre ? [genre, ...(item.genre_ids || []).filter(id => id !== genre)] : item.genre_ids;
   const meta = joinMeta([year, `★ ${formatRating(item.vote_average)}`]);
-  const genreName = genreNames(ids, 1)[0];
+  const genreName = genreNames(cardGenreIds(item, kind.kind, genre), 1)[0];
   return `<li>
       <button type="button" class="home-card home-card--pick" data-kind="${kind.kind}" data-action="carregarDetalhes" data-id="${item.id}" data-media="${kind.kind}" aria-label="${kind.label} do dia: ${title}">
         ${posterImg(item.poster_path, { cls: 'home-card__poster' })}

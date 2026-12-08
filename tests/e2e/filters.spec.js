@@ -232,11 +232,10 @@ test.describe('fileiras Em alta e Lançamentos', () => {
     await expect(trending.first().locator('.result-rank')).toHaveText('1º');
     await expect(page.locator('#releases-row .result-item').first()).toBeVisible();
     await expect(page.locator('#btn-top10')).toHaveCount(0);
-    const [bar, top, rel, fun] = await Promise.all(['.filter-bar', '#trending-row', '#releases-row', '.fun-modes']
+    const [bar, top, rel] = await Promise.all(['.filter-bar', '#trending-row', '#releases-row']
       .map(sel => page.locator(sel).boundingBox()));
     expect(top.y).toBeGreaterThan(bar.y);
     expect(rel.y).toBeGreaterThan(top.y);
-    expect(fun.y).toBeGreaterThan(rel.y);
     await trending.first().click();
     await expect(page.locator('#modal-resultado')).toBeVisible();
   });

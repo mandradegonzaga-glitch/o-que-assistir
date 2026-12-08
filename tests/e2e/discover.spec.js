@@ -18,7 +18,7 @@ test.describe('sorteio', () => {
       seen.add(current);
     }
     await expect(modal(page)).toBeVisible();
-    await expect(page.locator('.history-count')).toHaveText(String(LIST.length));
+    await expect(page.locator('#draws-list .result-item')).toHaveCount(LIST.length); // Seus últimos sorteios
   });
 
   test('quando todos já saíram, repete em vez de falhar', async ({ page }) => {

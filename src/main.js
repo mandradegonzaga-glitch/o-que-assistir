@@ -26,6 +26,7 @@ import { hydrateIcons } from './ui/phosphor.js';
 import { initChipFilters, refreshFilterPills } from './ui/chipFilters.js';
 import { initHomeSearch } from './app/discover.js';
 import { initHomeLists } from './app/homeLists.js';
+import { initDrawsRow } from './app/sorteioHistory.js';
 import { initFilters } from './app/filters.js';
 import { initTilt } from './ui/tilt.js';
 import { initAccessibility, initNavUnderline, initRovingGroups, initScrollButton, initYearInputs, setupInputWrappers } from './ui/navigation.js';
@@ -62,6 +63,7 @@ showLegacyHint();
   initUrlState();
   refreshFilterPills(); // link com filtros: as pílulas já dizem o que vale
   initHomeLists(); // depois da URL: as fileiras já saem com os filtros do link
+  initDrawsRow();
   setupInputWrappers();
   if (!isMatchInvite()) checkFirstVisit();
   initScrollButton();

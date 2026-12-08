@@ -2,7 +2,7 @@
 // com histórico suficiente, pelos gêneros que a pessoa mais assiste (o DNA).
 // Lógica pura: quem busca no TMDB e desenha é src/app/dailyPicks.js.
 import { movieGenreOnTv } from './genres.js';
-import { showcaseOf, showcaseParams } from './mediaItem.js';
+import { SHOWCASES, showcaseOf, showcaseParams } from './mediaItem.js';
 import { DNA_STABLE_TITLES, genreWeights } from './tasteDna.js';
 import { dayNumber } from '../utils/date.js';
 
@@ -126,6 +126,14 @@ export function personalRequest(kindIndex, day, profile) {
     genre,
     exclude: profile.watched[kind.endpoint === 'movie' ? 'movie' : 'tv'],
   };
+}
+
+// Gêneros do cartão, na ordem em que aparecem: o que trouxe a indicação primeiro; o que o tipo
+// sempre tem (Animação no anime, Novela na novela) não diz nada e sai
+export function cardGenreIds(item, kind, genre = null) {
+  const always = Number(SHOWCASES[kind]?.genre);
+  const ids = (item?.genre_ids || []).filter(id => id !== genre && id !== always);
+  return genre ? [genre, ...ids] : ids;
 }
 
 // Muda só quando os gêneros que contam mudam: marcar um título no meio do dia não troca o painel

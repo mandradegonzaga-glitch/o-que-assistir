@@ -45,7 +45,17 @@
 <body>
     <!-- Abertura (src/app/splash.js): visível desde o primeiro quadro, para o app não piscar antes -->
     <div id="splash" class="splash" aria-hidden="true">
-        <div class="splash__stack"></div>
+        <!-- Cópia de TICKET_BACK (src/ui/ticketBack.js; tests/ui/ticketBack.test.js confere): o ingresso
+             da marca já no primeiro quadro, no lugar do cartão de baixo da abertura -->
+        <div class="splash__stack">
+          <span class="splash__card">
+            <span class="ticket-back" aria-hidden="true">
+            <svg aria-hidden="true" class="ticket-back__logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" fill-opacity="0.2" d="M2 8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v2.5a1.5 1.5 0 0 0 0 3V16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-2.5a1.5 1.5 0 0 0 0-3z"/><path d="M16 6v2M16 11v2M16 16v2"/><path fill="currentColor" stroke="none" d="M8 9v6l5-3z"/></svg>
+            <span class="ticket-back__brand">O que<br>assistir?</span>
+            <span class="ticket-back__stub">Sessão de hoje</span>
+            </span>
+          </span>
+        </div>
         <p class="splash__brand">O que assistir?</p>
     </div>
     <!-- LOGIN OVERLAY -->
@@ -194,13 +204,30 @@
             <!-- Parte B (2026-12-05), como no O que jogar: os filtros numa fileira de pílulas.
                  Cada filtro abre o painel dele logo embaixo (src/ui/chipFilters.js); os <select> escondidos
                  continuam guardando os valores (app/filters.js). -->
-            <section class="home-filters" aria-label="Filtros">
+            <section class="home-filters" aria-label="Filtros e outros jeitos de escolher">
+            <div class="home-tools">
             <div class="filter-bar">
                 <button type="button" id="filter-genre" class="filter-pill filter-pill--menu" aria-expanded="false" aria-controls="panel-genre"><span class="sr-only">Gênero: </span><span class="filter-pill__value" data-empty="Gênero">Gênero</span><span class="filter-pill__caret" aria-hidden="true"></span></button>
                 <button type="button" id="filter-provider" class="filter-pill filter-pill--menu" aria-expanded="false" aria-controls="panel-provider"><span class="sr-only">Onde assistir: </span><span class="filter-pill__value" data-empty="Onde assistir">Onde assistir</span><span class="filter-pill__caret" aria-hidden="true"></span></button>
                 <button type="button" id="filter-duration" class="filter-pill filter-pill--menu" aria-expanded="false" aria-controls="panel-duration"><span class="sr-only">Duração: </span><span class="filter-pill__value" data-empty="Duração">Duração</span><span class="filter-pill__caret" aria-hidden="true"></span></button>
                 <button type="button" id="filter-more" class="filter-pill filter-pill--menu" aria-expanded="false" aria-controls="more-filters">+ filtros<span id="more-filters-count" class="filter-pill__count" hidden></span></button>
                 <button type="button" id="filters-clear" class="filter-clear" data-action="limparFiltros" hidden>Limpar filtros</button>
+            </div>
+                <!-- Outros jeitos de escolher: na linha dos filtros, depois de uma divisória (parte D, 2026-12-05) -->
+                <div class="fun-modes" role="group" aria-label="Outros jeitos de escolher">
+                    <button type="button" id="btn-surpresa" class="fun-mode" data-action="surpreendaMe" aria-describedby="fun-surpresa-desc">
+                        <span class="fun-mode__name">Surpreenda-me</span>
+                        <span class="fun-mode__desc sr-only" id="fun-surpresa-desc">Um gênero que você quase nunca vê</span>
+                    </button>
+                    <button type="button" id="btn-escuras" class="fun-mode" data-action="sessaoEscuras" aria-describedby="fun-escuras-desc">
+                        <span class="fun-mode__name">Sessão às escuras</span>
+                        <span class="fun-mode__desc sr-only" id="fun-escuras-desc">Só a sinopse e a nota, sem título nem pôster</span>
+                    </button>
+                    <button type="button" id="btn-batalha" class="fun-mode" data-action="abrirBatalha" aria-describedby="fun-batalha-desc">
+                        <span class="fun-mode__name">Cine-batalha</span>
+                        <span class="fun-mode__desc sr-only" id="fun-batalha-desc">8 títulos se enfrentam até sobrar um</span>
+                    </button>
+                </div>
             </div>
             <div id="panel-genre" class="filter-panel" role="group" aria-label="Gênero" hidden>
                 <div class="chip-field">
@@ -345,35 +372,19 @@
                 </div>
                 <ul id="releases-list" class="home-row__list home-row__list--posters"></ul>
             </section>
-            <section class="fun-modes" aria-labelledby="fun-modes-title">
-                <div class="fun-modes__header">
-                    <h2 id="fun-modes-title" class="fun-modes__title">Outros jeitos de escolher</h2>
-                    <button type="button" class="help-link" data-action="openHelp" data-arg="guia-outros">Como funciona?</button>
+            <!-- Seus últimos sorteios (sorteioHistory.js): some quando não há nenhum -->
+            <section id="draws-row" class="home-row" aria-labelledby="draws-title" hidden>
+                <div class="home-row__head">
+                    <h2 id="draws-title" class="home-row__title">Seus últimos sorteios</h2>
+                    <div class="home-row__actions">
+                        <button type="button" class="home-row__clear" data-action="limparHistoricoSorteios">Limpar histórico</button>
+                        <button type="button" class="home-row__arrow home-row__prev" aria-controls="draws-list" aria-label="Anteriores" disabled><span data-ph="caret-left" data-weight="bold" aria-hidden="true"></span></button>
+                        <button type="button" class="home-row__arrow home-row__next" aria-controls="draws-list" aria-label="Próximos"><span data-ph="caret-right" data-weight="bold" aria-hidden="true"></span></button>
+                        <button type="button" class="home-row__more" aria-expanded="false" aria-controls="draws-list">Ver tudo</button>
+                    </div>
                 </div>
-                <div class="fun-modes__list">
-                    <button type="button" id="btn-surpresa" class="fun-mode" data-action="surpreendaMe" aria-describedby="fun-surpresa-desc">
-                        <span class="fun-mode__icon" data-ph="dice-five" data-weight="duotone" aria-hidden="true"></span>
-                        <span class="fun-mode__name">Surpreenda-me</span>
-                        <span class="fun-mode__desc" id="fun-surpresa-desc">Um gênero que você quase nunca vê</span>
-                    </button>
-                    <button type="button" id="btn-escuras" class="fun-mode" data-action="sessaoEscuras" aria-describedby="fun-escuras-desc">
-                        <span class="fun-mode__icon" data-ph="eye-slash" data-weight="duotone" aria-hidden="true"></span>
-                        <span class="fun-mode__name">Sessão às escuras</span>
-                        <span class="fun-mode__desc" id="fun-escuras-desc">Só a sinopse e a nota, sem título nem pôster</span>
-                    </button>
-                    <button type="button" id="btn-batalha" class="fun-mode" data-action="abrirBatalha" aria-describedby="fun-batalha-desc">
-                        <span class="fun-mode__icon" data-ph="sword" data-weight="duotone" aria-hidden="true"></span>
-                        <span class="fun-mode__name">Cine-batalha</span>
-                        <span class="fun-mode__desc" id="fun-batalha-desc">8 títulos se enfrentam até sobrar um</span>
-                    </button>
-                </div>
+                <ul id="draws-list" class="home-row__list home-row__list--posters"></ul>
             </section>
-
-            <!-- Botão Histórico de Sorteios -->
-            <button id="btn-show-history" class="btn-history is-hidden" data-action="abrirHistoricoSorteios" aria-label="Ver histórico de sorteios">
-                <svg class="ph icon" data-icon="clock-counter-clockwise" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M136,80v43.47l36.12,21.67a8,8,0,0,1-8.24,13.72l-40-24A8,8,0,0,1,120,128V80a8,8,0,0,1,16,0Zm-8-48A95.44,95.44,0,0,0,60.08,60.15C52.81,67.51,46.35,74.59,40,82V64a8,8,0,0,0-16,0v40a8,8,0,0,0,8,8H72a8,8,0,0,0,0-16H49c7.15-8.42,14.27-16.35,22.39-24.57a80,80,0,1,1,1.66,114.75,8,8,0,1,0-11,11.64A96,96,0,1,0,128,32Z"/></svg>
-                Histórico <span class="history-count">0</span>
-            </button>
 
 
             <section id="daily-row" class="home-row" aria-labelledby="daily-picks-title" hidden>
@@ -1081,6 +1092,7 @@
             </div>
         </div>
     </div>
+
     <!-- Bilhete de conquista: aparece sobre tudo, sem bloquear -->
     <div id="achievement" class="achievement" role="status" aria-live="polite" hidden>
         <div class="achievement__icon" id="achievement-icon"></div>
@@ -1104,27 +1116,6 @@
     <button id="scroll-top" class="scroll-top-btn" data-action="scrollToTop" aria-label="Voltar ao topo" title="Voltar ao topo">
         <svg class="ph icon" data-icon="caret-up" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M216.49,168.49a12,12,0,0,1-17,0L128,97,56.49,168.49a12,12,0,0,1-17-17l80-80a12,12,0,0,1,17,0l80,80A12,12,0,0,1,216.49,168.49Z"/></svg>
     </button>
-
-    <!-- Modal Histórico de Sorteios -->
-    <div id="modal-sorteio-history" class="modal-overlay">
-        <div class="modal-content modal-content--panel modal-content--wide" role="dialog" aria-modal="true" aria-labelledby="sorteio-history-title" tabindex="-1">
-            <h2 class="panel-title" id="sorteio-history-title">
-                <svg class="ph icon icon-24 text-accent" data-icon="clock-counter-clockwise" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M216,128a88,88,0,1,1-88-88A88,88,0,0,1,216,128Z" opacity="0.2"/><path d="M136,80v43.47l36.12,21.67a8,8,0,0,1-8.24,13.72l-40-24A8,8,0,0,1,120,128V80a8,8,0,0,1,16,0Zm-8-48A95.44,95.44,0,0,0,60.08,60.15C52.81,67.51,46.35,74.59,40,82V64a8,8,0,0,0-16,0v40a8,8,0,0,0,8,8H72a8,8,0,0,0,0-16H49c7.15-8.42,14.27-16.35,22.39-24.57a80,80,0,1,1,1.66,114.75,8,8,0,1,0-11,11.64A96,96,0,1,0,128,32Z"/></svg>
-                Histórico de Sorteios
-            </h2>
-            <p class="panel-hint text-center">
-                Seus últimos sorteios (até 50)
-            </p>
-            <div id="sorteio-history-grid" class="sorteio-history-grid"></div>
-            <div class="grid-two mt-20">
-                <button class="btn-danger row-center" data-action="limparHistoricoSorteios">
-                    <svg class="ph icon icon-16" data-icon="trash" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z"/></svg>
-                    Limpar
-                </button>
-                <button class="btn-outline" data-action="closeModal" data-arg="modal-sorteio-history">Fechar</button>
-            </div>
-        </div>
-    </div>
 
     <!-- ONBOARDING -->
     <!-- Primeira visita: uma tela só, serviços e gêneros, tudo opcional (src/app/onboarding.js) -->
@@ -1163,7 +1154,7 @@
                     <li>Toque em <strong>Sortear</strong>. Não gostou? Na tela do título, <strong>Sortear outro</strong>.</li>
                 </ol>
                 <p>No celular, a barra de baixo leva ao <strong>Início</strong>, à <strong>Roleta</strong>, ao <strong>Match</strong> e à <strong>Biblioteca</strong>. O botão do meio, <strong>Sortear</strong>, sorteia na hora com o tipo e os filtros escolhidos, de qualquer tela. No computador, use as abas do topo.</p>
-                <p>O sorteio evita o que você já assistiu e o que saiu há pouco. <strong>Histórico</strong> mostra os últimos sorteados.</p>
+                <p>O sorteio evita o que você já assistiu e o que saiu há pouco. <strong>Seus últimos sorteios</strong>, no Início, mostra os títulos que já saíram.</p>
             </details>
 
             <details class="help__topic" id="guia-filtros">

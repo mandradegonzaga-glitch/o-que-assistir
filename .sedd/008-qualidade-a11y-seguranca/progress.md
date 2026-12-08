@@ -20,6 +20,10 @@
 
 ## Para retomar
 
+**2026-12-08:** parte D do Início APROVADA e commitada (com títulos das fileiras maiores e brancos). Nova captação (Dribbble + inspora + theinternetdesigns) para revisar o feito: o usuário escolheu fazer AGORA 1) botão fixo "Continuar T1 · E3" na página do título (ref CineWave, dribbble 27452095), 2) pôsteres que voam para o marcador ao Salvar (60fps), 4) selo "Nova temporada" no pôster (junto do "Estreia"). Depois: Biblioteca → Roleta → Match.
+
+**PAUSA 2026-12-05 (usuário sem tokens, "salve tudo nas devidas documentações").** Branch `redesign/o-que-jogar`, só local. Commitados: parte B `ee4c85f`, Anime/Novela `207232e` (novela só BR; migração aplicada no banco). **SEM COMMIT: parte D do Início (T001-155, D001-066)**, verificado (Jest 518, e2e 362, 0 ciclos). Último ajuste: pílulas dos outros jeitos na cor/tamanho das de filtro e logo depois da divisória (o usuário achou desproporcional, com espaço sobrando no meio, e a cor estranha: era o texto branco das pílulas). **Ao reabrir:** 1) perguntar se o Início ficou bom e se pode commitar; 2) parte D seguinte: Biblioteca (proposta antes), depois Roleta (fica a roda) e Match (busca de referências só de interação); 3) depois etapa 6 parte 2, etapas 7-9; prévia no celular antes. Desenho em stand-by. Pendências antigas: teste em celular de verdade, Match em 2 celulares, vídeo final.
+
 **2026-12-05: topo do computador (T001-151), parte C (T001-152) e parte B (T001-153) e novos tipos Anime e Novela (T001-154) commitados, só local; migração do banco aplicada.** Desenho em stand-by (provavelmente só série animada). Depois: etapa 6 parte 2, etapas 7-9.
 
 **PAUSA 2026-12-02 ("salve tudo, seguimos na próxima sessão"). Branch `redesign/o-que-jogar` (de `redesign/repasse`), tudo commitado, só local (nada enviado ao GitHub).** O usuário achou o layout do O que jogar (`E:\Trabalhos\O que jogar\OqueJogar`) melhor e aprovou trazê-lo em partes, antes da etapa 6 parte 2. Referência é o próprio O que jogar (sem captação externa; clleancode só para detalhe de animação).

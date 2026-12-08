@@ -2,6 +2,11 @@
 
 All notable changes to this feature will be documented in this file.
 
+## [2026-12-05, parte D: Início] — branch `redesign/o-que-jogar` (local, sem commit)
+
+### Changed
+- Outros jeitos de escolher na linha dos filtros, só com o nome; Histórico virou a fileira "Seus últimos sorteios"; ingresso da marca enquanto o app carrega; indicações sem gênero repetido; títulos das fileiras mais visíveis (T001-155, D001-066).
+
 ## [2026-12-05, novos tipos Anime e Novela] — branch `redesign/o-que-jogar` (local)
 
 ### Added

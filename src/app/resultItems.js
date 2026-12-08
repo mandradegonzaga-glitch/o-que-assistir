@@ -1,5 +1,7 @@
-// Pôster de título nas listas do Início: os resultados da busca e as fileiras Em alta e
-// Lançamentos (src/app/homeLists.js). Tocar abre a página do título.
+// Pôster de título nas listas do Início: os resultados da busca, as fileiras Em alta e
+// Lançamentos (src/app/homeLists.js) e Seus últimos sorteios (sorteioHistory.js). Tocar abre a
+// página do título. Título guardado com o tipo (media_type, como no histórico) abre nesse tipo;
+// os do TMDB, no tipo da lista.
 import { isRecentRelease } from '../domain/filters.js';
 import { getTitle, getYear } from '../domain/mediaItem.js';
 import { session } from '../state/appState.js';
@@ -10,7 +12,8 @@ import { formatRating } from '../utils/format.js';
 
 const POSTER_STAR = ph('star', { weight: 'fill', cls: 'icon' });
 
-function itemHtml(f, i, { rank, type, seenIds }) {
+function itemHtml(f, i, { rank, type: listType, seenIds }) {
+    const type = f.media_type || listType;
     const title = getTitle(f);
     const seen = seenIds.has(f.id);
     const rating = f.vote_average ? formatRating(f.vote_average) : '';

@@ -286,11 +286,6 @@ test.describe('como usar', () => {
     await page.keyboard.press('Escape');
     await expect(page.locator('#modal-help')).toBeHidden();
 
-    await page.locator('[data-action="openHelp"][data-arg="guia-outros"]').click();
-    await expect(page.locator('#guia-outros')).toHaveAttribute('open', '');
-    await expect(page.locator('#guia-filtros')).not.toHaveAttribute('open', '');
-    await page.keyboard.press('Escape');
-
     await page.locator('.site-footer [data-action="openHelp"]').click();
     await expect(page.locator('#modal-help')).toBeVisible();
   });

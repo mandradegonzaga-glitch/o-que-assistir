@@ -1,12 +1,13 @@
-// Histórico de sorteios
+// Histórico de sorteios: a fileira "Seus últimos sorteios" do Início (parte D, 2026-12-05; antes
+// era um botão largo que abria uma janela) e as setas da página do título, que andam por ele
 import { supabaseAddToSorteioHistory, supabaseClearSorteioHistory } from '../api/supabase.js';
 import { abrirModal, carregarDetalhes } from './titleModal.js';
+import { fillPosterRow, initPosterRow, posterListHtml } from '../ui/posterRow.js';
+import { resultItems } from './resultItems.js';
 import { isAccount, session, state } from '../state/appState.js';
 import { showToast } from '../ui/feedback.js';
-import { closeModal, confirmDialog, openModal } from '../ui/modals.js';
-import { escapeHtml } from '../utils/escapeHtml.js';
-import { tmdbImage } from '../domain/mediaItem.js';
-import { createSorteioEntry, deduplicateHistory, trimHistory } from '../domain/history.js';
+import { confirmDialog } from '../ui/modals.js';
+import { createSorteioEntry, deduplicateHistory, sameDraw, trimHistory } from '../domain/history.js';
 import { on } from '../state/events.js';
 import { registerActions } from '../ui/actions.js';
 import { saveGuestSorteioHistory } from './guestLibrary.js';
@@ -30,7 +31,7 @@ async function addToSorteioHistory(item) {
 
     session.sorteioHistoryIndex = 0;
     updateHistoryNav();
-    updateHistoryButton();
+    renderDrawsRow();
 
     if (isAccount()) {
         await supabaseAddToSorteioHistory(session.currentUserId, item);
@@ -49,7 +50,12 @@ function navigateSorteio(direction) {
     }
 }
 
-on('title:opened', updateHistoryNav);
+// Aberto de qualquer jeito (fileira, setas, sorteio): as setas contam a partir dele
+on('title:opened', ({ item }) => {
+    const index = session.sorteioHistory.findIndex(entry => sameDraw(entry, item));
+    if (index >= 0) session.sorteioHistoryIndex = index;
+    updateHistoryNav();
+});
 
 function updateHistoryNav() {
     const container = document.getElementById('history-nav');
@@ -67,42 +73,17 @@ function updateHistoryNav() {
         `${session.sorteioHistory.length - session.sorteioHistoryIndex}/${session.sorteioHistory.length}`;
 }
 
-on('session:started', updateHistoryButton);
-on('session:ended', updateHistoryButton);
+on('session:started', renderDrawsRow);
+on('session:ended', renderDrawsRow);
 
-function updateHistoryButton() {
-    const btn = document.getElementById('btn-show-history');
-    if (!btn) return;
-    btn.style.display = session.sorteioHistory.length > 0 ? 'flex' : 'none';
-    const countSpan = btn.querySelector('.history-count');
-    if (countSpan) countSpan.innerText = session.sorteioHistory.length;
-}
+const drawsRow = () => document.getElementById('draws-row');
 
-function abrirHistoricoSorteios() {
-    const grid = document.getElementById('sorteio-history-grid');
+export const initDrawsRow = () => initPosterRow(drawsRow());
 
-    if (session.sorteioHistory.length === 0) {
-        grid.innerHTML = '<p class="text-secondary text-center grid-full">Nenhum sorteio ainda</p>';
-    } else {
-        grid.innerHTML = session.sorteioHistory.map((item, idx) => `
-            <button type="button" class="history-item ${idx === session.sorteioHistoryIndex ? 'current' : ''}"
-                 data-action="abrirDoHistorico" data-arg="${idx}">
-                <img src="${tmdbImage(item.poster_path, 'w200')}" width="200" height="300"
-                     alt="" loading="lazy">
-                <span class="history-item-title">${escapeHtml(item.title)}</span>
-                ${idx === 0 ? '<span class="history-badge">Último</span>' : ''}
-            </button>
-        `).join('');
-    }
-
-    openModal('modal-sorteio-history');
-}
-
-function abrirDoHistorico(index) {
-    session.sorteioHistoryIndex = index;
-    closeModal('modal-sorteio-history');
-    const item = session.sorteioHistory[index];
-    carregarDetalhes(item.id, item.media_type);
+function renderDrawsRow() {
+    const row = drawsRow();
+    row.hidden = session.sorteioHistory.length === 0;
+    fillPosterRow(row, posterListHtml(resultItems(session.sorteioHistory, {})));
 }
 
 async function limparHistoricoSorteios() {
@@ -110,7 +91,7 @@ async function limparHistoricoSorteios() {
 
     session.sorteioHistory = [];
     session.sorteioHistoryIndex = -1;
-    updateHistoryButton();
+    renderDrawsRow();
 
     if (isAccount()) {
         await supabaseClearSorteioHistory(session.currentUserId);
@@ -119,13 +100,10 @@ async function limparHistoricoSorteios() {
     }
 
     showToast('Histórico limpo');
-    closeModal('modal-sorteio-history');
 }
 
 registerActions({
     click: {
-        abrirDoHistorico: el => abrirDoHistorico(Number(el.dataset.arg)),
-        abrirHistoricoSorteios,
         limparHistoricoSorteios,
         navigateSorteio: el => navigateSorteio(Number(el.dataset.arg)),
     },

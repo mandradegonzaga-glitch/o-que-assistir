@@ -1,5 +1,5 @@
 import { describe, it, expect } from '@jest/globals';
-import { PICK_KINDS, choosePick, msUntilMidnight, pickRequest, pickSlot } from '../../src/domain/dailyPicks.js';
+import { PICK_KINDS, cardGenreIds, choosePick, msUntilMidnight, pickRequest, pickSlot } from '../../src/domain/dailyPicks.js';
 
 const dayAfter = (day, n) => new Date(Date.UTC(...day.split('-').map((v, i) => (i === 1 ? v - 1 : +v))) + n * 86_400_000).toISOString().slice(0, 10);
 const key = slot => `${slot.page}:${slot.index}`;
@@ -99,5 +99,20 @@ describe('msUntilMidnight', () => {
   it('counts to just after the next local midnight', () => {
     expect(msUntilMidnight(new Date(2026, 10, 3, 23, 59, 0))).toBe(61_000);
     expect(msUntilMidnight(new Date(2026, 10, 3, 0, 0, 1))).toBe(86_400_000);
+  });
+});
+
+// O gênero embaixo do cartão: o que trouxe a indicação vem primeiro; o que o tipo exige não aparece
+// (todo anime é Animação, toda novela é Novela: o usuário viu "Animação" no Kuroko's Basketball, 2026-12-05)
+describe('cardGenreIds', () => {
+  it('leaves out the genre the kind always has', () => {
+    expect(cardGenreIds({ genre_ids: [16, 10759, 35] }, 'anime')).toEqual([10759, 35]);
+    expect(cardGenreIds({ genre_ids: [10766, 18] }, 'novela')).toEqual([18]);
+    expect(cardGenreIds({ genre_ids: [16, 35] }, 'movie')).toEqual([16, 35]);
+  });
+
+  it('puts the genre that brought the pick first', () => {
+    expect(cardGenreIds({ genre_ids: [18, 35, 27] }, 'movie', 27)).toEqual([27, 18, 35]);
+    expect(cardGenreIds({}, 'tv')).toEqual([]);
   });
 });

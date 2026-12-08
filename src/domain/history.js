@@ -1,8 +1,11 @@
 import { MAX_SORTEIO_HISTORY } from '../config/constants.js';
 import { getTitle, withRating } from './mediaItem.js';
 
+// Mesmo título no histórico de sorteios: mesmo id
+export const sameDraw = (a, b) => a.id === b.id;
+
 export function deduplicateHistory(history, newItem) {
-  const filtered = history.filter(item => item.id !== newItem.id);
+  const filtered = history.filter(item => !sameDraw(item, newItem));
   return [newItem, ...filtered];
 }
 

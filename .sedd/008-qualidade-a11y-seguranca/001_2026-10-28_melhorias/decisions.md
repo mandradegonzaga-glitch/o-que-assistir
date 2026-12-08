@@ -786,3 +786,18 @@ Regras combinadas: cada etapa numa branch `redesign/etapa-N`, com commit e envio
 - Anime com filmes → mais trabalho no sorteio, Roleta e Match; ficou só série.
 - Desenho → em stand-by (provavelmente só série animada).
 
+## D001-066 — Parte D: alinhar o resto à identidade do próprio O que assistir
+
+**Data:** 2026-12-05 · **Tarefa:** T001-155
+
+**Decisão (do usuário):**
+- A referência agora é a identidade nova do O que assistir (DESIGN.md, partes A-C), não o O que jogar (que não tem a maioria dessas telas). Ordem: Início → Biblioteca → Roleta → Match, cada uma com aprovação. Busca de referências fora só para Match e Roleta (interação).
+- Roleta continua sendo a roda (rolo vertical descartado).
+- Início: outros jeitos na linha dos filtros, sem ícones; histórico em fileira de pôsteres com "Limpar histórico" à vista; ingresso da marca enquanto carrega.
+
+**Alternativas consideradas:**
+- Pílulas grandes com ícone embaixo das fileiras (feito primeiro) → usuário pediu sem ícones e lá em cima.
+- Fileira própria para os outros jeitos ou menu no Sortear → preferiu a linha dos filtros.
+- Histórico na Biblioteca ou como link → preferiu a fileira de pôsteres.
+- Esqueleto do Início ao carregar → preferiu o ingresso da marca.
+
