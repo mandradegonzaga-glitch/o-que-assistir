@@ -160,6 +160,37 @@ for (const width of [700, 800, 900, 1024]) {
   });
 }
 
+// 2026-12-08: o usuário pediu que tocar no logo volte ao Início, como num site
+test.describe('logo do topo', () => {
+  for (const [label, viewport] of [['computador', { width: 1280, height: 800 }], ['celular', phone]]) {
+    test(`${label}: tocar no logo volta ao Início, do alto da página`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await enterAsGuest(page);
+      await page.locator(viewport === phone ? '#nav-library' : '#tab-mode-library').click();
+      await expect(page.locator('#view-library')).toBeVisible();
+
+      const logo = page.getByRole('button', { name: 'O Que Assistir? Ir para o Início' });
+      await logo.click();
+      await expect(page.locator('#view-discover')).toBeVisible();
+      await expect(page.locator('#view-library')).toBeHidden();
+
+      // já no Início, rolado para baixo: o logo leva de volta ao alto
+      await page.evaluate(() => window.scrollTo({ top: 600, behavior: 'instant' }));
+      await logo.click();
+      await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+    });
+  }
+
+  test('o logo continua com a cara de título (sem visual de botão)', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await enterAsGuest(page);
+    const logo = page.getByRole('button', { name: 'O Que Assistir? Ir para o Início' });
+    await expect(logo).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(logo).toHaveCSS('cursor', 'pointer');
+    await expect(page.locator('header h1')).toContainText('O Que Assistir?');
+  });
+});
+
 test.describe('Biblioteca em tela própria', () => {
   test('no computador, é uma aba do topo e o link volta para ela', async ({ page }) => {
     await enterAsGuest(page);

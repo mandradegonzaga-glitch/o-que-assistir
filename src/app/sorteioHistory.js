@@ -18,11 +18,11 @@ export function useSorteioHistory(items) {
     session.sorteioHistoryIndex = items.length > 0 ? 0 : -1;
 }
 
-// Saiu num sorteio (descobrir, surpresa, batalha, sessão às escuras): entra no histórico e abre,
-// com "Sortear outro" à vista
-export function openDrawn(item) {
+// Saiu num sorteio (descobrir, surpresa, batalha, sessão às escuras, a própria lista): entra no
+// histórico e abre, com "Sortear outro" à vista. again: como sortear o próximo (de onde este saiu)
+export function openDrawn(item, { again }) {
     addToSorteioHistory(item);
-    abrirModal(item, { fromDraw: true });
+    abrirModal(item, { drawAgain: again });
 }
 
 async function addToSorteioHistory(item) {

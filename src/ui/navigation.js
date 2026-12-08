@@ -6,6 +6,7 @@ import { closeModalWithAnimation, getActiveModal } from './modals.js';
 import { SHEET_QUERY } from './sheet.js';
 import { MEDIA_TYPES, SHOWCASES } from '../domain/mediaItem.js';
 import { registerActions } from './actions.js';
+import { prefersReducedMotion } from './motion.js';
 import { MODES, LIBRARY_TABS } from '../domain/screens.js';
 import { storage } from '../utils/storage.js';
 
@@ -298,6 +299,11 @@ registerActions({
         scrollToTop,
         selecionarTipo: el => selecionarTipo(el.dataset.arg),
         switchMode: el => switchMode(el.dataset.arg),
+        // O logo do topo: volta ao Início e ao alto da página, como num site
+        irParaInicio: () => {
+            switchMode('discover');
+            window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
+        },
         switchTab: el => switchTab(el.dataset.arg),
         // Do atalho no Início para a aba: sobe depois que a aba desenhou
         switchTabAndTop: async el => {

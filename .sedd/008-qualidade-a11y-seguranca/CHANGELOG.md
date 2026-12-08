@@ -2,7 +2,17 @@
 
 All notable changes to this feature will be documented in this file.
 
-## [2026-12-08, ideias da captação] — branch `redesign/o-que-jogar` (local)
+## [2026-12-08, Biblioteca] — branch `redesign/o-que-jogar` (local)
+
+### Added
+- Biblioteca: resumo numa linha, "Sortear daqui" em Quero Assistir e contagem até a estreia nos salvos (T001-157, D001-068).
+- Migração `database/watchlist_release.sql` (aplicada no banco).
+
+### Changed
+- Remover da Biblioteca pelo x de cada pôster (e de cada série em Em Andamento), como em Minhas Listas; o modo "Editar" saiu.
+- Tocar no logo do topo volta ao Início, do alto da página.
+
+## [2026-12-08, ideias da captação] — branch `redesign/o-que-jogar` (local, commit 4b5a14b)
 
 ### Added
 - Página da série: barra presa no pé com o próximo episódio e o botão "Vi o T01E03"; Salvar faz o pôster voar até a Biblioteca; etiqueta "Nova temporada" nas séries em andamento (T001-156, D001-067).

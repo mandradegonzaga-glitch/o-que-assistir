@@ -76,8 +76,17 @@ export function withRating(stored, source) {
   return rating ? { ...stored, rating } : stored;
 }
 
-// Forma em que um título do TMDB é guardado na biblioteca e nas listas
+// Forma em que um título do TMDB é guardado na biblioteca e nas listas. A data de estreia vai junto
+// quando o TMDB a tem (a Biblioteca conta os dias até ela; os salvos antes da coluna ficam sem)
 export function toLibraryItem(item, fallbackType) {
-  return withRating({ id: item.id, poster: item.poster_path, title: getTitle(item), type: item.media_type || fallbackType }, item);
+  const stored = withRating({ id: item.id, poster: item.poster_path, title: getTitle(item), type: item.media_type || fallbackType }, item);
+  const release = item.release_date || item.first_air_date;
+  return release ? { ...stored, release } : stored;
+}
+
+// O caminho de volta: o título salvo no formato do TMDB, para o que trabalha com listas do TMDB
+// (o sorteio da lista). Sem tipo guardado, filme, como nos salvos mais antigos
+export function fromLibraryItem(item) {
+  return { id: item.id, poster_path: item.poster, title: item.title, media_type: item.type || 'movie', vote_average: item.rating };
 }
 

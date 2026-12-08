@@ -1,6 +1,6 @@
 import { describe, it, expect } from '@jest/globals';
 import {
-  MEDIA_KIND, MEDIA_TYPES, SHOWCASES, getTitle, getYear, getTmdbEndpoint, isSeriesType, showcaseOf, showcaseParams, storedRating, toLibraryItem, withRating
+  MEDIA_KIND, MEDIA_TYPES, SHOWCASES, getTitle, getYear, getTmdbEndpoint, isSeriesType, showcaseOf, showcaseParams, fromLibraryItem, storedRating, toLibraryItem, withRating
 } from '../../src/domain/mediaItem.js';
 
 // Nota do TMDB guardada com o título salvo (repasse da etapa 3): só quando existe e faz sentido
@@ -24,6 +24,19 @@ describe('nota guardada', () => {
     expect(withRating({ id: 1 }, {})).toEqual({ id: 1 });
     expect(toLibraryItem({ id: 5, title: 'A', poster_path: '/a.jpg', vote_average: 7.25, media_type: 'movie' }))
       .toEqual({ id: 5, poster: '/a.jpg', title: 'A', type: 'movie', rating: 7.3 });
+  });
+
+  // Para a contagem "Em 12 dias" da Biblioteca (captação de 2026-12-08)
+  it('guarda a data de estreia (filme ou série) quando o TMDB a tem', () => {
+    expect(toLibraryItem({ id: 5, title: 'A', poster_path: '/a.jpg', release_date: '2026-12-20' }, 'movie').release).toBe('2026-12-20');
+    expect(toLibraryItem({ id: 6, name: 'B', poster_path: '/b.jpg', first_air_date: '2027-01-02' }, 'tv').release).toBe('2027-01-02');
+    expect(toLibraryItem({ id: 7, title: 'C', poster_path: '/c.jpg', release_date: '' }, 'movie')).not.toHaveProperty('release');
+  });
+
+  it('o salvo volta ao formato do TMDB (para o sorteio da lista); sem tipo guardado, filme', () => {
+    expect(fromLibraryItem({ id: 5, poster: '/a.jpg', title: 'A', type: 'tv', rating: 7.3 }))
+      .toEqual({ id: 5, poster_path: '/a.jpg', title: 'A', media_type: 'tv', vote_average: 7.3 });
+    expect(fromLibraryItem({ id: 6, poster: '/b.jpg', title: 'B' }).media_type).toBe('movie');
   });
 });
 

@@ -6,7 +6,7 @@ import { champion, choose, currentPair, isDone, stageLabel, stageTrack, startBat
 import { session, state } from '../state/appState.js';
 import { showToast } from '../ui/feedback.js';
 import { formatRating, joinMeta } from '../utils/format.js';
-import { withDetails } from './discover.js';
+import { sortearFilme, withDetails } from './discover.js';
 import { discoverRequest, fetchRandomPage, filtersSummary } from './filters.js';
 import { shuffle } from '../utils/shuffle.js';
 import { getYear, getTitle } from '../domain/mediaItem.js';
@@ -163,7 +163,7 @@ async function battleOpenChampion() {
   const winner = champion(battle);
   if (!winner) return;
   closeModal('modal-battle');
-  openDrawn(await withDetails(winner));
+  openDrawn(await withDetails(winner), { again: sortearFilme });
 }
 
 registerActions({

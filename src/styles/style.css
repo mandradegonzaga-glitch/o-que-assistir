@@ -263,6 +263,24 @@ header {
     color: var(--text-primary);
 }
 
+.logo__home {
+    /* o botão do logo (volta ao Início) só embrulha: o h1 continua dono do tamanho, da letra e do
+       espaço entre o bilhete e o nome, que mudam com a largura da tela */
+    display: flex;
+    align-items: center;
+    gap: inherit;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+}
+
 .logo h1 .icon-logo {
     color: var(--accent-text); /* o ingresso da marca é o toque de cor do topo: troca com o tipo; o nome fica branco */
     width: 28px;
@@ -1793,9 +1811,19 @@ header {
 }
 
 @media (hover: hover) and (pointer: fine) {
-    .library-item:hover .remove-btn {
+    .library-item:hover .remove-btn,
+    .up-next-card:hover .remove-btn {
         opacity: 1;
     }
+}
+
+/* Em Andamento: o x fecha a fileira do cartão, depois de "Episódios" (no canto, cobria o botão) */
+.up-next-card .remove-btn {
+    position: relative;
+    top: auto;
+    right: auto;
+    z-index: 1;
+    flex-shrink: 0;
 }
 
 /* Sem hover (toque): o botão invisível não podia ser descoberto */
@@ -6421,6 +6449,16 @@ body:has(#pwa-install-banner) {
     letter-spacing: var(--letter-spacing-tight);
 }
 
+/* Resumo embaixo dele ("12 para ver, 48 vistos"): a mesma linha de apoio das fileiras do Início
+   (.home-row__note), puxada para perto do título */
+.view-title:has(+ .view-summary:not([hidden])) { margin-bottom: var(--space-xs); }
+.view-summary {
+    margin: 0 0 var(--space-md);
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+}
+
 /* ==================== COMO USAR ==================== */
 /* "Como funcionam?" ao lado de um título de seção: abre o guia no tópico certo */
 .help-link {
@@ -8152,26 +8190,43 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
     font-variant-numeric: tabular-nums;
 }
 
-.library-edit {
+
+/* "Sortear daqui": o mesmo botão Sortear da barra de baixo (pílula na cor do tipo), na altura das
+   pílulas do filtro */
+.library-draw {
+    display: inline-flex;
     flex-shrink: 0;
+    align-items: center;
+    gap: 6px;
     min-height: 32px;
     padding: 0 var(--space-sm);
     border: 0;
-    background: none;
-    color: var(--text-secondary);
+    border-radius: var(--radius-full);
+    background: var(--accent-primary);
+    color: var(--accent-on);
     font: inherit;
-    font-size: 0.85rem;
-    font-weight: 500;
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
     cursor: pointer;
+    transition: transform var(--duration-fast) var(--ease-out);
 }
 
-.library-edit[aria-pressed="true"] { color: var(--accent-text); }
+.library-draw:active { transform: scale(0.97); }
+.library-draw[aria-busy="true"] { opacity: 0.7; cursor: progress; }
+@media (hover: hover) and (pointer: fine) {
+    .library-draw:hover { background: var(--accent-hover); }
+}
 
-/* Os x de remover só aparecem em "Editar" (antes ficavam sempre por cima dos pôsteres) */
-#library-content.is-editable:not(.is-editing) .remove-btn { display: none; }
-#library-content.is-editing .remove-btn { opacity: 1; }
+/* O pôster leva o selo de estreia no canto de baixo, como nos pôsteres do Início (.poster-badges) */
+.library-item__poster {
+    position: relative;
+    display: block;
+}
+
+/* Imagem em bloco: em linha, o vão da linha de texto embaixo dela tirava o selo do pôster */
+.library-item__poster img { display: block; }
+
 
 /* Nota embaixo do pôster (títulos salvos depois de database/title_rating.sql) */
 .library-item__rating {

@@ -23,6 +23,7 @@ import { registerActions } from '../ui/actions.js';
 import { afterAnimations, prefersReducedMotion } from '../ui/motion.js';
 import { bindDisc, resetDisc } from '../ui/discCarousel.js';
 import { flyToLibrary } from '../ui/saveFlight.js';
+import { whileBusy } from '../ui/busy.js';
 import { inWatchlist } from './libraryStore.js';
 
 // ================================================
@@ -320,7 +321,17 @@ async function loadProviders(f, type, signal, detailsPromise) {
     }
 }
 
-export async function abrirModal(item, { fromDraw = false } = {}) {
+// Como sortear o próximo quando o título aberto saiu de um sorteio (null: não saiu)
+let drawAgain = null;
+
+function sortearOutro(button) {
+    return whileBusy(button, async () => {
+        await drawAgain();
+        document.getElementById('modal-resultado').scrollTop = 0;
+    });
+}
+
+export async function abrirModal(item, { drawAgain: again = null } = {}) {
     // O tipo fica no próprio título aberto: quem o lê depois (histórico, episódios, listas) não adivinha
     const mediaType = item.media_type || state.type;
     const f = { ...item, media_type: mediaType };
@@ -345,7 +356,8 @@ export async function abrirModal(item, { fromDraw = false } = {}) {
     document.getElementById('m-poster').src = f.backdrop_path ? IMG_URL + f.backdrop_path : (f.poster_path ? IMG_URL + f.poster_path : '');
 
     // Mostra "Sortear outro" só para o que veio de um sorteio
-    document.getElementById('btn-sortear-outro').hidden = !fromDraw;
+    drawAgain = again;
+    document.getElementById('btn-sortear-outro').hidden = !drawAgain;
 
     // Limpa o título anterior antes de abrir: as seções abaixo chegam depois
     document.getElementById('video-area').style.display = 'none';
@@ -450,6 +462,7 @@ registerActions({
         carregarDetalhes: el => carregarDetalhes(Number(el.dataset.id), el.dataset.media),
         goTitleSection: el => goTitleSection(el.dataset.arg),
         marcarVistoAtual,
+        sortearOutro,
         toggleSalvarAtual,
     },
 });

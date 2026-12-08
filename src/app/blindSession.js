@@ -5,7 +5,7 @@ import { blindFacts, hasBlindOverview } from '../domain/blind.js';
 import { state } from '../state/appState.js';
 import { showToast } from '../ui/feedback.js';
 import { formatRating, joinMeta } from '../utils/format.js';
-import { pickDraw, withDetails } from './discover.js';
+import { pickDraw, sortearFilme, withDetails } from './discover.js';
 import { discoverRequest, fetchRandomPage, filtersSummary } from './filters.js';
 import { MEDIA_KIND } from '../domain/mediaItem.js';
 import { registerActions } from '../ui/actions.js';
@@ -53,7 +53,7 @@ function blindReveal() {
   const item = current;
   current = null;
   closeModal('modal-blind');
-  openDrawn(item);
+  openDrawn(item, { again: sortearFilme });
 }
 
 registerActions({

@@ -48,3 +48,14 @@ export function cinemaLabel(status, today = localDay()) {
   if (!status) return '';
   return status.kind === 'now' ? 'Nos cinemas' : `Estreia nos cinemas em ${formatPremiere(status.date, today)}`;
 }
+
+// Quanto falta para um título salvo estrear (Biblioteca, captação de 2026-12-08, modelo do Binge).
+// Até um mês, em dias ("Amanhã", "Em 12 dias"); depois, a data. Já estreou ou sem data: null
+const COUNTDOWN_DAYS = 30;
+export function premiereCountdown(release, today = localDay()) {
+  const date = day(release);
+  const days = date ? daysBetween(today, date) : 0;
+  if (days < 1) return null;
+  if (days === 1) return 'Amanhã';
+  return days <= COUNTDOWN_DAYS ? `Em ${days} dias` : `Em ${formatPremiere(date, today)}`;
+}

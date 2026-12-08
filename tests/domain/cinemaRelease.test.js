@@ -1,5 +1,5 @@
 import { describe, it, expect } from '@jest/globals';
-import { brCertification, cinemaLabel, cinemaStatus, formatPremiere, IN_THEATERS_DAYS } from '../../src/domain/cinemaRelease.js';
+import { brCertification, cinemaLabel, cinemaStatus, formatPremiere, IN_THEATERS_DAYS, premiereCountdown } from '../../src/domain/cinemaRelease.js';
 
 const TODAY = '2026-11-07';
 const dates = (country, list) => ({
@@ -68,5 +68,24 @@ describe('classificação indicativa (Brasil)', () => {
     expect(brCertification(br([{ type: 3, certification: '' }]))).toBe('');
     expect(brCertification({ results: [{ iso_3166_1: 'US', release_dates: [{ type: 3, certification: 'R' }] }] })).toBe('');
     expect(brCertification(undefined)).toBe('');
+  });
+});
+
+// Biblioteca, captação de 2026-12-08 (Binge): os salvos que ainda não estrearam mostram quanto falta
+describe('premiereCountdown', () => {
+  const today = '2026-12-08';
+  it('amanhã, em poucos dias e, passando de um mês, a data', () => {
+    expect(premiereCountdown('2026-12-09', today)).toBe('Amanhã');
+    expect(premiereCountdown('2026-12-20', today)).toBe('Em 12 dias');
+    expect(premiereCountdown('2027-01-07', today)).toBe('Em 30 dias');
+    expect(premiereCountdown('2027-01-08', today)).toBe('Em 08/01/2027');
+    expect(premiereCountdown('2026-12-31', today)).toBe('Em 23 dias');
+  });
+
+  it('já estreou, estreia hoje, sem data ou data quebrada: nada', () => {
+    expect(premiereCountdown('2026-12-08', today)).toBeNull();
+    expect(premiereCountdown('2020-01-01', today)).toBeNull();
+    expect(premiereCountdown(undefined, today)).toBeNull();
+    expect(premiereCountdown('logo', today)).toBeNull();
   });
 });

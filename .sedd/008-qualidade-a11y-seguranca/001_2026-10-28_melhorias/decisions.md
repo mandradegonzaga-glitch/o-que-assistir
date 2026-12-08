@@ -816,3 +816,19 @@ Regras combinadas: cada etapa numa branch `redesign/etapa-N`, com commit e envio
 - Carrossel de pôsteres grandes no topo do Início (Grand Home) → recusado: desfaz o "conteúdo primeiro" da parte B.
 - Galeria de cenas (/images do TMDB) e brilho no ingresso → ficaram para depois.
 - Barra de baixo e sorteio em pilha: nada melhor achado; ficam como estão.
+
+## D001-068 — Biblioteca (parte D): ideias da captação
+
+**Data:** 2026-12-08 · **Tarefa:** T001-157
+
+**Decisão (do usuário):**
+- Captação (Dribbble: Watchlist Central, Reelmark; Refero: Binge, HBO Max; inspora e theinternetdesigns sem nada de biblioteca): fazer 1) sortear da lista, 2) quanto falta para os salvos estrearem, 3) resumo numa linha.
+- "Por mais que tenhamos feito captação, devemos seguir a identidade do site/app": das referências vem só a ideia; o visual usa as peças que já existem (pílula do Sortear, selo "Estreia" dos pôsteres, linha de apoio das fileiras do Início).
+- Data de estreia guardada com o salvo (coluna nova, como a nota em title_rating.sql), em vez de pedir ao TMDB cada título da lista a cada visita; os salvos antes da coluna ficam sem selo.
+- "Sortear outro" depois do sorteio da lista continua na lista; os outros sorteios não mudam.
+- Depois de conferir: o x de Minhas Listas também em Quero Assistir, Já Assistidos e Em Andamento, e o modo "Editar" (etapa 3) sai. Em Andamento, tirar a série apaga os episódios marcados, com "Desfazer".
+
+**Alternativas consideradas:**
+- Menu no pôster (segurar / botão direito) no lugar do "Editar" (HBO Max) → recusado.
+- Buscar a data no TMDB para os salvos antigos → custo de um pedido por título; fica de fora.
+- Efeito novo do clleancode → nenhum cabe sem tomar o reservado ao Perfil e à primeira visita (a pilha em leque já está na Biblioteca).

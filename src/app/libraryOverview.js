@@ -7,6 +7,7 @@ import { on } from '../state/events.js';
 import { registerActions } from '../ui/actions.js';
 import { posterImg } from '../ui/icons.js';
 import { whileBusy } from '../ui/busy.js';
+import { isPendingRemoval } from '../ui/feedback.js';
 import { afterAnimations, prefersReducedMotion } from '../ui/motion.js';
 import { switchTab } from '../ui/navigation.js';
 import { escapeHtml } from '../utils/escapeHtml.js';
@@ -33,13 +34,33 @@ const els = () => ({
 // estando nela (ex.: o app restaurando a tela ao abrir) não volta para a visão geral.
 on('mode:changed', ({ mode, changed }) => { if (mode === 'library' && changed) showOverview(); });
 on('tab:changed', showBrowser);
-on('library:changed', () => { if (!els().overview?.hidden) renderOverview(); });
+on('library:changed', () => { renderSummary(); if (!els().overview?.hidden) renderOverview(); });
 
 function showOverview() {
     const { overview, browser } = els();
     overview.hidden = false;
     browser.hidden = true;
+    renderSummary();
     renderOverview();
+}
+
+// Resumo numa linha embaixo do título (captação de 2026-12-08, Binge e Reelmark): as mesmas contas
+// dos cartões. Em Andamento fica de fora: depende do TMDB e chegaria depois, mudando a linha.
+const SUMMARY = [
+    { tab: 'watchlist', one: 'para ver', many: 'para ver' },
+    { tab: 'vistos', one: 'visto', many: 'vistos' },
+    { tab: 'listas', one: 'lista', many: 'listas' },
+];
+
+function renderSummary() {
+    const summary = document.getElementById('library-summary');
+    if (!summary || !session.currentUser) return;
+    const parts = SUMMARY
+        .map(({ tab, one, many }) => ({ count: tileContent(tab).count, one, many }))
+        .filter(p => p.count)
+        .map(p => `${formatCount(p.count)} ${pluralize(p.count, p.one, p.many)}`);
+    summary.textContent = parts.join(', ');
+    summary.hidden = !parts.length;
 }
 
 function showBrowser() {
@@ -48,11 +69,17 @@ function showBrowser() {
     browser.hidden = false;
 }
 
+// Os títulos à vista: sem os que acabaram de ser tirados (o "Desfazer" ainda está na tela), como
+// na própria lista (library.js)
+const shownTitles = (list, key) => (list || []).filter(i => !isPendingRemoval(`${key}:${i.id}`));
+
 // O que cada cartão mostra: quantos e os pôsteres do alto da pilha (os mais recentes primeiro)
 function tileContent(tab) {
     const user = session.user;
-    if (tab === 'watchlist') return { count: user.watchlist?.length || 0, posters: (user.watchlist || []).map(i => i.poster) };
-    if (tab === 'vistos') return { count: user.history?.length || 0, posters: (user.history || []).map(i => i.poster) };
+    if (tab === 'watchlist' || tab === 'vistos') {
+        const titles = tab === 'watchlist' ? shownTitles(user.watchlist, 'watchlist_obj') : shownTitles(user.history, 'vistos_obj');
+        return { count: titles.length, posters: titles.map(i => i.poster) };
+    }
     if (tab === 'listas') return { count: user.lists?.length || 0, posters: (user.lists || []).flatMap(l => l.items.map(i => i.poster)) };
     return null; // Em andamento: depende do TMDB, chega depois
 }

@@ -77,17 +77,11 @@ on('filters:changed', () => {
     document.getElementById('person-name').innerText = personName;
 });
 
-function sortearOutro() {
-    return whileBusy(document.getElementById('btn-sortear-outro'), async () => {
-        await sortearFilme();
-        document.getElementById('modal-resultado').scrollTop = 0;
-    });
-}
 
 // Quem pode sair no sorteio: com pôster e fora da blacklist. Também é a pilha que aparece no
 // sorteio (src/ui/drawStack.js): um título tirado da lista não passa nem de relance.
 // `extra` filtra mais (ex.: só com sinopse, para a Sessão às escuras).
-const drawCandidates = (lista, extra = () => true) =>
+export const drawCandidates = (lista, extra = () => true) =>
     (lista || []).filter(m => m.poster_path && !session.blacklist.includes(m.id) && extra(m));
 
 // Um dos candidatos: (se der) fora do que já foi visto e do que acabou de sair. null se não sobrar nenhum.
@@ -133,7 +127,7 @@ function surpreendaMe() {
             showToast('Não achei uma surpresa com esses filtros. Tente outra plataforma.', 'error');
             return;
         }
-        openDrawn(sorteado);
+        openDrawn(sorteado, { again: sortearFilme });
         endDrawReveal();
         showToast(`Fora da sua zona de conforto: ${GENRE_NAMES[chosenGenre]}`);
     }, { failure: 'Erro na API.' });
@@ -165,7 +159,7 @@ async function fetchDrawList(endpoint) {
 }
 
 // Vale para o SORTEAR, a barra de baixo e o "Sortear outro": um sorteio por vez
-function sortearFilme() {
+export function sortearFilme() {
     const btn = document.getElementById('btn-sortear');
     return whileBusy(btn, async () => {
         const idle = btn.innerHTML;
@@ -192,7 +186,7 @@ async function drawFromFilters() {
         return { item: escolhido, pool: drawCandidates(lista) };
     }, withDetails);
     if (sorteado) {
-        openDrawn(sorteado);
+        openDrawn(sorteado, { again: sortearFilme });
         endDrawReveal();
     }
 }
@@ -282,7 +276,6 @@ registerActions({
         surpreendaMe,
         selectPerson: el => selectPerson(Number(el.dataset.id), el.dataset.name),
         sortearFilme,
-        sortearOutro,
         fecharResultados,
     },
     input: {

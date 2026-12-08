@@ -65,7 +65,7 @@ test.describe('convidado', () => {
     await openLibrary(page);
     const items = page.locator('#library-content .library-item:visible');
     await expect(items).toHaveCount(1);
-    await page.locator('#library-content .library-edit').click();
+    await items.first().hover(); // o x aparece ao passar o mouse, como em Minhas Listas
     await page.locator('#library-content .remove-btn').click();
     await expect(items).toHaveCount(0);
     await page.locator('#undo-toast-btn').click();

@@ -252,13 +252,13 @@ export function supabaseRemoveFromHistory(userId, tmdbId) {
 export function supabaseGetWatchlist(userId) {
     return run('obter watchlist',
         () => supabase.from(TABLE.WATCHLIST).select('*').eq('user_id', userId).order('added_at', { ascending: false }),
-        data => ({ watchlist: data.map(item => withRating({ id: item.tmdb_id, title: item.title, poster: item.poster_path, type: item.media_type }, item)) }),
+        data => ({ watchlist: data.map(item => withRating({ id: item.tmdb_id, title: item.title, poster: item.poster_path, type: item.media_type, ...(item.release_date && { release: item.release_date }) }, item)) }),
         { watchlist: [] });
 }
 
 export function supabaseAddToWatchlist(userId, item) {
     return insertOnce('adicionar à watchlist',
-        () => supabase.from(TABLE.WATCHLIST).insert({ user_id: userId, ...titleRow(item) }).select().single(),
+        () => supabase.from(TABLE.WATCHLIST).insert({ user_id: userId, ...titleRow(item), release_date: item.release || null }).select().single(),
         'Item já existe na watchlist');
 }
 

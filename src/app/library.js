@@ -1,6 +1,6 @@
 // Biblioteca: Quero Assistir, Em Andamento, Já Assistidos e Minhas Listas (src/app/userLists.js)
 import { ph } from '../ui/phosphor.js';
-import { getAllSeriesInProgress } from './episodeStore.js';
+import { clearSeries, getAllSeriesInProgress } from './episodeStore.js';
 import { addToHistory, addToWatchlist, inHistory, inWatchlist, removeFromHistory, removeFromWatchlist } from './libraryStore.js';
 import { tmdbGet } from '../api/tmdb.js';
 import { getAllSeasons } from '../api/tmdbSeries.js';
@@ -10,6 +10,7 @@ import { renderListsTab } from './userLists.js';
 import { reactionOf } from '../domain/reactions.js';
 import { seriesUpNext } from '../domain/seriesProgress.js';
 import { hasNewSeason } from '../domain/filters.js';
+import { premiereCountdown } from '../domain/cinemaRelease.js';
 import { session, state } from '../state/appState.js';
 import { isPendingRemoval, scheduleUndoable, showToast } from '../ui/feedback.js';
 import { escapeHtml } from '../utils/escapeHtml.js';
@@ -69,10 +70,9 @@ export async function toggleWatchlist(f) {
 // (senão a resposta atrasada de uma aba antiga desenha por cima da aba atual)
 let renderSeq = 0;
 
-// Trocar de parte começa sem filtro e fora do modo de edição
+// Trocar de parte começa sem filtro
 let kindFilter = 'all';
-let editing = false;
-on('tab:changed', () => { kindFilter = 'all'; editing = false; });
+on('tab:changed', () => { kindFilter = 'all'; });
 on('library:changed', renderLibrary);
 on('tab:changed', renderLibrary);
 
@@ -84,9 +84,6 @@ async function renderLibrary() {
     const seq = ++renderSeq;
 
     const div = document.getElementById('library-content');
-    // "Editar" (mostrar os x de remover) só existe em Quero assistir e Já vistos
-    div.classList.toggle('is-editable', state.tab === 'watchlist' || state.tab === 'vistos');
-    div.classList.toggle('is-editing', editing);
 
     if (state.tab === 'listas') {
         renderListsTab(div);
@@ -124,19 +121,28 @@ async function renderLibrary() {
     const key = state.tab === 'watchlist' ? 'watchlist_obj' : 'vistos_obj';
     const groups = KINDS.map(k => ({ ...k, items: list.filter(k.match) })).filter(g => g.items.length);
     const shown = groups.filter(g => kindFilter === 'all' || g.kind === kindFilter);
-    div.innerHTML = libraryToolbar(groups) + (shown.length ? shown : groups)
+    const visible = shown.length ? shown : groups;
+    div.innerHTML = libraryToolbar(groups, visible) + visible
         .map(g => libraryGroup(g.name, g.items, g.kind, key)).join('');
 }
 
-// Filtro por tipo (só quando há mais de um tipo na lista) e "Editar", que mostra os x de remover
-function libraryToolbar(groups) {
+const SHUFFLE_ICON = ph('shuffle', { weight: 'bold', cls: 'icon icon-16' });
+
+// Filtro por tipo (só quando há mais de um tipo na lista) e "Sortear daqui" (Quero Assistir, com dois
+// títulos ou mais à vista; src/app/listDraw.js). Remover é pelo x de cada pôster, como em Minhas Listas
+function libraryToolbar(groups, visible) {
+    const canDraw = state.tab === 'watchlist' && visible.reduce((n, g) => n + g.items.length, 0) >= 2;
+    const draw = canDraw
+        ? `<button type="button" class="library-draw" data-action="sortearDaLista" data-arg="${kindFilter}">${SHUFFLE_ICON}Sortear daqui</button>`
+        : '';
     const pills = groups.length > 1
         ? [{ kind: 'all', name: 'Todos', items: groups.flatMap(g => g.items) }, ...groups].map(g =>
             `<button type="button" class="library-filter__pill" data-action="filtrarBiblioteca" data-arg="${g.kind}" aria-pressed="${kindFilter === g.kind}">${g.name} <span class="library-filter__count">${g.items.length}</span></button>`).join('')
         : '';
+    if (!pills && !draw) return '';
     return `<div class="library-toolbar grid-full">
         <div class="library-filter" role="group" aria-label="Mostrar">${pills}</div>
-        <button type="button" class="library-edit" data-action="alternarEdicaoBiblioteca" aria-pressed="${editing}">${editing ? 'Concluir' : 'Editar'}</button>
+        ${draw}
     </div>`;
 }
 
@@ -145,10 +151,13 @@ function libraryGroup(title, items, media, key) {
     const cards = items.map(f => {
         const reaction = key === 'vistos_obj' ? reactionOf(f.reaction) : null;
         const rating = f.rating ? formatRating(f.rating) : '';
-        const name = escapeHtml([f.title || 'Abrir título', rating && `nota ${rating}`, reaction?.label].filter(Boolean).join(', '));
+        // Quanto falta para estrear (captação de 2026-12-08, Binge): o selo "Estreia" dos pôsteres do Início
+        const countdown = key === 'watchlist_obj' ? premiereCountdown(f.release) : null;
+        const name = escapeHtml([f.title || 'Abrir título', rating && `nota ${rating}`, countdown && `estreia ${countdown.toLowerCase()}`, reaction?.label].filter(Boolean).join(', '));
+        const premiere = countdown ? `<span class="poster-badges" aria-hidden="true"><span class="poster-badge poster-badge--premiere">${countdown}</span></span>` : '';
         const badge = reaction ? reactionImg(reaction.id, { cls: 'title-reaction', size: 30 }) : '';
         const ratingLine = rating ? `<span class="library-item__rating" aria-hidden="true">★ ${rating}</span>` : '';
-        return `<div class="library-item"><button type="button" class="library-item__open" data-action="carregarDetalhes" data-id="${f.id}" data-media="${media}" aria-label="${name}">${posterImg(f.poster)}${badge}${ratingLine}</button><button type="button" class="remove-btn" data-action="removeLibItem" data-key="${key}" data-id="${f.id}" aria-label="Remover ${escapeHtml(f.title || 'título')}">${CLOSE_ICON}</button></div>`;
+        return `<div class="library-item"><button type="button" class="library-item__open" data-action="carregarDetalhes" data-id="${f.id}" data-media="${media}" aria-label="${name}"><span class="library-item__poster">${posterImg(f.poster)}${premiere}</span>${badge}${ratingLine}</button><button type="button" class="remove-btn" data-action="removeLibItem" data-key="${key}" data-id="${f.id}" aria-label="Remover ${escapeHtml(f.title || 'título')}">${CLOSE_ICON}</button></div>`;
     });
     return `<div class="library-group-title">${joinMeta([title, String(items.length)])}</div>${cards.join('')}`;
 }
@@ -163,7 +172,9 @@ export async function loadSeriesInProgress() {
     // Série marcada como vista sai de Em Andamento, mesmo sem todos os episódios marcados
     const seen = new Set((session.user.history || []).map(h => h.id));
     const pending = result.series.filter(s => !seen.has(s.id));
-    const series = await Promise.all(pending.map(async s => {
+    // Tirada de Em Andamento com o "Desfazer" ainda na tela: já não aparece (aqui, no Início e nos cartões)
+    const shown = pending.filter(s => !isPendingRemoval(`andando:${s.id}`));
+    const series = await Promise.all(shown.map(async s => {
         try {
             const info = await tmdbGet(`/tv/${s.id}`, {}, { ttl: 3_600_000 });
             const allSeasons = await getAllSeasons(s.id, info.number_of_seasons || 0);
@@ -215,6 +226,7 @@ async function renderAndando(div, isStale = () => false) {
                     <button type="button" class="up-next-card__action" data-action="abrirEpisodios" data-id="${s.id}" data-media="${s.type || 'tv'}" aria-label="Episódios de ${escapeHtml(s.title)}">
                         Episódios
                     </button>
+                    <button type="button" class="remove-btn" data-action="removeLibItem" data-key="andando" data-id="${s.id}" aria-label="Tirar ${escapeHtml(s.title)} de Em Andamento">${CLOSE_ICON}</button>
                 </article>`;
     });
 
@@ -229,11 +241,19 @@ async function renderAndando(div, isStale = () => false) {
 export const isRemovingWatched = id => isPendingRemoval(`vistos_obj:${id}`);
 export const isWatched = id => inHistory(id) && !isRemovingWatched(id);
 
+// O que cada parte diz e grava ao tirar um título. Em Andamento tira a série apagando os episódios
+// marcados (é deles que a parte sai); os outros, só da lista. Devolvem true se gravou.
+const REMOVAL = {
+    watchlist_obj: { message: 'Removido de Quero Assistir.', commit: id => removeFromWatchlist(id) },
+    vistos_obj: { message: 'Removido de Já Assistidos.', commit: id => removeFromHistory(id, { clearEpisodes: true }) },
+    andando: { message: 'Removida de Em Andamento.', commit: async id => (await clearSeries(id)).success },
+};
+
 // Tira de uma parte da Biblioteca com "Desfazer" (pela Biblioteca ou pelo "Já visto" do título)
 export function removeFromLibrary(key, id, card = null) {
     if (!session.currentUser) return;
     scheduleUndoable({
-        message: key === 'vistos_obj' ? 'Removido de Já Assistidos.' : 'Removido de Quero Assistir.',
+        message: REMOVAL[key].message,
         hide: `${key}:${id}`,
         apply: () => {
             const hadFocus = !!card?.contains(document.activeElement);
@@ -243,24 +263,24 @@ export function removeFromLibrary(key, id, card = null) {
         },
         undo: async (refocus) => {
             await emit('library:changed');
-            if (refocus) document.querySelector(`#library-content .library-item__open[data-id="${id}"]`)?.focus();
+            if (refocus) document.querySelector(`#library-content [data-action="carregarDetalhes"][data-id="${id}"]`)?.focus();
         },
-        commit: () => commitRemoveLibItem(key, id),
-        focusAfter: () => document.querySelector('#library-content .library-item:not([hidden]) .library-item__open') || document.querySelector('[role="tab"][aria-controls="library-content"][aria-selected="true"]'),
+        commit: () => commitRemoval(key, id),
+        focusAfter: () => document.querySelector('#library-content :is(.library-item, .up-next-card):not([hidden]) [data-action="carregarDetalhes"]') || document.querySelector('[role="tab"][aria-controls="library-content"][aria-selected="true"]'),
     });
 }
 
-async function commitRemoveLibItem(key, id) {
-    const removed = key === 'vistos_obj'
-        ? await removeFromHistory(id, { clearEpisodes: true })
-        : await removeFromWatchlist(id);
-    if (!removed) showToast('Não foi possível remover. O título continua na lista.', 'error');
+async function commitRemoval(key, id) {
+    if (!(await REMOVAL[key].commit(id))) {
+        showToast('Não foi possível remover. O título continua na lista.', 'error');
+        return;
+    }
+    if (key === 'andando') emit('library:changed'); // a série some também do Início e dos cartões
 }
 
 registerActions({
     click: {
-        removeLibItem: el => removeFromLibrary(el.dataset.key, Number(el.dataset.id), el.closest('.library-item')),
+        removeLibItem: el => removeFromLibrary(el.dataset.key, Number(el.dataset.id), el.closest('.library-item, .up-next-card')),
         filtrarBiblioteca: el => { kindFilter = el.dataset.arg; renderLibrary(); },
-        alternarEdicaoBiblioteca: () => { editing = !editing; renderLibrary(); },
     },
 });
