@@ -832,3 +832,17 @@ Regras combinadas: cada etapa numa branch `redesign/etapa-N`, com commit e envio
 - Menu no pôster (segurar / botão direito) no lugar do "Editar" (HBO Max) → recusado.
 - Buscar a data no TMDB para os salvos antigos → custo de um pedido por título; fica de fora.
 - Efeito novo do clleancode → nenhum cabe sem tomar o reservado ao Perfil e à primeira visita (a pilha em leque já está na Biblioteca).
+
+## D001-069 — Roleta (parte D): roda em grafite e vencedora acesa
+
+**Data:** 2026-12-08 · **Tarefa:** T001-158
+
+**Decisão (do usuário):**
+- Captação (Dribbble: spinChoice de Duygu Can, Spin the Wheel de Chamberlain Adaeze, Vote or Spin de ZI YUAN; inspora sem busca; clleancode sem efeito livre que coubesse): fazer só 1) roda em tons de grafite, com a cor do tipo no ponteiro e no miolo, e 2) a fatia vencedora acende na cor do tipo e as outras escurecem.
+- A roda continua (rolo vertical descartado antes).
+
+**Alternativas consideradas:**
+- Nome sorteado no lugar do título da tela → recusado.
+- Pílulas para encher a roda (Quero assistir, últimos sorteios, Indicações) → recusado.
+- Opções entrando uma a uma (clleancode) → recusado.
+- Desempate do Match na roleta → recusado por agora.

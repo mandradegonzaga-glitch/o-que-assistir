@@ -1,4 +1,5 @@
 // Roleta personalizada (repasse da etapa 6): títulos com pôster (sugestões enquanto se digita),
+// roda em tons de grafite com a vencedora acesa na cor do tipo (captação de 2026-12-08),
 // nomes em arco sempre de pé (texto em arco do clleancode), aro de luzes que piscam enquanto gira
 // (ref.: "Spin the Wheel", ScreensLab), o botão de girar no centro da roda e o resultado com o
 // pôster, "Ver título" e "Girar de novo".
@@ -9,7 +10,7 @@ import { checkAllBadges } from './badges.js';
 import { grantXp, trackChallenge } from './progress.js';
 import { carregarDetalhes, fecharModal } from './titleModal.js';
 import { arcLetters } from '../domain/arcText.js';
-import { computeSpinRotation } from '../domain/roulette.js';
+import { computeSpinRotation, sliceTone } from '../domain/roulette.js';
 import { isSameRouletteItem, normalizeRouletteItems, toRouletteItem } from '../domain/rouletteItems.js';
 import { getTitle, getTmdbEndpoint } from '../domain/mediaItem.js';
 import { isGuest, session, state } from '../state/appState.js';
@@ -34,11 +35,15 @@ const WHEEL_PX = 320;
 const LABEL_RADIUS = 118;
 const LABEL_FONT = "800 15px 'Big Shoulders Display', sans-serif";
 const LABEL_ROOM = 0.86; // parte da fatia que o nome pode ocupar
-const COLORS = ['#ffc94d', '#3dd6c6', '#ff8fb8', '#9d8cff', '#ff9f5a'];
+// Fatias em tons de grafite (captação de 2026-12-08, ref. "Spin the Wheel", Chamberlain Adaeze):
+// a cor do tipo fica só para a vencedora, que acende quando a roda para
+const TONES = ['--bg-elevated', '--bg-secondary', '--bg-card'];
+const DIM_ALPHA = 0.55; // quanto as perdedoras escurecem
 const SPIN_LABEL = 'Girar';
 
 let spinning = false;
 let winnerItem = null;
+let drawn = { turnDeg: 0, litIndex: -1 }; // como a roda está desenhada, para refazer na cor de outro tipo
 
 const wrapper = () => document.querySelector('.roulette-wheel-wrapper');
 const spinButton = () => document.getElementById('btn-girar');
@@ -85,6 +90,8 @@ function currentItem() {
 }
 
 const inWheel = item => state.rouletteItems.some(i => isSameRouletteItem(i, item));
+
+on('type:changed', () => desenharRoleta(drawn.turnDeg, drawn.litIndex));
 
 on('title:opened', () => {
     updateRouletteButton();
@@ -176,18 +183,27 @@ function fitLabel(ctx, name, maxWidth) {
 
 // Desenha a roda para quem a vê girada `turnDeg` graus: os nomes ficam de pé na tela (em cima e
 // embaixo), e não só com a roda parada no começo. Depois de girar, a roda é redesenhada na posição
-// em que parou, para o nome do vencedor ficar de pé sob o ponteiro.
-function desenharRoleta(turnDeg = 0) {
+// em que parou, para o nome do vencedor ficar de pé sob o ponteiro, e ganha por cima uma camada com
+// a fatia vencedora acesa (`litIndex`), que aparece aos poucos pelo CSS.
+function desenharRoleta(turnDeg = 0, litIndex = -1) {
+    drawn = { turnDeg, litIndex };
     const wheel = document.getElementById('roulette-wheel');
     wheel.innerHTML = '';
-    const items = state.rouletteItems;
-    if (items.length === 0) return;
+    if (state.rouletteItems.length === 0) return;
+    wheel.appendChild(wheelCanvas(turnDeg, -1));
+    if (litIndex >= 0) {
+        const lit = wheelCanvas(turnDeg, litIndex);
+        lit.classList.add('is-lit');
+        wheel.appendChild(lit);
+    }
+}
 
+function wheelCanvas(turnDeg, litIndex) {
+    const items = state.rouletteItems;
     const canvas = document.createElement('canvas');
     const scale = window.devicePixelRatio || 1; // nítido em telas de alta densidade
     canvas.width = WHEEL_PX * scale;
     canvas.height = WHEEL_PX * scale;
-    wheel.appendChild(canvas);
 
     const ctx = canvas.getContext('2d');
     ctx.scale(scale, scale);
@@ -197,12 +213,20 @@ function desenharRoleta(turnDeg = 0) {
     ctx.font = LABEL_FONT;
 
     items.forEach((item, i) => {
+        const isLit = i === litIndex;
+        const isDim = litIndex >= 0 && !isLit;
         const startAngle = i * sliceAngle - Math.PI / 2;
         ctx.beginPath();
         ctx.arc(c, c, c, startAngle, startAngle + sliceAngle);
         ctx.lineTo(c, c);
-        ctx.fillStyle = COLORS[i % COLORS.length];
+        ctx.fillStyle = themeColor(isLit ? '--accent-primary' : TONES[sliceTone(i, items.length)]);
         ctx.fill();
+        if (isDim) {
+            ctx.globalAlpha = DIM_ALPHA;
+            ctx.fillStyle = themeColor('--bg-deep');
+            ctx.fill();
+            ctx.globalAlpha = 1;
+        }
         ctx.strokeStyle = themeColor('--bg-primary');
         ctx.lineWidth = 3;
         ctx.stroke();
@@ -212,7 +236,7 @@ function desenharRoleta(turnDeg = 0) {
         const letters = arcLetters(chars.map(ch => ctx.measureText(ch).width), {
             centerAngle: startAngle + sliceAngle / 2 + turn, radius: LABEL_RADIUS,
         });
-        ctx.fillStyle = themeColor('--accent-on'); // texto escuro: todas as fatias são claras
+        ctx.fillStyle = themeColor(isLit ? '--accent-on' : isDim ? '--text-muted' : '--text-primary');
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         letters.forEach(({ angle, rotation }, k) => {
@@ -224,6 +248,7 @@ function desenharRoleta(turnDeg = 0) {
             ctx.restore();
         });
     });
+    return canvas;
 }
 
 function setCenter(content) {
@@ -252,7 +277,7 @@ async function girarRoleta() {
     await (reduce ? new Promise(resolve => setTimeout(resolve, REDUCED_PAUSE_MS)) : afterAnimations(wheel));
 
     wrapper().classList.remove('is-spinning');
-    desenharRoleta(rotation);
+    desenharRoleta(rotation, winnerIndex);
     setCenter(SPIN_LABEL);
     showWinner(winnerItem);
     spinning = false;

@@ -5,3 +5,10 @@ export function computeSpinRotation(winnerIndex, itemCount, spins) {
   const center = (winnerIndex + 0.5) * sliceAngle;
   return Math.trunc(spins) * 360 - center;
 }
+
+// Tom de cada fatia (0 e 1 alternados; 2 só na última de uma roda ímpar, que encostaria na primeira
+// com o mesmo tom): as vizinhas sempre se distinguem, sem cor (a cor fica para a vencedora)
+export function sliceTone(index, count) {
+  if (count % 2 === 1 && index === count - 1) return 2;
+  return index % 2;
+}

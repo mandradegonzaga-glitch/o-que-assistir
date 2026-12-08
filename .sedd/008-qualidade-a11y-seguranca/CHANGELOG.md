@@ -2,6 +2,14 @@
 
 All notable changes to this feature will be documented in this file.
 
+## [2026-12-08, Roleta] — branch `redesign/o-que-jogar` (local)
+
+### Changed
+- Roleta: fatias em tons de grafite e, ao parar, a vencedora acende na cor do tipo (T001-158, D001-069).
+
+### Fixed
+- Canvas (roleta, cartão "Seu gosto") lia sempre o destaque de filme: `themeColor` agora lê do `<body>`.
+
 ## [2026-12-08, Biblioteca] — branch `redesign/o-que-jogar` (local)
 
 ### Added

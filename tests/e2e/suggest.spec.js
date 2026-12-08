@@ -117,6 +117,41 @@ test.describe('Roleta: sugestões, pôster e resultado', () => {
     await expect(page.locator('#m-title')).toHaveText(name);
   });
 
+  // Captação da Roleta (2026-12-08): roda em tons de grafite; ao parar, a fatia vencedora acende na
+  // cor do tipo escolhido e as outras escurecem. Lê o pixel da fatia sob o ponteiro (topo) e o da
+  // fatia oposta (base), perto da borda, longe dos nomes.
+  test('roda em cinza; ao parar, a vencedora acende na cor do tipo e as outras escurecem', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.addInitScript(() => localStorage.setItem('roulette_items', JSON.stringify(['Duna', 'Parasita'])));
+    await enterAsGuest(page);
+    await page.locator('#btn-tv').click(); // Séries: a cor do tipo não é a amarela padrão
+    await page.locator('#tab-mode-roulette').click();
+    // Pontos perto da borda, longe dos nomes: com 2 opções, a 1ª fatia é a metade direita antes do
+    // giro (a divisa passa pelo topo)
+    const pixels = selector => page.locator(selector).evaluate(canvas => {
+      const ctx = canvas.getContext('2d');
+      const at = (x, y) => [...ctx.getImageData(Math.round(canvas.width * x), Math.round(canvas.height * y), 1, 1).data.slice(0, 3)];
+      return { right: at(0.96, 0.5), left: at(0.04, 0.5) };
+    });
+    const isGray = ([r, g, b]) => Math.max(r, g, b) - Math.min(r, g, b) <= 8;
+    const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+
+    const before = await pixels('#roulette-wheel canvas');
+    expect(isGray(before.right) && isGray(before.left)).toBe(true);
+    expect(before.right).not.toEqual(before.left); // dois tons: as vizinhas se distinguem
+
+    await page.locator('#btn-girar').click();
+    await expect(page.locator('#roulette-winner')).toBeVisible();
+    // o canvas é lido sem o giro (quem gira é o CSS da roda): a fatia de cada um continua no mesmo lado
+    const lit = await pixels('#roulette-wheel canvas.is-lit');
+    const tv = await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--type-tv').trim());
+    const winner = await page.locator('#roulette-winner .roulette-winner__name .sr-only').textContent();
+    const [won, lost] = winner === 'Duna' ? ['right', 'left'] : ['left', 'right'];
+    expect(lit[won]).toEqual(hex(tv));
+    expect(isGray(lit[lost])).toBe(true);
+    expect(Math.max(...lit[lost])).toBeLessThan(Math.max(...before[lost])); // a perdedora escurece
+  });
+
   test('o texto de exemplo do campo cabe inteiro', async ({ page }) => {
     await openRoulette(page);
     await page.setViewportSize({ width: 360, height: 740 }); // a aba do topo some no celular: muda depois de abrir

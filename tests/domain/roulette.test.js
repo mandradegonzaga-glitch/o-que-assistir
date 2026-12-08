@@ -1,5 +1,5 @@
 import { describe, it, expect } from '@jest/globals';
-import { computeSpinRotation } from '../../src/domain/roulette.js';
+import { computeSpinRotation, sliceTone } from '../../src/domain/roulette.js';
 
 // Conferência independente: qual fatia fica sob o ponteiro (no topo) depois de girar `rotation` graus,
 // com a primeira fatia começando no topo e as seguintes em sentido horário
@@ -26,5 +26,20 @@ describe('computeSpinRotation', () => {
 
   it('always spins forward by at least the requested whole turns minus one', () => {
     expect(computeSpinRotation(3, 4, 5)).toBeGreaterThan(4 * 360);
+  });
+});
+
+describe('sliceTone', () => {
+  it('alternates the two tones so neighbours never match, also across the start of the wheel', () => {
+    for (let count = 1; count <= 12; count++) {
+      const tones = Array.from({ length: count }, (_, i) => sliceTone(i, count));
+      for (let i = 0; i < count && count > 1; i++) {
+        expect(tones[i]).not.toBe(tones[(i + 1) % count]);
+      }
+    }
+  });
+
+  it('uses only the two main tones when the count is even', () => {
+    expect([0, 1, 2, 3].map(i => sliceTone(i, 4))).toEqual([0, 1, 0, 1]);
   });
 });

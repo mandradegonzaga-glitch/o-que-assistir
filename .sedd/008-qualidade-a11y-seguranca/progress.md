@@ -20,6 +20,8 @@
 
 ## Para retomar
 
+**2026-12-08 (Roleta, parte D):** captação feita; o usuário escolheu só a roda em tons de grafite e a vencedora que acende na cor do tipo (T001-158, D001-069). Feito e verificado (Jest 525, e2e 385, 0 ciclos), **SEM COMMIT, esperando o usuário conferir**. Junto: `themeColor` passou a ler do `<body>` (o cartão "Seu gosto" agora sai na cor do tipo atual; perguntar se ele prefere fixo no amarelo). Depois: Match (referências só de interação).
+
 **2026-12-08:** parte D do Início APROVADA e commitada (com títulos das fileiras maiores e brancos). Nova captação (Dribbble + inspora + theinternetdesigns) para revisar o feito: o usuário escolheu fazer AGORA 1) botão fixo "Continuar T1 · E3" na página do título (ref CineWave, dribbble 27452095), 2) pôsteres que voam para o marcador ao Salvar (60fps), 4) selo "Nova temporada" no pôster (junto do "Estreia"). Depois: Biblioteca → Roleta → Match.
 **As 3 ideias FEITAS e APROVADAS (T001-156, D001-067), commitadas em 4b5a14b.**
 

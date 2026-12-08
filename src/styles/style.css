@@ -5061,6 +5061,18 @@ select.input-dark {
     height: 100%;
 }
 
+/* Ao parar, a camada com a vencedora acesa aparece por cima (só opacidade: vale também com
+   "reduzir movimento") */
+.roulette-wheel canvas.is-lit {
+    position: absolute;
+    inset: 0;
+    animation: wheel-lit 0.32s var(--ease-out) both;
+}
+
+@keyframes wheel-lit {
+    from { opacity: 0; }
+}
+
 .roulette-pointer {
     top: -18px;
 }
