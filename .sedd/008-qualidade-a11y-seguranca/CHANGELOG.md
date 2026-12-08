@@ -2,7 +2,12 @@
 
 All notable changes to this feature will be documented in this file.
 
-## [2026-12-05, parte D: Início] — branch `redesign/o-que-jogar` (local, sem commit)
+## [2026-12-08, ideias da captação] — branch `redesign/o-que-jogar` (local)
+
+### Added
+- Página da série: barra presa no pé com o próximo episódio e o botão "Vi o T01E03"; Salvar faz o pôster voar até a Biblioteca; etiqueta "Nova temporada" nas séries em andamento (T001-156, D001-067).
+
+## [2026-12-05, parte D: Início] — branch `redesign/o-que-jogar` (local, commit 0202227)
 
 ### Changed
 - Outros jeitos de escolher na linha dos filtros, só com o nome; Histórico virou a fileira "Seus últimos sorteios"; ingresso da marca enquanto o app carrega; indicações sem gênero repetido; títulos das fileiras mais visíveis (T001-155, D001-066).

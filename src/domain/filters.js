@@ -115,3 +115,11 @@ export function isRecentRelease(item, type, today = new Date()) {
   const w = releaseWindow(endpoint, today);
   return Boolean(date) && date >= w.from && date <= w.to;
 }
+
+// Selo "Nova temporada" nas séries que a pessoa segue: uma temporada da 2ª em diante (a 1ª é a
+// estreia da série; a 0, especiais) estreou no mesmo período das séries em Lançamentos.
+// `series` são os detalhes do TMDB (/tv/{id}), com `seasons`.
+export function hasNewSeason(series, today = new Date()) {
+  const w = releaseWindow('tv', today);
+  return (series?.seasons || []).some(s => s.season_number > 1 && s.air_date && s.air_date >= w.from && s.air_date <= w.to);
+}

@@ -56,6 +56,8 @@ Direção decidida nas varreduras do Dribbble (2026-11-06 a 08) e nas etapas 1 a
 - Pílulas para filtros e tipos; cartões sem cartão dentro de cartão.
 - Esqueletos no formato exato da tela que vai chegar.
 - Foco visível em todo elemento interativo (`:focus-visible`), sem atraso.
+- **Página da série (2026-12-08, ref. CineWave):** o próximo episódio fica numa barra presa no pé (progresso à esquerda, que leva aos episódios; botão cheio na cor do tipo "Vi o T01E03" à direita, que marca e já passa ao seguinte). Série nunca vista: "Começar · N episódios" e o T01E01. Some quando a série acaba.
+- **"Nova temporada" (2026-12-08):** etiqueta pequena acima do nome, borda e texto na cor do tipo, só nas séries que a pessoa segue (Continue assistindo, Em Andamento), quando a 2ª temporada em diante estreou nos últimos 60 dias. Não vai no pôster: nesses cartões ele é pequeno demais.
 
 ## Movimento
 
@@ -65,6 +67,7 @@ Direção decidida nas varreduras do Dribbble (2026-11-06 a 08) e nas etapas 1 a
 - `:hover` só dentro de `(hover: hover) and (pointer: fine)`. Apertar = `scale(0.97)`.
 - **Reduzir movimento:** mais suave, não zero; o sorteio abre direto.
 - Nada que pisca ou pulsa sem estar "ao vivo".
+- **Salvar (2026-12-08, ref. 60fps):** o pôster sai do botão, sobe num arco, gira e encolhe até a aba Biblioteca à vista (topo no computador, barra de baixo no celular), que dá um pulinho. 650 ms, `--ease-in-out`. Tirar da lista não voa; reduzir movimento só salva.
 
 ## Texto (pt-BR)
 

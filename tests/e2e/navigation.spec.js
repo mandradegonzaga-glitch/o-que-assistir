@@ -226,6 +226,33 @@ test.describe('Continue assistindo', () => {
     await expect(page.locator('#episodes-section')).toBeVisible();
   });
 
+  // Captação de 2026-12-08 (CineWave): temporada que acabou de estrear ganha selo no pôster, aqui e
+  // em Em Andamento; a mesma série sem temporada nova fica sem selo
+  for (const [premiere, shows] of [['2026-11-20', true], ['2025-01-10', false]]) {
+    test(`selo "Nova temporada" ${shows ? 'quando a T2 estreou há pouco' : 'não aparece com a T2 antiga'}`, async ({ page }) => {
+      await page.clock.setFixedTime(new Date(2026, 11, 8, 12, 0));
+      await page.route(/\/tmdb\/tv\/1(\?|$)/, route => route.fulfill({ contentType: 'application/json', json: {
+        id: 1, name: 'Série Um', number_of_seasons: 2, number_of_episodes: 6,
+        seasons: [{ season_number: 1, air_date: '2020-01-01' }, { season_number: 2, air_date: premiere }],
+      } }));
+      await seedSeries(page);
+      await enterAsGuest(page);
+      const card = page.locator('#continue-row .home-card');
+      await expect(card).toHaveCount(1);
+      const badge = card.locator('.new-season-tag');
+      if (shows) {
+        await expect(badge).toHaveText('Nova temporada');
+        await expect(card).toHaveAttribute('aria-label', /, nova temporada$/);
+      } else {
+        await expect(card.locator('.home-card__meta')).toBeVisible();
+        await expect(badge).toHaveCount(0);
+      }
+      await page.locator('#continue-row').getByRole('button', { name: 'Ver tudo' }).click();
+      await expect(page.locator('.up-next-card')).toHaveCount(1);
+      await expect(page.locator('.up-next-card .new-season-tag')).toHaveCount(shows ? 1 : 0);
+    });
+  }
+
   test('sem série começada, a fileira não aparece', async ({ page }) => {
     await enterAsGuest(page);
     await expect(page.locator('#daily-row')).toBeVisible();

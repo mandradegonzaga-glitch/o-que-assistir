@@ -12,6 +12,7 @@ import { cachedSeason, getAllSeasons, getSeason } from '../api/tmdbSeries.js';
 import { buildEpisodeKey, episodeCode, parseEpisodeKey, seriesUpNext } from '../domain/seriesProgress.js';
 import { tmdbImage } from '../domain/mediaItem.js';
 import { registerActions } from '../ui/actions.js';
+import { whileBusy } from '../ui/busy.js';
 import { inHistory, inWatchlist, removeFromHistory, removeFromWatchlist } from './libraryStore.js';
 
 
@@ -26,7 +27,7 @@ async function loadEpisodesSection(seriesData) {
     const seasons = document.getElementById('episodes-seasons');
     const list = document.getElementById('episodes-list');
     if (!section || !seasons || !list) return;
-    document.getElementById('m-series-progress').hidden = true; // a do título anterior não fica
+    document.getElementById('m-series-next').hidden = true; // a do título anterior não fica
 
     if (!canTrackEpisodes()) {
         section.hidden = true;
@@ -147,8 +148,10 @@ async function toggleEpisode(seriesId, seasonNumber, episodeNumber, checked) {
         session.episodes.watchedKeys.delete(key);
     }
 
+    // Pode vir do botão da barra do pé (marcarProximoEpisodio), não só do próprio checkbox
     const checkbox = document.querySelector(`.episode-checkbox[data-series="${seriesId}"][data-season="${seasonNumber}"][data-episode="${episodeNumber}"]`);
     if (checkbox) {
+        checkbox.checked = checked;
         checkbox.closest('.episode-item')?.classList.toggle('is-watched', checked);
     }
     updateSeasonCounter(seriesId, seasonNumber);
@@ -210,7 +213,9 @@ function renderSeasonSummary(seriesId, episodes) {
         <div class="episodes-summary__actions">${toggle}${unmarkSeries}</div>`;
 }
 
+// Só a temporada à vista tem resumo: a barra do pé pode marcar um episódio de outra
 function updateSeasonCounter(seriesId, seasonNumber) {
+    if (seasonNumber !== selectedSeason()) return;
     const seasonData = cachedSeason(seriesId, seasonNumber);
     if (seasonData) renderSeasonSummary(seriesId, seasonData.episodes);
 }
@@ -239,28 +244,48 @@ function renderSeriesStatus(seriesData) {
     renderSeriesProgress(seriesData);
 }
 
-// No alto da página: "Próximo: T01E03 · 5 restantes" e a barra (o mesmo cálculo do Continue assistindo).
-// Só para série começada e não concluída; tocar leva aos episódios.
+// Barra presa no pé da página (captação de 2026-12-08, CineWave): "Próximo: T01E03 · 5 restantes" e
+// a barra de progresso (o mesmo cálculo do Continue assistindo; tocar leva aos episódios), e o botão
+// "Vi o T01E03", que marca esse episódio. Série nunca vista: "Começar" e o T01E01. Sai quando acaba.
 async function renderSeriesProgress(seriesData) {
-    const box = document.getElementById('m-series-progress');
-    if (!box) return;
+    const bar = document.getElementById('m-series-next');
+    if (!bar) return;
     const watchedKeys = session.episodes.watchedKeys;
-    if (watchedKeys.size === 0 || !seriesData.number_of_seasons) {
-        box.hidden = true;
-        return;
-    }
+    const started = watchedKeys.size > 0;
     let upNext = null;
-    try {
-        upNext = seriesUpNext(watchedKeys, await getAllSeasons(seriesData.id, seriesData.number_of_seasons), seriesData.id);
-    } catch {
-        // sem as temporadas não há o que mostrar; a lista de episódios já avisa o erro
+    if (seriesData.number_of_seasons) {
+        try {
+            // Sem nada visto, o próximo está na 1ª temporada: série longa não pede todas ao abrir
+            const seasons = await getAllSeasons(seriesData.id, started ? seriesData.number_of_seasons : 1);
+            upNext = seriesUpNext(watchedKeys, seasons, seriesData.id);
+        } catch {
+            // sem as temporadas não há o que mostrar; a lista de episódios já avisa o erro
+        }
     }
     if (state.currentMovie?.id !== seriesData.id) return;
-    box.hidden = !upNext;
+    bar.hidden = !upNext;
     if (!upNext) return;
-    document.getElementById('m-series-progress-text').textContent =
-        joinMeta([`Próximo: ${upNext.nextLabel}`, `${upNext.remaining} ${pluralize(upNext.remaining, 'restante', 'restantes')}`]);
-    document.getElementById('m-series-progress-fill').style.width = `${upNext.percent}%`;
+    const total = seriesData.number_of_episodes || 0;
+    document.getElementById('m-series-progress-text').textContent = started
+        ? joinMeta([`Próximo: ${upNext.nextLabel}`, `${upNext.remaining} ${pluralize(upNext.remaining, 'restante', 'restantes')}`])
+        : joinMeta(['Começar', total && `${total} ${pluralize(total, 'episódio', 'episódios')}`]);
+    document.getElementById('m-series-progress-fill').style.width = `${started ? upNext.percent : 0}%`;
+    const mark = document.getElementById('m-series-next-mark');
+    mark.innerHTML = `${CHECK_ICON}Vi o ${upNext.nextLabel}`;
+    mark.setAttribute('aria-label', `Marcar ${upNext.nextLabel} como visto`);
+    mark.dataset.season = upNext.next.season_number;
+    mark.dataset.episode = upNext.next.episode_number;
+}
+
+// Botão da barra do pé: marca o episódio que ela mostra e espera ela passar para o seguinte
+// (um segundo toque nesse meio-tempo não marca o mesmo de novo)
+function marcarProximoEpisodio(button) {
+    const series = state.currentMovie;
+    if (!series) return undefined;
+    return whileBusy(button, async () => {
+        await toggleEpisode(series.id, Number(button.dataset.season), Number(button.dataset.episode), true);
+        await renderSeriesProgress(series);
+    });
 }
 
 const CHECK_ICON = ph('check', { weight: 'bold', cls: 'icon icon-16 icon-lead-4' });
@@ -417,6 +442,7 @@ registerActions({
         desmarcarTemporadaAtual,
         desmarcarTodosEpisodios,
         marcarTemporadaAtual,
+        marcarProximoEpisodio,
         marcarAteAqui: el => marcarAteAqui(Number(el.dataset.season), Number(el.dataset.episode)),
         escolherTemporada: el => onSeasonChange(Number(el.dataset.season)),
         alternarEpisodios: el => setEpisodesOpen(el.getAttribute('aria-expanded') !== 'true'),

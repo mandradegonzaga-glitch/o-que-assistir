@@ -5,7 +5,7 @@ import { session } from '../state/appState.js';
 import { switchMode, switchTab } from '../ui/navigation.js';
 import { escapeHtml } from '../utils/escapeHtml.js';
 import { joinMeta, pluralize } from '../utils/format.js';
-import { loadSeriesInProgress } from './library.js';
+import { NEW_SEASON_TAG, loadSeriesInProgress } from './library.js';
 import { on } from '../state/events.js';
 import { registerActions } from '../ui/actions.js';
 import { posterImg } from '../ui/icons.js';
@@ -13,15 +13,16 @@ import { posterImg } from '../ui/icons.js';
 const MAX_CARDS = 12;
 let seq = 0;
 
-function cardHtml({ id, title, poster, type, nextLabel, percent, remaining }) {
+function cardHtml({ id, title, poster, type, nextLabel, percent, remaining, newSeason }) {
   const name = escapeHtml(title || 'Série');
   const left = `${remaining} ${pluralize(remaining, 'restante', 'restantes')}`;
   const image = poster
     ? posterImg(poster, { cls: 'home-card__poster' })
     : '<span class="home-card__poster home-card__poster--empty" aria-hidden="true"></span>';
   return `<li>
-      <button type="button" class="home-card home-card--wide" data-action="abrirEpisodios" data-id="${id}" data-media="${type || 'tv'}" aria-label="Continuar ${name}, próximo ${nextLabel}, ${left}">
+      <button type="button" class="home-card home-card--wide" data-action="abrirEpisodios" data-id="${id}" data-media="${type || 'tv'}" aria-label="Continuar ${name}, próximo ${nextLabel}, ${left}${newSeason ? ', nova temporada' : ''}">
         ${image}
+        ${newSeason ? NEW_SEASON_TAG : ''}
         <span class="home-card__title">${name}</span>
         <span class="home-card__meta">${joinMeta([nextLabel, left])}</span>
         <span class="home-card__progress" aria-hidden="true"><span style="width:${percent}%"></span></span>

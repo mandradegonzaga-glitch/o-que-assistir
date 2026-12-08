@@ -9,6 +9,7 @@ import { grantXp, trackChallenge } from './progress.js';
 import { renderListsTab } from './userLists.js';
 import { reactionOf } from '../domain/reactions.js';
 import { seriesUpNext } from '../domain/seriesProgress.js';
+import { hasNewSeason } from '../domain/filters.js';
 import { session, state } from '../state/appState.js';
 import { isPendingRemoval, scheduleUndoable, showToast } from '../ui/feedback.js';
 import { escapeHtml } from '../utils/escapeHtml.js';
@@ -152,7 +153,8 @@ function libraryGroup(title, items, media, key) {
     return `<div class="library-group-title">${joinMeta([title, String(items.length)])}</div>${cards.join('')}`;
 }
 
-// Séries com episódios marcados e ainda sem terminar, com o próximo episódio e o progresso.
+// Séries com episódios marcados e ainda sem terminar, com o próximo episódio, o progresso e se
+// estreou temporada nova (selo "Nova temporada", captação de 2026-12-08).
 // Usado por "Em Andamento" (Biblioteca) e por "Continue assistindo" (Início).
 // started: quantas tinham episódios marcados (antes de tirar as terminadas); null se o banco falhou.
 export async function loadSeriesInProgress() {
@@ -166,11 +168,14 @@ export async function loadSeriesInProgress() {
             const info = await tmdbGet(`/tv/${s.id}`, {}, { ttl: 3_600_000 });
             const allSeasons = await getAllSeasons(s.id, info.number_of_seasons || 0);
             const upNext = seriesUpNext(s.watchedKeys, allSeasons, s.id);
-            return upNext && { ...s, ...upNext }; // concluída: não aparece
+            return upNext && { ...s, ...upNext, newSeason: hasNewSeason(info) }; // concluída: não aparece
         } catch { return null; }
     }));
     return { started: pending.length, series: series.filter(Boolean) };
 }
+
+// Etiqueta das séries que seguem com temporada nova (Em Andamento e Continue assistindo, no Início)
+export const NEW_SEASON_TAG = '<span class="new-season-tag" aria-hidden="true">Nova temporada</span>';
 
 async function renderAndando(div, isStale = () => false) {
     div.innerHTML = '<div class="library-note">Carregando...</div>';
@@ -188,7 +193,7 @@ async function renderAndando(div, isStale = () => false) {
         return;
     }
 
-    const cards = series.map(({ nextLabel, percent, remaining, ...s }) => {
+    const cards = series.map(({ nextLabel, percent, remaining, newSeason, ...s }) => {
             const poster = s.poster ? `${IMG_URL}${s.poster}` : null;
             const remainingLabel = `${remaining} ep. ${pluralize(remaining, 'restante', 'restantes')}`;
 
@@ -200,7 +205,8 @@ async function renderAndando(div, isStale = () => false) {
                         : `<div class="up-next-card__poster-placeholder">${TV_ICON}</div>`
                     }
                     <div class="up-next-card__info">
-                        <button type="button" class="up-next-card__title" data-action="carregarDetalhes" data-id="${s.id}" data-media="${s.type || 'tv'}" aria-label="Continuar ${escapeHtml(s.title)}, próximo ${nextLabel}">${escapeHtml(s.title)}</button>
+                        ${newSeason ? NEW_SEASON_TAG : ''}
+                        <button type="button" class="up-next-card__title" data-action="carregarDetalhes" data-id="${s.id}" data-media="${s.type || 'tv'}" aria-label="Continuar ${escapeHtml(s.title)}, próximo ${nextLabel}${newSeason ? ', nova temporada' : ''}">${escapeHtml(s.title)}</button>
                         <div class="up-next-card__episode">${joinMeta([`Próximo: ${nextLabel}`, remainingLabel])}</div>
                         <div class="up-next-card__progress-wrap">
                             <div class="up-next-card__progress-bar" style="width:${percent}%"></div>

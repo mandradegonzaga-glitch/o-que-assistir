@@ -22,6 +22,8 @@ import { joinMeta } from '../utils/format.js';
 import { registerActions } from '../ui/actions.js';
 import { afterAnimations, prefersReducedMotion } from '../ui/motion.js';
 import { bindDisc, resetDisc } from '../ui/discCarousel.js';
+import { flyToLibrary } from '../ui/saveFlight.js';
+import { inWatchlist } from './libraryStore.js';
 
 // ================================================
 // EPISÓDIOS — abre modal de tracking (T001-009)
@@ -361,10 +363,10 @@ export async function abrirModal(item, { fromDraw = false } = {}) {
 
     const starIcon = ph('bookmark-simple', { weight: 'bold', cls: 'icon icon-16 icon-lead-4' });
     const removeIcon = ph('bookmark-simple', { weight: 'fill', cls: 'icon icon-16 icon-lead-4' });
-    const inWatchlist = !!(session.user.watchlist || []).find(i => i.id === f.id);
+    const saved = inWatchlist(f.id);
     const watchlistLabel = isSeries ? 'Quero Assistir' : 'Salvar';
-    btnS.innerHTML = inWatchlist ? `${removeIcon}Remover da Lista` : `${starIcon}${watchlistLabel}`;
-    btnS.classList.toggle('is-on', inWatchlist);
+    btnS.innerHTML = saved ? `${removeIcon}Remover da Lista` : `${starIcon}${watchlistLabel}`;
+    btnS.classList.toggle('is-on', saved);
 
     // Reações, listas, roleta, histórico de sorteios, episódios, URL e desafios acompanham o título aberto
     const opened = emit('title:opened', { item: f, mediaType });
@@ -420,9 +422,14 @@ async function marcarVistoAtual() {
     }
 }
 
+// Salvou (não tirou): o pôster voa do botão até a Biblioteca enquanto o título fecha
 async function toggleSalvarAtual() {
-    await toggleWatchlist(state.currentMovie);
+    const movie = state.currentMovie;
+    const from = document.getElementById('btn-salvar').getBoundingClientRect();
+    const wasSaved = inWatchlist(movie.id);
+    await toggleWatchlist(movie);
     fecharModal();
+    if (!wasSaved && inWatchlist(movie.id)) flyToLibrary(from, tmdbImage(movie.poster_path, 'w185'));
 }
 
 // Fechar pela pessoa (Esc, tocar fora, "Fechar", arrastar) também para o trailer e o carregamento

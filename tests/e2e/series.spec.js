@@ -220,7 +220,7 @@ test.describe('episódios redesenhados', () => {
     const first = page.locator('.episode-item').first();
     await expect(first.locator('img.episode-item__still')).toHaveAttribute('src', /w300\/s1\.jpg/);
     await expect(first.locator('.episode-item__date')).toHaveText('11/01/2008');
-    await expect(page.locator('#m-series-progress')).toBeHidden(); // nada visto ainda
+    await expect(page.locator('#m-series-progress')).toHaveText(/Começar ·\s6 episódios/); // nada visto ainda
 
     await pills.nth(1).click();
     await expect(pills.nth(1)).toHaveAttribute('aria-pressed', 'true');
@@ -242,6 +242,59 @@ test.describe('episódios redesenhados', () => {
     await expect(page.locator('#episodes-section')).toBeInViewport();
 
     await expect(page.locator('#m-crew')).toHaveText(/Criação\s+Vince Gilligan/);
+  });
+
+  // Captação de 2026-12-08 (CineWave): o próximo episódio fica preso no pé da página, com um botão
+  // que marca ele de uma vez e já passa para o seguinte; some quando a série acaba
+  test('barra fixa no pé: marca o próximo episódio e passa para o seguinte', async ({ page }) => {
+    // elenco grande, em disco (ver o teste de "nada passa por cima" abaixo)
+    await page.route(/\/credits(\?|$)/, route => route.fulfill({ contentType: 'application/json', json: {
+      cast: Array.from({ length: 12 }, (_, i) => ({ id: i + 1, name: `Pessoa ${i + 1}`, character: 'Papel' })),
+    } }));
+    await enterAsGuest(page);
+    await openFirstSeries(page);
+    const bar = page.locator('#m-series-next');
+    const mark = page.locator('#m-series-next-mark');
+    await expect(mark).toHaveText('Vi o T01E01');
+    await expect(page.locator('#m-series-progress')).toHaveText(/Começar ·\s6 episódios/);
+
+    // presa no pé da tela enquanto o resto rola, encostada na borda. No computador a janela do título
+    // flutua com 16px de margem: com a barra 16px acima da borda, a página aparecia rolando por baixo
+    // dela (print do usuário, 2026-12-08)
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.locator('#m-title').scrollIntoViewIfNeeded();
+      // a janela abre crescendo um pouco: mede depois que a abertura termina
+      await expect.poll(async () => {
+        const box = await bar.boundingBox();
+        return Math.round(800 - (box.y + box.height));
+      }, { message: `${width}px` }).toBe(0);
+    }
+
+    // nada passa por cima dela: o elenco em disco dá z-index às fotos (até 20) e elas apareciam na
+    // frente da barra (print do usuário, 2026-12-08)
+    await expect(page.locator('#cast-list .cast-item')).toHaveCount(10); // o elenco mostra até 10
+    await page.locator('#cast-list').evaluate(list => list.scrollIntoView({ block: 'end' }));
+    const covered = await bar.evaluate(el => {
+      const b = el.getBoundingClientRect();
+      return [0.1, 0.3, 0.5, 0.7, 0.9].every(f => el.contains(document.elementFromPoint(b.left + b.width * f, b.top + b.height / 2)));
+    });
+    expect(covered).toBe(true);
+
+    await mark.click();
+    await expect(page.locator('.episode-checkbox').first()).toBeChecked();
+    await expect(page.locator('.episodes-season-counter')).toContainText('1/3 assistidos');
+    await expect(mark).toHaveText('Vi o T01E02');
+    await expect(page.locator('#m-series-progress')).toHaveText(/Próximo: T01E02 ·\s5 restantes/);
+    expect(await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('guest_episodes')) || {})[0]?.keys?.length)).toBe(1);
+
+    // da última da temporada vai para a próxima temporada; no fim da série, a barra sai
+    await mark.click();
+    await mark.click();
+    await expect(mark).toHaveText('Vi o T02E01');
+    for (let i = 0; i < 3; i++) await mark.click();
+    await expect(bar).toBeHidden();
+    await expect(page.locator('#episodes-status-badge')).toHaveText('Concluído');
   });
 });
 

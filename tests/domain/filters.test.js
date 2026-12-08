@@ -1,7 +1,7 @@
 import { describe, it, expect } from '@jest/globals';
 import { BASE_URL as BASE } from '../../src/config/constants.js';
 import { buildTmdbUrl } from '../../src/api/tmdb.js';
-import { discoverRequest, getRandomPage, hasLatinTitle, isRecentRelease, releaseWindow } from '../../src/domain/filters.js';
+import { discoverRequest, getRandomPage, hasLatinTitle, hasNewSeason, isRecentRelease, releaseWindow } from '../../src/domain/filters.js';
 
 // URL final, como o app pede ao TMDB
 const buildDiscoverUrl = (type, filters) => {
@@ -154,6 +154,22 @@ describe('lançamentos', () => {
     // ainda não lançado não é estreia; sem data também não
     expect(isRecentRelease({ release_date: '2026-11-07' }, 'movie', today)).toBe(false);
     expect(isRecentRelease({}, 'movie', today)).toBe(false);
+  });
+
+  // Captação de 2026-12-08: nas séries que a pessoa segue, a 2ª temporada em diante que estreou
+  // no mesmo período do "Estreia" ganha o selo "Nova temporada"
+  it('selo "Nova temporada": uma temporada da 2ª em diante estreou nos últimos 60 dias', () => {
+    const seasons = (...list) => ({ seasons: list.map(([season_number, air_date]) => ({ season_number, air_date })) });
+    expect(hasNewSeason(seasons([1, '2020-01-01'], [2, '2026-09-07']), today)).toBe(true);
+    expect(hasNewSeason(seasons([1, '2020-01-01'], [2, '2026-09-06']), today)).toBe(false);
+    // a 1ª temporada é estreia da série, não temporada nova; a 0 (especiais) não conta
+    expect(hasNewSeason(seasons([0, '2026-10-01'], [1, '2026-10-01']), today)).toBe(false);
+    // anunciada para depois não é nova; a de agora conta mesmo com outra anunciada
+    expect(hasNewSeason(seasons([1, '2020-01-01'], [2, '2027-01-01']), today)).toBe(false);
+    expect(hasNewSeason(seasons([1, '2020-01-01'], [2, '2026-10-01'], [3, '2027-05-01']), today)).toBe(true);
+    // sem temporadas ou sem data: sem selo
+    expect(hasNewSeason({}, today)).toBe(false);
+    expect(hasNewSeason(seasons([2, null]), today)).toBe(false);
   });
 
   it('movies: digital releases in Brazil, ignoring the chosen years', () => {

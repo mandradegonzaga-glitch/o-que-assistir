@@ -801,3 +801,18 @@ Regras combinadas: cada etapa numa branch `redesign/etapa-N`, com commit e envio
 - Histórico na Biblioteca ou como link → preferiu a fileira de pôsteres.
 - Esqueleto do Início ao carregar → preferiu o ingresso da marca.
 
+## D001-067 — Ideias da captação de revisão (Dribbble + galerias novas)
+
+**Data:** 2026-12-08 · **Tarefa:** T001-156
+
+**Decisão (do usuário):**
+- Captação de Início/filtros, barra/topo, sorteio/ingresso e página do título; das 7 ideias, fazer agora: botão fixo da série (CineWave, dribbble 27452095), pôster que voa ao Salvar (60fps) e selo "Nova temporada".
+- O botão fixo MARCA o próximo episódio (o app não toca vídeo); série nunca vista mostra o T01E01.
+- "Nova temporada" só nas séries que a pessoa segue (Continue assistindo, Em Andamento): o app já busca os detalhes delas; nas listas do TMDB custaria ~20 pedidos a mais por carga.
+
+**Alternativas consideradas:**
+- Botão fixo que só leva aos episódios → preferiu marcar de uma vez.
+- Selo também em Em alta → recusado pelo custo.
+- Carrossel de pôsteres grandes no topo do Início (Grand Home) → recusado: desfaz o "conteúdo primeiro" da parte B.
+- Galeria de cenas (/images do TMDB) e brilho no ingresso → ficaram para depois.
+- Barra de baixo e sorteio em pilha: nada melhor achado; ficam como estão.
