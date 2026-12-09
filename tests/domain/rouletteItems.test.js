@@ -1,5 +1,5 @@
 import { describe, it, expect } from '@jest/globals';
-import { ROULETTE_FILL_LIMIT, fillRoulette, isSameRouletteItem, normalizeRouletteItems } from '../../src/domain/rouletteItems.js';
+import { ROULETTE_FILL_LIMIT, fillRoulette, isSameRouletteItem, normalizeRouletteItems, titleToRouletteItem } from '../../src/domain/rouletteItems.js';
 
 // Itens da Roleta: antes só o nome; agora também id, tipo e pôster (para o pôster e o "Ver título")
 describe('normalizeRouletteItems', () => {
@@ -40,5 +40,20 @@ describe('fillRoulette', () => {
     const many = Array.from({ length: 20 }, (_, i) => t(i + 1));
     expect(fillRoulette([], many)).toHaveLength(ROULETTE_FILL_LIMIT);
     expect(ROULETTE_FILL_LIMIT).toBe(8);
+  });
+});
+
+// Título do TMDB (aberto, salvo, sorteado ou do Match) → opção da roda, com pôster e "Ver título"
+describe('titleToRouletteItem', () => {
+  it('uses the title name, id, poster and the TMDB endpoint of its type', () => {
+    expect(titleToRouletteItem({ id: 7, title: 'Duna', poster_path: '/d.jpg', media_type: 'movie' }))
+      .toEqual({ name: 'Duna', id: 7, type: 'movie', poster: '/d.jpg' });
+    expect(titleToRouletteItem({ id: 8, name: 'Pousando no Amor', poster_path: '/p.jpg', media_type: 'dorama' }))
+      .toEqual({ name: 'Pousando no Amor', id: 8, type: 'tv', poster: '/p.jpg' });
+  });
+
+  it('titles without media_type (Match, Descobrir) take the type of the session', () => {
+    expect(titleToRouletteItem({ id: 9, name: 'Naruto', poster_path: '/n.jpg' }, 'anime'))
+      .toEqual({ name: 'Naruto', id: 9, type: 'tv', poster: '/n.jpg' });
   });
 });

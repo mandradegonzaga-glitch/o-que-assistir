@@ -852,3 +852,14 @@ Regras combinadas: cada etapa numa branch `redesign/etapa-N`, com commit e envio
 **Data:** 2026-12-08 · **Tarefa:** T001-159
 
 **Decisão:** o usuário pediu "faça as que você recomenda" entre as ideias deixadas de fora na D001-069. Recomendado e feito: pílulas "Quero assistir" e "Últimos sorteios" (sem "Indicações": são títulos que a pessoa ainda não escolheu). Até 8 opções, para os nomes caberem nas fatias. O desempate do Match na roleta fica para a etapa do Match (primeiro item dela). Nome no topo e entrada uma a uma: fora (repetem o resultado / só enfeite).
+
+## D001-071 — Match: decidir na roleta, ali mesmo
+
+**Data:** 2026-12-09 · **Tarefa:** T001-160
+
+**Decisão:** o desempate do Match usa a mesma roda da Roleta, mas num passo do próprio Match: não sai da tela nem mexe na lista salva da Roleta. Entram os matches mais bem avaliados, até 8 (o que cabe nas fatias), com aviso quando corta. No ao vivo, cada aparelho gira a sua. Para isso a roda virou uma peça só (`src/ui/wheel.js`), usada pelas duas telas. O usuário deixou a escolha comigo ("faça o que acha melhor").
+
+**Alternativas consideradas:**
+- Abrir a tela da Roleta num "modo Match" (tentativa de outro agente, guardada em stash): descartado; enchia a Roleta de casos especiais e tirava a pessoa do Match.
+- Manter o sorteio direto entre os matches: a roleta faz o mesmo sorteio, com mais graça e mostrando as opções.
+- Sincronizar o giro no ao vivo: fora; é só um desempate e pediria mensagens novas na sala.

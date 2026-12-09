@@ -2,6 +2,11 @@
 
 All notable changes to this feature will be documented in this file.
 
+## [2026-12-09, Match: decidir na roleta] — branch `redesign/o-que-jogar` (local)
+
+### Changed
+- Match: com 2 ou mais títulos em comum, "Sortear entre os matches" virou "Decidir na roleta": uma roda só com os matches (os 8 mais bem avaliados, se passar disso) gira ali mesmo, sem sair do Match nem mexer na Roleta salva. A roda virou uma peça só (`src/ui/wheel.js`), usada pela Roleta e pelo Match (T001-160, D001-071).
+
 ## [2026-12-08, Roleta] — branch `redesign/o-que-jogar` (local)
 
 ### Added

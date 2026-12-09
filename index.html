@@ -424,12 +424,12 @@
 
                 <div id="roulette-pool" class="roulette-pool"></div>
 
-                <div class="roulette-wheel-wrapper">
+                <div id="roulette-wheel-root" class="roulette-wheel-wrapper">
                     <div class="roulette-pointer"></div>
                     <div id="roulette-wheel" class="roulette-wheel"></div>
                     <!-- O botão de girar é o centro da roda (ref.: "Spin the Wheel", ScreensLab) -->
                     <button type="button" id="btn-girar" class="roulette-center" data-action="girarRoleta" disabled aria-label="Girar roleta e sortear"><span id="roulette-result">Girar</span></button>
-                    <div class="roulette-lights" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i><i style="--i:12"></i><i style="--i:13"></i><i style="--i:14"></i><i style="--i:15"></i></div>
+                    <div class="roulette-lights" aria-hidden="true"></div>
                 </div>
 
                 <p id="roulette-hint" class="roulette-hint" role="status">Adicione pelo menos 2 opções para girar.</p>
@@ -542,7 +542,7 @@
                     <p id="match-celebrate-text" class="match-celebrate__text"></p>
                     <div class="match-celebrate__actions">
                         <button type="button" id="btn-match-see" class="btn-main w-full" data-action="matchSeeResult"></button>
-                        <button type="button" id="btn-celebrate-draw" class="btn-outline w-full" data-action="matchDraw">Sortear entre os matches</button>
+                        <button type="button" id="btn-celebrate-draw" class="btn-outline w-full" data-action="matchDecide">Decidir na roleta</button>
                     </div>
                 </div>
 
@@ -578,10 +578,24 @@
                     <button type="button" class="btn-main w-full" data-action="matchJoin">Começar a votar</button>
                 </div>
 
+                <!-- "Decidir na roleta": a roda da Roleta (src/ui/wheel.js) só com os matches, sem sair do Match -->
+                <div id="match-decide" class="text-center" hidden>
+                    <h2 id="match-decide-title" class="match-pass__title" tabindex="-1">Decidir na roleta</h2>
+                    <p id="match-decide-note" class="panel-hint" hidden></p>
+                    <div id="match-wheel-root" class="roulette-wheel-wrapper">
+                        <div class="roulette-pointer"></div>
+                        <div class="roulette-wheel"></div>
+                        <button type="button" id="btn-match-spin" class="roulette-center" data-action="matchSpin" aria-label="Girar a roleta dos matches"><span>Girar</span></button>
+                        <div class="roulette-lights" aria-hidden="true"></div>
+                    </div>
+                    <div id="match-decide-winner" class="roulette-winner" role="status" aria-live="polite" hidden></div>
+                    <button type="button" class="btn-outline w-full" data-action="matchSeeResult">Voltar aos matches</button>
+                </div>
+
                 <div id="match-result" hidden>
                     <h2 id="match-result-title" class="match-pass__title text-center" tabindex="-1"></h2>
                     <div id="match-result-list" class="match-result-list"></div>
-                    <button type="button" id="btn-match-draw" class="btn-main w-full mb-12" data-action="matchDraw" hidden>Sortear entre os matches</button>
+                    <button type="button" id="btn-match-draw" class="btn-main w-full mb-12" data-action="matchDecide" hidden>Decidir na roleta</button>
                     <div id="match-answer" class="match-answer" hidden>
                         <div data-friend-targets class="mb-16" hidden>
                         <p class="field-label">Enviar para um amigo</p>
@@ -1243,7 +1257,7 @@
                     <li><strong>Ao vivo</strong>: cada um no seu celular, pelo código da sala.</li>
                     <li><strong>Por link ou email</strong>: a outra pessoa vota quando puder.</li>
                 </ul>
-                <p>No fim aparecem os títulos que os dois querem ver. Com uma conta, dá para chamar um amigo direto do app.</p>
+                <p>No fim aparecem os títulos que os dois querem ver. Deu mais de um? Toque em <strong>Decidir na roleta</strong> e gire uma roda só com eles, sem mexer na sua Roleta. Com uma conta, dá para chamar um amigo direto do app.</p>
             </details>
 
             <details class="help__topic" id="guia-diario">

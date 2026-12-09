@@ -98,13 +98,13 @@ test.describe('Roleta: sugestões, pôster e resultado', () => {
     await pick(page, 'Fil', 'Filme Dois');
     const spin = page.locator('#btn-girar');
     await expect(spin).toBeEnabled();
-    await expect(page.locator('.roulette-wheel-wrapper #btn-girar')).toHaveCount(1); // o botão é o centro da roda
+    await expect(page.locator('#roulette-wheel-root #btn-girar')).toHaveCount(1); // o botão é o centro da roda
     await spin.click();
-    await expect(page.locator('.roulette-wheel-wrapper')).toHaveClass(/is-spinning/);
+    await expect(page.locator('#roulette-wheel-root')).toHaveClass(/is-spinning/);
 
     const result = page.locator('#roulette-winner');
     await expect(result).toBeVisible({ timeout: 10000 });
-    await expect(page.locator('.roulette-wheel-wrapper')).not.toHaveClass(/is-spinning/);
+    await expect(page.locator('#roulette-wheel-root')).not.toHaveClass(/is-spinning/);
     const name = await result.locator('.roulette-winner__name .sr-only').textContent(); // o nome inteiro, para leitor de tela
     expect(['Filme Um', 'Filme Dois']).toContain(name);
     // letras que surgem uma a uma (clleancode): uma por letra (sem os espaços), com atrasos crescentes

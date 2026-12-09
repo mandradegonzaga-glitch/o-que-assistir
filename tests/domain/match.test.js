@@ -1,5 +1,5 @@
 import { describe, it, expect } from '@jest/globals';
-import { computeMatches, matchSummary, decodeMatchInvite, encodeMatchInvite, invitePayload, parseInvitePayload, pickTitles, playerName } from '../../src/domain/match.js';
+import { computeMatches, decidePicks, matchSummary, decodeMatchInvite, encodeMatchInvite, invitePayload, parseInvitePayload, pickTitles, playerName } from '../../src/domain/match.js';
 
 const titles = [1, 2, 3, 4].map(id => ({ id, poster_path: `/${id}.jpg` }));
 
@@ -96,5 +96,23 @@ describe('matchSummary', () => {
 
   it('uses the series name too', () => {
     expect(matchSummary(['Ana', 'Bia'], [{ id: 9, name: 'Série' }])).toBe('Ana e Bia querem ver Série.');
+  });
+});
+
+// "Decidir na roleta": a roda leva os matches mais bem avaliados, até o que cabe nela
+describe('decidePicks', () => {
+  const rated = notes => notes.map((vote_average, i) => ({ id: i + 1, vote_average }));
+
+  it('keeps every match when they fit, best rated first', () => {
+    expect(decidePicks(rated([6.1, 8.4, 7.0])).map(t => t.id)).toEqual([2, 3, 1]);
+  });
+
+  it('with more than fits on the wheel, only the best rated go in', () => {
+    const matches = rated([5, 9, 6, 8, 7, 4, 3, 8.5, 7.5, 2]);
+    expect(decidePicks(matches, 4).map(t => t.vote_average)).toEqual([9, 8.5, 8, 7.5]);
+  });
+
+  it('titles without a rating go last', () => {
+    expect(decidePicks([{ id: 1 }, { id: 2, vote_average: 5 }]).map(t => t.id)).toEqual([2, 1]);
   });
 });

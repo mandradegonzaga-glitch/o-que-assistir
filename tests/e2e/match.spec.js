@@ -88,16 +88,72 @@ test.describe('match', () => {
     await expect(page.locator('#match-setup')).toBeVisible();
   });
 
-  test('vários matches permitem sortear entre eles', async ({ page }) => {
+  test('vários matches: decidir na roleta gira ali mesmo, só com os matches, sem mexer na Roleta salva', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('roulette_items', JSON.stringify([{ name: 'Minha opção' }, { name: 'Outra minha' }])));
     await start(page);
     await voteAll(page, () => true);
     await page.locator('#btn-match-continue').click();
     await voteAll(page, () => true);
-    await seeMatches(page);
+
+    await page.locator('#btn-celebrate-draw').click(); // do "Deu Match!"
+    await expect(page.locator('#match-decide')).toBeVisible();
+    await expect(page.locator('#match-decide-note')).toBeHidden(); // todos couberam
+    await expect(page.locator('#match-wheel-root .roulette-lights i')).toHaveCount(16);
+    await page.locator('#btn-match-spin').click();
+    await expect(page.locator('#match-wheel-root')).not.toHaveClass(/is-spinning/, { timeout: 8000 });
+    const winner = (await page.locator('#match-decide-winner .roulette-winner__name .sr-only').textContent()).trim();
+    expect(LIST.map(t => t.title)).toContain(winner);
+    await expect(page.locator('#match-wheel-root canvas.is-lit')).toHaveCount(1);
+
+    await page.locator('#match-decide-winner [data-action="carregarDetalhes"]').click();
+    await expect(page.locator('#m-title')).toHaveText(winner);
+    await page.keyboard.press('Escape');
+
+    await page.locator('#match-decide [data-action="matchSeeResult"]').click();
     await expect(page.locator('#match-result-title')).toHaveText(`${LIST.length} matches!`);
-    await page.locator('#btn-match-draw').click();
-    await expect(modal(page)).toBeVisible();
+    await page.locator('#btn-match-draw').click(); // também da lista do resultado
+    await expect(page.locator('#match-decide')).toBeVisible();
+
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('roulette_items')))).toEqual([{ name: 'Minha opção' }, { name: 'Outra minha' }]);
+    await page.locator('#tab-mode-roulette').click();
+    await expect(page.locator('#roulette-pool .pool-tag')).toHaveText(['Minha opção', 'Outra minha']);
   });
+
+  test('mais matches do que cabem: entram os 8 mais bem avaliados, e o aviso diz', async ({ page }) => {
+    const many = Array.from({ length: 12 }, (_, i) => ({ ...LIST[0], id: 100 + i, title: `Nota ${i}`, name: `Nota ${i}`, poster_path: `/${100 + i}.jpg`, vote_average: i }));
+    await page.route(/\/discover\//, route => route.fulfill({ json: { results: many } }));
+    await start(page);
+    for (const pass of [0, 1]) {
+      for (let i = 0; i < many.length; i++) {
+        await expect(page.locator('#match-counter')).toHaveText(`${i + 1} de ${many.length}`);
+        await page.locator('[data-action="matchYes"]').click();
+      }
+      if (pass === 0) await page.locator('#btn-match-continue').click();
+    }
+    await page.locator('#btn-celebrate-draw').click();
+    await expect(page.locator('#match-decide-note')).toHaveText('Entram os 8 mais bem avaliados dos 12 matches.');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.locator('#btn-match-spin').click();
+    const winner = (await page.locator('#match-decide-winner .roulette-winner__name .sr-only').textContent()).trim();
+    expect(Number(winner.replace('Nota ', ''))).toBeGreaterThanOrEqual(4);
+  });
+
+  for (const width of [390, 1280]) {
+    test(`a roda do Match cabe sem estourar a largura (${width}px)`, async ({ page }) => {
+      await start(page);
+      await voteAll(page, () => true);
+      await page.locator('#btn-match-continue').click();
+      await voteAll(page, () => true);
+      await page.setViewportSize({ width, height: 900 });
+      await page.locator('#btn-celebrate-draw').click();
+      const box = await page.locator('#match-wheel-root').boundingBox();
+      expect(box.width).toBeGreaterThan(200);
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow).toBe(0);
+    });
+  }
 
   test('setas do teclado votam', async ({ page }) => {
     await start(page);

@@ -1,5 +1,6 @@
 // Match no mesmo aparelho: cada pessoa vota sem ver os votos da outra.
 import { MEDIA_TYPES, getTitle } from './mediaItem.js';
+import { ROULETTE_FILL_LIMIT } from './rouletteItems.js';
 import { shuffle } from '../utils/shuffle.js';
 
 // Títulos por partida; um convite ou mensagem de outro aparelho não pode trazer mais
@@ -8,6 +9,11 @@ export const MATCH_SIZE = 12;
 // Só títulos que as duas pessoas quiseram, na ordem em que apareceram
 export function computeMatches(titles, votesA, votesB) {
   return titles.filter(title => votesA.has(title.id) && votesB.has(title.id));
+}
+
+// "Decidir na roleta": os matches mais bem avaliados, só até o que cabe na roda
+export function decidePicks(matches, limit = ROULETTE_FILL_LIMIT) {
+  return [...matches].sort((a, b) => (b.vote_average ?? -1) - (a.vote_average ?? -1)).slice(0, limit);
 }
 
 export function pickTitles(results, blacklist = [], size = MATCH_SIZE, random = Math.random) {

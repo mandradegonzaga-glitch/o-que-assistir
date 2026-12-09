@@ -378,6 +378,7 @@ Use este documento para verificar se todas as funcionalidades estão funcionando
 - [ ] Perfil: "Seu DNA" com os gêneros que mais assiste em % (top 5 com barra + Outros sem barra e com os nomes, somando 100), filmes/séries/doramas, década favorita e títulos nos últimos 6 meses; sem títulos, convida a marcar; com poucos, avisa que está se formando
 - [ ] Perfil, no DNA: horas assistidas (aprox.) e ator mais visto (em 2+ títulos); reabrir não busca de novo no TMDB; sem conexão mostra "—"; sair da conta apaga os detalhes guardados
 - [ ] Match: duas pessoas votam nos mesmos títulos; só aparece o que coincidiu; swipe, botões e setas funcionam
+- [ ] Match, "Decidir na roleta" (2+ matches, no "Deu Match!" e no resultado): roda só com os matches ali mesmo (até 8, os mais bem avaliados, com aviso), vencedora acesa, Ver título, Girar de novo, Voltar aos matches; a Roleta salva não muda
 - [ ] Amigos (botão ao lado do perfil): convidar por link, adicionar por usuário exato, aceitar, recusar; contador de pedidos na aba
 - [ ] Perfil do amigo: assistidos, lista, conquistas e o que os dois querem ver; só entre amigos aceitos
 - [ ] Enviar Match para amigo; convites aparecem na aba Match

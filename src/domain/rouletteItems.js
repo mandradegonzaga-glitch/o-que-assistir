@@ -1,5 +1,7 @@
 // Itens da Roleta. Antes só o nome (texto digitado); agora também id, tipo e pôster quando vêm
-// de uma sugestão ou do título aberto: a roda mostra o pôster e o resultado abre o título.
+// de uma sugestão, do título aberto ou do Match: a roda mostra o pôster e o resultado abre o título.
+import { getTitle, getTmdbEndpoint } from './mediaItem.js';
+
 export function toRouletteItem(raw) {
   if (typeof raw === 'string') return raw.trim() ? { name: raw.trim() } : null;
   if (!raw || typeof raw.name !== 'string' || !raw.name.trim()) return null;
@@ -7,6 +9,12 @@ export function toRouletteItem(raw) {
   if (Number.isInteger(raw.id) && (raw.type === 'movie' || raw.type === 'tv')) Object.assign(item, { id: raw.id, type: raw.type });
   if (typeof raw.poster === 'string' && raw.poster) item.poster = raw.poster;
   return item;
+}
+
+// Título no formato do TMDB → opção da roda. Os que não trazem `media_type` (Match, Descobrir)
+// são do tipo escolhido na sessão.
+export function titleToRouletteItem(title, appType = title.media_type) {
+  return toRouletteItem({ name: getTitle(title), id: title.id, type: getTmdbEndpoint(appType), poster: title.poster_path });
 }
 
 export const normalizeRouletteItems = list => (Array.isArray(list) ? list.map(toRouletteItem).filter(Boolean) : []);

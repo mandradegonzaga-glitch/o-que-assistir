@@ -6,30 +6,31 @@ import { whileBusy } from '../ui/busy.js';
 import { openLiveRoom } from '../api/supabase.js';
 import { titleDetails } from '../api/tmdb.js';
 import { createLiveState, liveReduce, makeRoomCode, normalizeRoomCode, parseLiveMessage } from '../domain/liveMatch.js';
-import { MATCH_PARAMS, computeMatches, matchSummary, decodeMatchInvite, encodeMatchInvite, invitePayload, pickTitles, playerName } from '../domain/match.js';
+import { MATCH_PARAMS, computeMatches, decidePicks, matchSummary, decodeMatchInvite, encodeMatchInvite, invitePayload, pickTitles, playerName } from '../domain/match.js';
 import { session, state } from '../state/appState.js';
-import { holdAchievements, showToast } from '../ui/feedback.js';
+import { createConfetti, holdAchievements, showToast } from '../ui/feedback.js';
 import { escapeHtml } from '../utils/escapeHtml.js';
 import { formatRating, joinMeta } from '../utils/format.js';
 import { discoverRequest, fetchRandomPage } from './filters.js';
 import { sendInviteToFriend } from './friends.js';
 import { recordMatch, renderMatchHistory } from './matchHistory.js';
 import { grantXp, recordSocial, trackChallenge } from './progress.js';
-import { carregarDetalhes } from './titleModal.js';
 import { selecionarTipo, switchMode } from '../ui/navigation.js';
 import { getYear, getTitle } from '../domain/mediaItem.js';
+import { titleToRouletteItem } from '../domain/rouletteItems.js';
 import { appLink, setUrlParams, shareLink } from '../ui/share.js';
 import { registerActions } from '../ui/actions.js';
 import { posterImg } from '../ui/icons.js';
 import { ph } from '../ui/phosphor.js';
 import { bindSwipeCard, enterCard, flyOut, isLeaving } from '../ui/swipeCard.js';
+import { mountWheel, showWinner } from '../ui/wheel.js';
 import { waveCells } from '../domain/wave.js';
 import { on } from '../state/events.js';
 
 let game = null; // { titles, type, names, votes: [Set, Set], player, index, mode: 'local' | 'invite' | 'guest' | 'answer' | 'live' }
 let live = null; // { code, clientId, name, room, state, helloTimer, resyncTimer, giveUp }
 
-const STEPS = ['match-setup', 'match-voting', 'match-pass', 'match-invite', 'match-joined', 'match-celebrate', 'match-result',
+const STEPS = ['match-setup', 'match-voting', 'match-pass', 'match-invite', 'match-joined', 'match-celebrate', 'match-decide', 'match-result',
   'match-live-lobby', 'match-live-join', 'match-live-wait'];
 const { invite: INVITE_PARAM, live: LIVE_PARAM } = MATCH_PARAMS;
 const HELLO_RETRY_MS = 2000;
@@ -370,12 +371,33 @@ export async function openMatchFromUrl() {
   }
 }
 
-function matchDraw() {
+// "Decidir na roleta": a roda só com os matches, ali mesmo. Cada aparelho gira a sua (no ao vivo
+// também): é só um desempate, e a lista salva da Roleta não entra.
+let wheel = null;
+let decideItems = [];
+
+function matchDecide() {
   const matches = game?.matches || [];
-  if (matches.length === 0) return;
-  showStep('match-result'); // do "Deu Match!", o título sorteado abre sobre o resultado
-  const chosen = matches[Math.floor(Math.random() * matches.length)];
-  carregarDetalhes(chosen.id, game.type);
+  if (matches.length < 2) return;
+  decideItems = decidePicks(matches).map(title => titleToRouletteItem(title, game.type));
+  wheel.setItems(decideItems);
+  const note = document.getElementById('match-decide-note');
+  note.hidden = decideItems.length === matches.length;
+  note.textContent = `Entram os ${decideItems.length} mais bem avaliados dos ${matches.length} matches.`;
+  document.getElementById('match-decide-winner').hidden = true;
+  showStep('match-decide');
+  document.getElementById('match-decide-title').focus();
+}
+
+async function matchSpin() {
+  document.getElementById('match-decide-winner').hidden = true;
+  const index = await wheel.spin();
+  if (index < 0) return;
+  const { id, type } = decideItems[index];
+  showWinner(document.getElementById('match-decide-winner'), decideItems[index],
+    `<button type="button" class="btn-main" data-action="carregarDetalhes" data-id="${id}" data-media="${type}">Ver título</button>`
+    + '<button type="button" class="btn-outline" data-action="matchSpin">Girar de novo</button>');
+  createConfetti();
 }
 
 function matchRestart() {
@@ -739,6 +761,7 @@ on('mode:changed', ({ mode }) => mode !== 'match' && endCelebration());
 
 export function initMatch() {
   bindSwipeCard(matchCard(), { onVote: castVote, onTap: matchFlip });
+  wheel = mountWheel(document.getElementById('match-wheel-root'));
 
   document.addEventListener('keydown', (e) => {
     if (document.getElementById('match-voting').hidden || document.getElementById('view-match').style.display !== 'block') return;
@@ -752,7 +775,8 @@ registerActions({
   click: {
     friendSendMatch: el => matchSendToFriend(el.dataset.arg),
     matchContinue,
-    matchDraw,
+    matchDecide,
+    matchSpin,
     matchEmailInvite,
     matchFlip,
     matchInvite,
