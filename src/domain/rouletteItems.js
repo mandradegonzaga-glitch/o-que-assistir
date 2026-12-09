@@ -16,3 +16,18 @@ export function isSameRouletteItem(a, b) {
   if (a.id && b.id) return a.id === b.id && a.type === b.type;
   return a.name === b.name;
 }
+
+// Encher a roda com o que já está no app (captação de 2026-12-08): até este total de opções, para
+// os nomes ainda caberem nas fatias. Quem digita pode passar disso.
+export const ROULETTE_FILL_LIMIT = 8;
+
+// O que entra ao encher: os candidatos na ordem dada, sem os que já estão na roda nem repetidos,
+// até a roda chegar ao limite
+export function fillRoulette(current, candidates, limit = ROULETTE_FILL_LIMIT) {
+  const added = [];
+  for (const item of candidates) {
+    if (current.length + added.length >= limit) break;
+    if (![...current, ...added].some(i => isSameRouletteItem(i, item))) added.push(item);
+  }
+  return added;
+}

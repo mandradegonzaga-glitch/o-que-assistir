@@ -152,6 +152,69 @@ test.describe('Roleta: sugestões, pôster e resultado', () => {
     expect(Math.max(...lit[lost])).toBeLessThan(Math.max(...before[lost])); // a perdedora escurece
   });
 
+  // Captação da Roleta (2026-12-08, ref. spinChoice): encher a roda sem digitar, com o que já está
+  // no app. Até 8 opções; o Quero assistir vem do salvo mais novo; o que já está na roda não repete.
+  test('encher a roda com o Quero assistir e com os últimos sorteios', async ({ page }) => {
+    const saved = id => ({ id, title: `Título ${id}`, poster: `/${id}.jpg`, type: id === 10 ? 'anime' : 'movie' });
+    await page.addInitScript(([watchlist, draws]) => {
+      if (sessionStorage.getItem('__seeded')) return;
+      sessionStorage.setItem('__seeded', '1');
+      localStorage.setItem('guest_watchlist', JSON.stringify(watchlist));
+      localStorage.setItem('sorteio_history', JSON.stringify(draws));
+      localStorage.setItem('roulette_items', JSON.stringify(['Duna']));
+    }, [
+      Array.from({ length: 10 }, (_, i) => saved(i + 1)),
+      [{ id: 10, title: 'Título 10', poster_path: '/10.jpg', media_type: 'anime' }, { id: 50, title: 'Sorteado', poster_path: '/50.jpg', media_type: 'tv' }],
+    ]);
+    await enterAsGuest(page);
+    await page.locator('#tab-mode-roulette').click();
+    const fill = page.locator('#roulette-fill');
+    const tags = page.locator('#roulette-pool .pool-tag');
+
+    await fill.getByRole('button', { name: 'Quero assistir' }).click();
+    await expect(tags).toHaveText(['Duna', 'Título 10', 'Título 9', 'Título 8', 'Título 7', 'Título 6', 'Título 5', 'Título 4']);
+    await expect(tags.nth(1).locator('img')).toHaveAttribute('src', /\/10\.jpg$/);
+    await expect(page.locator('#toast')).toContainText('7 títulos do Quero assistir na roleta');
+    const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('roulette_items')));
+    expect(stored[1]).toMatchObject({ id: 10, type: 'tv' }); // anime abre como série no TMDB
+    await expect(fill).toBeHidden(); // roda cheia
+
+    // tirar dois abre espaço: os últimos sorteios trazem só o que não está na roda
+    for (let i = 0; i < 2; i++) await tags.last().getByRole('button').click();
+    await expect(tags).toHaveCount(6);
+    await fill.getByRole('button', { name: 'Últimos sorteios' }).click();
+    await expect(tags).toHaveCount(7);
+    await expect(tags.last()).toHaveText('Sorteado');
+    await expect(fill.getByRole('button', { name: 'Últimos sorteios' })).toBeHidden(); // nada novo
+  });
+
+  test('"Encher com" cabe no computador e no celular estreito', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('guest_watchlist', JSON.stringify([{ id: 1, title: 'Um', poster: '/1.jpg', type: 'movie' }]));
+      localStorage.setItem('sorteio_history', JSON.stringify([{ id: 2, title: 'Dois', poster_path: '/2.jpg', media_type: 'movie' }]));
+    });
+    for (const width of [1280, 390, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      await enterAsGuest(page);
+      await page.locator(width > 640 ? '#tab-mode-roulette' : '#nav-roulette').click(); // no celular, pela barra de baixo
+      const fill = page.locator('#roulette-fill');
+      await expect(fill.locator('button:visible')).toHaveCount(2);
+      const fits = await fill.evaluate(box => {
+        const area = box.closest('.section').getBoundingClientRect();
+        return [...box.children].every(el => {
+          const r = el.getBoundingClientRect();
+          return r.left >= area.left - 0.5 && r.right <= area.right + 0.5 && el.scrollWidth <= el.clientWidth + 1;
+        }) && document.documentElement.scrollWidth <= innerWidth;
+      });
+      expect(fits, `largura ${width}`).toBe(true);
+    }
+  });
+
+  test('sem nada salvo nem sorteado, não há o que encher', async ({ page }) => {
+    await openRoulette(page);
+    await expect(page.locator('#roulette-fill')).toBeHidden();
+  });
+
   test('o texto de exemplo do campo cabe inteiro', async ({ page }) => {
     await openRoulette(page);
     await page.setViewportSize({ width: 360, height: 740 }); // a aba do topo some no celular: muda depois de abrir

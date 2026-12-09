@@ -1,5 +1,5 @@
 import { describe, it, expect } from '@jest/globals';
-import { isSameRouletteItem, normalizeRouletteItems } from '../../src/domain/rouletteItems.js';
+import { ROULETTE_FILL_LIMIT, fillRoulette, isSameRouletteItem, normalizeRouletteItems } from '../../src/domain/rouletteItems.js';
 
 // Itens da Roleta: antes só o nome; agora também id, tipo e pôster (para o pôster e o "Ver título")
 describe('normalizeRouletteItems', () => {
@@ -19,5 +19,26 @@ describe('isSameRouletteItem', () => {
     expect(isSameRouletteItem({ name: 'A', id: 1, type: 'movie' }, { name: 'Outro nome', id: 1, type: 'movie' })).toBe(true);
     expect(isSameRouletteItem({ name: 'A', id: 1, type: 'movie' }, { name: 'A', id: 1, type: 'tv' })).toBe(false);
     expect(isSameRouletteItem({ name: 'Duna' }, { name: 'Duna', id: 2, type: 'movie' })).toBe(true);
+  });
+});
+
+describe('fillRoulette', () => {
+  const t = (id, type = 'movie') => ({ name: `T${id}`, id, type });
+
+  it('adds titles that are not on the wheel yet, in order, until the wheel has the limit', () => {
+    const current = [t(1), { name: 'Digitado' }];
+    const candidates = [t(1), t(2), t(2), t(3, 'tv'), t(4), t(5)];
+    expect(fillRoulette(current, candidates, 5)).toEqual([t(2), t(3, 'tv'), t(4)]);
+  });
+
+  it('adds nothing when the wheel is already full or nothing is new', () => {
+    expect(fillRoulette([t(1), t(2)], [t(3)], 2)).toEqual([]);
+    expect(fillRoulette([t(1)], [t(1)], 8)).toEqual([]);
+  });
+
+  it('fills up to eight options by default', () => {
+    const many = Array.from({ length: 20 }, (_, i) => t(i + 1));
+    expect(fillRoulette([], many)).toHaveLength(ROULETTE_FILL_LIMIT);
+    expect(ROULETTE_FILL_LIMIT).toBe(8);
   });
 });

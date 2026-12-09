@@ -1834,6 +1834,21 @@ header {
 }
 
 /* ==================== ROULETTE ==================== */
+/* "Encher com": as pílulas dos filtros do Início, centradas embaixo do campo */
+.roulette-fill {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    margin-top: var(--space-md);
+}
+
+.roulette-fill__label {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
 .roulette-pool {
     display: flex;
     flex-wrap: wrap;

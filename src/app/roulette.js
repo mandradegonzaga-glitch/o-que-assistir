@@ -11,8 +11,8 @@ import { grantXp, trackChallenge } from './progress.js';
 import { carregarDetalhes, fecharModal } from './titleModal.js';
 import { arcLetters } from '../domain/arcText.js';
 import { computeSpinRotation, sliceTone } from '../domain/roulette.js';
-import { isSameRouletteItem, normalizeRouletteItems, toRouletteItem } from '../domain/rouletteItems.js';
-import { getTitle, getTmdbEndpoint } from '../domain/mediaItem.js';
+import { fillRoulette, isSameRouletteItem, normalizeRouletteItems, toRouletteItem } from '../domain/rouletteItems.js';
+import { fromLibraryItem, getTitle, getTmdbEndpoint } from '../domain/mediaItem.js';
 import { isGuest, session, state } from '../state/appState.js';
 import { createConfetti, scheduleUndoable, showToast } from '../ui/feedback.js';
 import { confirmDialog } from '../ui/modals.js';
@@ -85,13 +85,41 @@ function addRoletaItem() {
 
 // No título: põe (ou tira) da roleta sem sair dali; quem quiser vai para a roleta pelo aviso
 function currentItem() {
-    const movie = state.currentMovie;
-    return movie && toRouletteItem({ name: getTitle(movie), id: movie.id, type: getTmdbEndpoint(movie.media_type), poster: movie.poster_path });
+    return state.currentMovie && fromTitle(state.currentMovie);
+}
+
+// Título no formato do TMDB (aberto, salvo ou sorteado) → opção da roda, com pôster e "Ver título"
+function fromTitle(title) {
+    return toRouletteItem({ name: getTitle(title), id: title.id, type: getTmdbEndpoint(title.media_type), poster: title.poster_path });
+}
+
+// Encher a roda sem digitar (captação de 2026-12-08, ref. spinChoice): o Quero assistir a partir do
+// salvo mais novo e os últimos sorteios (que já vêm do mais novo)
+const FILL_SOURCES = {
+    watchlist: { from: 'do Quero assistir', titles: () => [...(session.user?.watchlist || [])].reverse().map(fromLibraryItem) },
+    draws: { from: 'dos últimos sorteios', titles: () => session.sorteioHistory || [] },
+};
+
+const fillFrom = source => fillRoulette(state.rouletteItems, FILL_SOURCES[source].titles().map(fromTitle).filter(Boolean));
+
+function fillRouletteFrom(source) {
+    if (spinning) return;
+    const added = fillFrom(source);
+    if (added.length === 0) return;
+    state.rouletteItems.push(...added);
+    renderRoleta();
+    const n = added.length;
+    showToast(`${n} ${n === 1 ? 'título' : 'títulos'} ${FILL_SOURCES[source].from} na roleta`);
 }
 
 const inWheel = item => state.rouletteItems.some(i => isSameRouletteItem(i, item));
 
 on('type:changed', () => desenharRoleta(drawn.turnDeg, drawn.litIndex));
+
+// Os salvos e os sorteios mudam em outras telas: as pílulas de encher se refazem ao chegar aqui
+on('mode:changed', ({ mode }) => {
+    if (mode === 'roulette') updateRouletteControls();
+});
 
 on('title:opened', () => {
     updateRouletteButton();
@@ -341,6 +369,9 @@ function updateRouletteControls() {
     spinButton().disabled = spinning || count < 2;
     document.getElementById('btn-limpar-roleta').hidden = count === 0;
     document.getElementById('roulette-hint').hidden = count >= 2;
+    const pills = [...document.querySelectorAll('#roulette-fill [data-arg]')];
+    pills.forEach(pill => { pill.hidden = fillFrom(pill.dataset.arg).length === 0; });
+    document.getElementById('roulette-fill').hidden = pills.every(pill => pill.hidden);
 }
 
 registerActions({
@@ -351,6 +382,7 @@ registerActions({
         girarRoleta,
         limparRoleta,
         rouletteOpenWinner,
+        fillRoulette: el => fillRouletteFrom(el.dataset.arg),
         removeRoletaItem: el => removeRoletaItem(Number(el.dataset.arg)),
     },
     enter: {

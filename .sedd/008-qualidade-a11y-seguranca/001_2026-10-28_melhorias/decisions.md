@@ -846,3 +846,9 @@ Regras combinadas: cada etapa numa branch `redesign/etapa-N`, com commit e envio
 - Pílulas para encher a roda (Quero assistir, últimos sorteios, Indicações) → recusado.
 - Opções entrando uma a uma (clleancode) → recusado.
 - Desempate do Match na roleta → recusado por agora.
+
+## D001-070 — Roleta: encher a roda sem digitar
+
+**Data:** 2026-12-08 · **Tarefa:** T001-159
+
+**Decisão:** o usuário pediu "faça as que você recomenda" entre as ideias deixadas de fora na D001-069. Recomendado e feito: pílulas "Quero assistir" e "Últimos sorteios" (sem "Indicações": são títulos que a pessoa ainda não escolheu). Até 8 opções, para os nomes caberem nas fatias. O desempate do Match na roleta fica para a etapa do Match (primeiro item dela). Nome no topo e entrada uma a uma: fora (repetem o resultado / só enfeite).

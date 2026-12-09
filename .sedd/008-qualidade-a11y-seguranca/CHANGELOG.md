@@ -4,6 +4,9 @@ All notable changes to this feature will be documented in this file.
 
 ## [2026-12-08, Roleta] — branch `redesign/o-que-jogar` (local)
 
+### Added
+- Roleta: "Encher com" Quero assistir e Últimos sorteios, até 8 opções (T001-159, D001-070).
+
 ### Changed
 - Roleta: fatias em tons de grafite e, ao parar, a vencedora acende na cor do tipo (T001-158, D001-069).
 

@@ -415,6 +415,13 @@
                     <button class="btn-main btn-compact roulette-add" data-action="addRoletaItem" aria-label="Adicionar à roleta">+</button>
                 </div>
 
+                <!-- Encher a roda sem digitar, com o que já está no app (src/app/roulette.js) -->
+                <div id="roulette-fill" class="roulette-fill" role="group" aria-labelledby="roulette-fill-label" hidden>
+                    <span id="roulette-fill-label" class="roulette-fill__label">Encher com</span>
+                    <button type="button" class="filter-pill" data-action="fillRoulette" data-arg="watchlist">Quero assistir</button>
+                    <button type="button" class="filter-pill" data-action="fillRoulette" data-arg="draws">Últimos sorteios</button>
+                </div>
+
                 <div id="roulette-pool" class="roulette-pool"></div>
 
                 <div class="roulette-wheel-wrapper">
