@@ -239,6 +239,16 @@ test.describe('efeito 3D nos pôsteres', () => {
     expect(tilt[0]).toBeGreaterThan(5); // em cima: inclina para trás
     expect(tilt[1]).toBeGreaterThan(5); // à direita
     expect(await poster.evaluate(el => getComputedStyle(el).transform)).toMatch(/^matrix3d/);
+    // O brilho fica só sobre o pôster, como nas Indicações: sobre o nome virava uma faixa cinza (2026-12-09)
+    const glare = await poster.evaluate(el => {
+      const img = el.querySelector('img').getBoundingClientRect();
+      const host = el.querySelector('.result-item__poster');
+      return { onCard: getComputedStyle(el, '::after').content, onPoster: getComputedStyle(host, '::after').content,
+        hostHeight: host.getBoundingClientRect().height, imgHeight: img.height };
+    });
+    expect(glare.onCard).toBe('none');
+    expect(glare.onPoster).not.toBe('none');
+    expect(Math.abs(glare.hostHeight - glare.imgHeight)).toBeLessThan(2);
 
     await page.mouse.move(5, 5);
     await expect(poster).not.toHaveClass(/is-tilting/);

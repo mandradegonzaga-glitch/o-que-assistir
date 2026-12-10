@@ -14,7 +14,7 @@ import { CLOSE_ICON, posterImg } from '../ui/icons.js';
 import { listIcon, listIconInfo } from '../ui/listIcons.js';
 import { ph } from '../ui/phosphor.js';
 import { escapeHtml } from '../utils/escapeHtml.js';
-import { formatCount, joinMeta, pluralize } from '../utils/format.js';
+import { formatCount, formatRating, joinMeta, pluralize } from '../utils/format.js';
 import {
     addTitlesToList, allLists, canCreateList, changeList, createList, deleteList, findList, listsUnavailable,
     renameList, saveListOrder, setTitleInList as storeTitleInList,
@@ -60,6 +60,12 @@ async function setTitleInList(listId, item, include) {
 export const cardPoster = item => (item.poster
     ? posterImg(item.poster)
     : `<span class="library-item__noposter">${escapeHtml(item.title)}</span>`);
+
+// Nome e nota embaixo do pôster, em todas as abas da Biblioteca (pedido de 2026-12-09); quem lê
+// a tela ouve os dois no nome do botão (cardLabel)
+export const cardCaption = item => `<span class="library-item__name" aria-hidden="true">${escapeHtml(item.title || '')}</span>${
+    item.rating ? `<span class="library-item__rating" aria-hidden="true">★ ${formatRating(item.rating)}</span>` : ''}`;
+export const cardLabel = item => [item.title || 'Abrir título', item.rating && `nota ${formatRating(item.rating)}`].filter(Boolean).join(', ');
 
 export function renderListsTab(div) {
     if (listsUnavailable()) {
@@ -135,7 +141,7 @@ function renderCollection(div, c) {
     if (items === undefined) body = '<p class="library-note grid-full">Carregando...</p>';
     else if (items === null) body = '<p class="library-note grid-full">Não foi possível carregar esta coleção. Verifique a conexão e tente de novo.</p>';
     else body = items.map(i => `<div class="library-item">
-                <button type="button" class="library-item__open" data-action="carregarDetalhes" data-id="${i.id}" data-media="${i.type}" aria-label="${escapeHtml(i.title)}">${cardPoster(i)}</button>
+                <button type="button" class="library-item__open" data-action="carregarDetalhes" data-id="${i.id}" data-media="${i.type}" aria-label="${escapeHtml(cardLabel(i))}">${cardPoster(i)}${cardCaption(i)}</button>
             </div>`).join('');
     const ready = Array.isArray(items) && items.length > 0;
     div.innerHTML = `
@@ -265,7 +271,7 @@ function renderOpenList(div, list) {
                 <button type="button" class="reorder__btn" data-action="moveUserListItem" data-id="${i.id}" data-arg="1" aria-label="Mover ${escapeHtml(i.title)} para depois" ${index === items.length - 1 ? 'disabled' : ''}>▶</button>
             </span>
         </div>` : `<div class="library-item">
-            <button type="button" class="library-item__open" data-action="carregarDetalhes" data-id="${i.id}" data-media="${i.type}" aria-label="${escapeHtml(i.title)}">${cardPoster(i)}</button>
+            <button type="button" class="library-item__open" data-action="carregarDetalhes" data-id="${i.id}" data-media="${i.type}" aria-label="${escapeHtml(cardLabel(i))}">${cardPoster(i)}${cardCaption(i)}</button>
             <button type="button" class="remove-btn" data-action="removeFromUserList" data-id="${i.id}" aria-label="Tirar ${escapeHtml(i.title)} da lista">${CLOSE_ICON}</button>
         </div>`)).join('');
     const shared = !isGuest() && list.shareToken;

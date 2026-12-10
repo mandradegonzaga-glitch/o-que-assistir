@@ -64,6 +64,12 @@ describe('createSorteioEntry', () => {
     const entry = createSorteioEntry({ id: 1, title: 'X' });
     expect(entry.media_type).toBe('movie');
   });
+
+  // A fileira "Seus últimos sorteios" mostra a nota no pôster, como Em alta e Lançamentos (2026-12-09)
+  it('guarda a nota do TMDB quando há', () => {
+    expect(createSorteioEntry({ id: 1, title: 'X', vote_average: 7.734 }).vote_average).toBe(7.7);
+    expect(createSorteioEntry({ id: 1, title: 'X', vote_average: 0 })).not.toHaveProperty('vote_average');
+  });
 });
 
 describe('createWatchedEntry', () => {

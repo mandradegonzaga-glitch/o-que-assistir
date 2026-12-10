@@ -525,13 +525,14 @@ export function supabaseDeleteTitleShare(shareId) {
 export function supabaseGetSorteioHistory(userId) {
     return run('buscar histórico de sorteios',
         () => supabase.from(TABLE.SORTEIO).select('*').eq('user_id', userId).order('sorted_at', { ascending: false }).limit(MAX_SORTEIO_HISTORY),
-        data => ({ history: (data || []).map(h => ({ id: h.tmdb_id, title: h.title, poster_path: h.poster_path, media_type: h.media_type })) }),
+        data => ({ history: (data || []).map(h => ({ id: h.tmdb_id, title: h.title, poster_path: h.poster_path, media_type: h.media_type, vote_average: h.vote_average })) }),
         { history: [] });
 }
 
 export function supabaseAddToSorteioHistory(userId, item) {
     return run('salvar no histórico de sorteios', () => supabase.from(TABLE.SORTEIO).upsert(
-        { user_id: userId, ...tmdbTitleRow(item), sorted_at: new Date().toISOString() },
+        // vote_average: database/sorteio_rating.sql
+        { user_id: userId, ...tmdbTitleRow(item), vote_average: storedRating(item), sorted_at: new Date().toISOString() },
         { onConflict: ON_CONFLICT.TITLE }
     ));
 }

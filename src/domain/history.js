@@ -1,5 +1,5 @@
 import { MAX_SORTEIO_HISTORY } from '../config/constants.js';
-import { getTitle, withRating } from './mediaItem.js';
+import { getTitle, storedRating, withRating } from './mediaItem.js';
 
 // Mesmo título no histórico de sorteios: mesmo id
 export const sameDraw = (a, b) => a.id === b.id;
@@ -13,13 +13,16 @@ export function trimHistory(history, maxSize = MAX_SORTEIO_HISTORY) {
   return history.slice(0, maxSize);
 }
 
+// Guardado no formato do TMDB (a fileira do Início desenha como as outras): a nota vai quando há
 export function createSorteioEntry(tmdbItem) {
-  return {
+  const rating = storedRating(tmdbItem);
+  const entry = {
     id: tmdbItem.id,
     title: getTitle(tmdbItem),
     poster_path: tmdbItem.poster_path || null,
     media_type: tmdbItem.media_type || 'movie'
   };
+  return rating ? { ...entry, vote_average: rating } : entry;
 }
 
 export function createWatchedEntry(tmdbItem, mediaType, now = new Date()) {

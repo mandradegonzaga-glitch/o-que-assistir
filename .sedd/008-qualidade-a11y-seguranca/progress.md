@@ -20,6 +20,8 @@
 
 ## Para retomar
 
+**2026-12-09 (carimbo + fileiras, SEM COMMIT):** reações commitadas em df11199. T001-163 (carimbo no "Já visto", D001-074) e T001-164 (nota nos sorteios e nas Indicações; entrada e 3D nas Indicações) feitos, testes verdes (e2e 402). T001-165 também (brilho no pôster, nome e nota na Biblioteca, notas que faltavam). Migração `sorteio_rating.sql` APLICADA no Supabase (autorizada). e2e 405. Falta o commit (perguntar).
+
 **2026-12-09 (reações, SEM COMMIT):** Match M1/M2/M4 commitado em 821bd6a. Selos novos do usuário + R1 (fileira) + R3 (entrada um a um) feitos (T001-162, D001-073). R2 em aberto (aba coberta pelo título aberto). Anel agora no CSS (`--seal-ring`), imagens só com o miolo. e2e 397 (library.spec "o resumo some" falhou 1x sob carga, 6/6 isolado com e sem a mudança).
 
 **2026-12-09 (Match, itens M1/M2/M4, SEM COMMIT):** "Decidir na roleta" commitado em 664f5d2. Captação Match + reações feita; usuário aceitou M1, M2, M4 + R1-R3. FEITO: tira de pôsteres, Quero na cor do tipo, iniciais no Deu Match! (T001-161, D001-072). A FAZER: R1 fileira compacta dos selos (escolhido cresce, outros apagam), R2 selo voa até o pôster (saveFlight.js), R3 selos entram um a um (clleancode). Pergunta aberta: selos NOVOS (desenho) ou os atuais? "Já visto" continua verde (estado bom).

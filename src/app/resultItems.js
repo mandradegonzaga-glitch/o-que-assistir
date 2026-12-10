@@ -5,12 +5,9 @@
 import { isRecentRelease } from '../domain/filters.js';
 import { getTitle, getYear } from '../domain/mediaItem.js';
 import { session } from '../state/appState.js';
-import { posterImg } from '../ui/icons.js';
-import { ph } from '../ui/phosphor.js';
+import { posterImg, ratingBadge } from '../ui/icons.js';
 import { escapeHtml } from '../utils/escapeHtml.js';
 import { formatRating } from '../utils/format.js';
-
-const POSTER_STAR = ph('star', { weight: 'fill', cls: 'icon' });
 
 function itemHtml(f, i, { rank, type: listType, seenIds }) {
     const type = f.media_type || listType;
@@ -29,7 +26,7 @@ function itemHtml(f, i, { rank, type: listType, seenIds }) {
     return `<button type="button" class="result-item" aria-label="${escapeHtml(label)}" data-action="carregarDetalhes" data-id="${f.id}" data-media="${type}" style="--i:${Math.min(i, 9)}">
                 <span class="result-item__poster">
                     ${rank ? `<span class="result-rank">${i + 1}º</span>` : ''}
-                    ${rating ? `<span class="poster-badge poster-badge--rating" aria-hidden="true">${POSTER_STAR}${rating}</span>` : ''}
+                    ${ratingBadge(f.vote_average)}
                     ${bottom ? `<span class="poster-badges" aria-hidden="true">${bottom}</span>` : ''}
                     ${posterImg(f.poster_path, { alt: escapeHtml(title) })}
                 </span>

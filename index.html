@@ -806,7 +806,9 @@
                 <div class="title-actions" role="group" aria-label="O que fazer com este título">
                     <button id="btn-visto" data-action="marcarVistoAtual" class="title-action title-action--seen" data-tooltip="Marcar como assistido" aria-label="Marcar como assistido">
                         <svg class="ph icon" data-icon="check" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></svg>
-                        Já vi
+                        <!-- Carimbo: o selo da reação escolhida no "Como foi?" toma o lugar do check (src/app/reactions.js) -->
+                        <img id="m-seal" class="title-seal" alt="" width="26" height="26" hidden>
+                        <span class="title-action__label">Já vi</span>
                     </button>
                     <button id="btn-salvar" data-action="toggleSalvarAtual" class="title-action" data-tooltip="Adicionar à lista" aria-label="Adicionar à lista de desejos">
                         <svg class="ph icon" data-icon="bookmark-simple" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M184,32H72A16,16,0,0,0,56,48V224a8,8,0,0,0,12.24,6.78L128,193.43l59.77,37.35A8,8,0,0,0,200,224V48A16,16,0,0,0,184,32Zm0,177.57-51.77-32.35a8,8,0,0,0-8.48,0L72,209.57V48H184Z"/></svg>

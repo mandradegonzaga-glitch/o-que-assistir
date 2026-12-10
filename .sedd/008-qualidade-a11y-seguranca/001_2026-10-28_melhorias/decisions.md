@@ -874,6 +874,14 @@ Regras combinadas: cada etapa numa branch `redesign/etapa-N`, com commit e envio
 - M3 (voto "Tanto faz" e lista "Quase match") e R4 (até 2 reações, migração no banco): deixados para depois, mudam regra e dados.
 - Iniciais se fundindo dentro do coração: perderia quem deu match; ficam encostadas nele.
 
+## D001-074: Carimbo no botão "Já visto", não na imagem do topo
+
+**Data:** 2026-12-09 · **Tarefa:** T001-163
+
+**Decisão:** o carimbo foi feito primeiro no canto da imagem do topo, mas no celular, ao marcar "Já vi", o foco leva o painel até as reações e a imagem sai da tela (medido em 390 px: 3 de 4 aberturas com ela até 290 px acima). O voo quase nunca seria visto. No "Já visto", logo acima do "Como foi?", ele fica sempre à vista e junta "vi" e "como foi". O botão continua verde (estado bom); só o ícone vira o selo.
+
+**Alternativas consideradas:** imagem do topo (bonito no computador, invisível no celular); aba da Biblioteca (coberta pelo título aberto, D001-073).
+
 ## D001-073: Selos do dono e fileira compacta; voo do selo em aberto
 
 **Data:** 2026-12-09 · **Tarefa:** T001-162

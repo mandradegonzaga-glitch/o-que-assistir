@@ -293,7 +293,7 @@ const CHECK_ICON = ph('check', { weight: 'bold', cls: 'icon icon-16 icon-lead-4'
 // Botão "Já vi" (ativo) ou "Já visto" (desativado), de filmes e séries
 // Alterna: marcado, tocar de novo tira de Já assistidos (achado do usuário: ficava travado)
 export function setSeenButton(btnV, seen) {
-    btnV.innerHTML = CHECK_ICON + (seen ? 'Já visto' : 'Já vi');
+    btnV.querySelector('.title-action__label').textContent = seen ? 'Já visto' : 'Já vi';
     btnV.disabled = false;
     btnV.setAttribute('aria-pressed', String(seen));
     const label = seen ? 'Tirar de Já assistidos' : 'Marcar como assistido';

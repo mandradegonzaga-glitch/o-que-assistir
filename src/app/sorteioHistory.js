@@ -1,6 +1,7 @@
 // Histórico de sorteios: a fileira "Seus últimos sorteios" do Início (parte D, 2026-12-05; antes
 // era um botão largo que abria uma janela) e as setas da página do título, que andam por ele
 import { supabaseAddToSorteioHistory, supabaseClearSorteioHistory } from '../api/supabase.js';
+import { fetchRatings } from './missingRatings.js';
 import { abrirModal, carregarDetalhes } from './titleModal.js';
 import { fillPosterRow, initPosterRow, posterListHtml } from '../ui/posterRow.js';
 import { resultItems } from './resultItems.js';
@@ -73,7 +74,22 @@ function updateHistoryNav() {
         `${session.sorteioHistory.length - session.sorteioHistoryIndex}/${session.sorteioHistory.length}`;
 }
 
-on('session:started', renderDrawsRow);
+// Sorteios guardados antes de o histórico ter a nota: a fileira redesenha e, sem conta, a lista
+// guardada fica completa
+async function fillMissingRatings() {
+    const missing = session.sorteioHistory.filter(entry => !entry.vote_average);
+    if (missing.length === 0) return;
+    const ratings = await fetchRatings(missing.map(entry => ({ id: entry.id, type: entry.media_type })));
+    if (ratings.size === 0) return;
+    session.sorteioHistory = session.sorteioHistory.map(entry => ratings.get(entry.id) ? { ...entry, vote_average: ratings.get(entry.id) } : entry);
+    renderDrawsRow();
+    if (!isAccount()) saveGuestSorteioHistory(session.sorteioHistory);
+}
+
+on('session:started', () => {
+    renderDrawsRow();
+    fillMissingRatings();
+});
 on('session:ended', renderDrawsRow);
 
 const drawsRow = () => document.getElementById('draws-row');

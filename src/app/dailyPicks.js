@@ -7,10 +7,10 @@ import { GENRE_NAMES, genreNames } from '../domain/genres.js';
 import { DAY_MS, localDay } from '../utils/date.js';
 import { session } from '../state/appState.js';
 import { escapeHtml } from '../utils/escapeHtml.js';
-import { formatRating, joinMeta } from '../utils/format.js';
+import { formatRating } from '../utils/format.js';
 import { getYear, getTitle } from '../domain/mediaItem.js';
 import { on } from '../state/events.js';
-import { posterImg } from '../ui/icons.js';
+import { posterImg, ratingBadge } from '../ui/icons.js';
 import { getTasteSeed } from './tasteSeed.js';
 
 
@@ -57,18 +57,19 @@ async function loadPick(kind, index, day, profile) {
   return item ? { kind, item } : null;
 }
 
-function cardHtml({ kind, item, genre }) {
+// --i: entrada em sequência (CSS), como nas outras fileiras
+function cardHtml({ kind, item, genre }, i) {
   const why = genre ? `<span class="home-card__why">Porque você curte ${escapeHtml(GENRE_NAMES[genre])}</span>` : '';
   const title = escapeHtml(getTitle(item));
   const year = getYear(item);
-  const meta = joinMeta([year, `★ ${formatRating(item.vote_average)}`]);
+  const rating = item.vote_average ? `, nota ${formatRating(item.vote_average)}` : '';
   const genreName = genreNames(cardGenreIds(item, kind.kind, genre), 1)[0];
   return `<li>
-      <button type="button" class="home-card home-card--pick" data-kind="${kind.kind}" data-action="carregarDetalhes" data-id="${item.id}" data-media="${kind.kind}" aria-label="${kind.label} do dia: ${title}">
-        ${posterImg(item.poster_path, { cls: 'home-card__poster' })}
+      <button type="button" class="home-card home-card--pick" data-kind="${kind.kind}" data-action="carregarDetalhes" data-id="${item.id}" data-media="${kind.kind}" aria-label="${kind.label} do dia: ${title}${rating}" style="--i:${i}">
+        <span class="home-card__cover">${ratingBadge(item.vote_average)}${posterImg(item.poster_path, { cls: 'home-card__poster' })}</span>
         <span class="home-card__kind">${kind.label}</span>
         <span class="home-card__title">${title}</span>
-        <span class="home-card__meta">${escapeHtml(meta)}</span>
+        ${year ? `<span class="home-card__meta">${year}</span>` : ''}
         ${genreName ? `<span class="home-card__genre">${escapeHtml(genreName)}</span>` : ''}
         ${why}
       </button>
@@ -97,7 +98,7 @@ async function renderDailyPicks() {
     updateRow();
     return;
   }
-  list.innerHTML = picks.map(cardHtml).join('');
+  list.innerHTML = picks.map((pick, i) => cardHtml(pick, i)).join('');
   document.getElementById('daily-picks-note').textContent = picks.some(p => p.genre)
     ? 'Escolhidos pelo seu gosto, novos à meia-noite'
     : 'Um de cada, novos à meia-noite';

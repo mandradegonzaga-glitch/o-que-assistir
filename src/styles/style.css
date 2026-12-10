@@ -787,6 +787,21 @@ header {
     transition: filter var(--duration-normal) var(--ease-smooth);
 }
 
+.home-card__cover {
+    position: relative;
+    display: block;
+    overflow: hidden; /* o brilho do efeito 3D fica preso ao pôster */
+    margin-bottom: var(--space-xs);
+    border-radius: var(--radius-md);
+}
+
+.home-card__cover .home-card__poster { margin-bottom: 0; }
+
+/* Indicações do dia: o pôster inclina como os das outras fileiras (src/ui/tilt.js) */
+.home-card--pick {
+    transition: transform 0.25s var(--ease-smooth);
+}
+
 .home-card__poster--empty {
     background: var(--bg-elevated);
 }
@@ -1617,7 +1632,9 @@ header {
 }
 
 /* Nome e ano embaixo do pôster, sempre (antes só passando o mouse; no celular, nada) */
-.result-item__name {
+/* Na Biblioteca também: nome e, embaixo, a nota no lugar do ano (2026-12-09) */
+.result-item__name,
+.library-item__name {
     display: -webkit-box;
     margin-top: var(--space-sm);
     overflow: hidden;
@@ -1688,7 +1705,11 @@ header {
 .result-item__poster {
     position: relative;
     display: block;
+    overflow: hidden; /* o brilho do efeito 3D fica preso ao pôster */
+    border-radius: var(--radius-md);
 }
+
+.result-item__poster img { display: block; }
 
 /* Canto de baixo do pôster: "Estreia" e "Já vi", lado a lado quando há os dois */
 .poster-badges {
@@ -1742,7 +1763,8 @@ header {
 /* Efeito 3D (src/ui/tilt.js): inclina seguindo o mouse, com brilho onde a luz bate.
    Só com mouse e sem "reduzir movimento"; no toque fica o efeito de antes. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .result-item.is-tilting {
+    .result-item.is-tilting,
+    .home-card--pick.is-tilting {
         transform: perspective(800px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(1.05);
         transition: transform 0.08s linear, box-shadow 0.25s var(--ease-smooth);
     }
@@ -1752,8 +1774,10 @@ header {
         transition: transform 0.08s linear, box-shadow 0.25s var(--ease-smooth);
     }
 
-    .result-item::after,
-    .library-item::after {
+    /* O brilho fica só sobre o pôster: sobre o nome e a nota virava uma faixa cinza */
+    .result-item__poster::after,
+    .library-item__poster::after,
+    .home-card--pick .home-card__cover::after {
         content: '';
         position: absolute;
         inset: 0;
@@ -1765,8 +1789,9 @@ header {
         transition: opacity 0.25s var(--ease-smooth);
     }
 
-    .result-item.is-tilting::after,
-    .library-item.is-tilting::after {
+    .result-item.is-tilting .result-item__poster::after,
+    .library-item.is-tilting .library-item__poster::after,
+    .home-card--pick.is-tilting .home-card__cover::after {
         opacity: 1;
     }
 }
@@ -7186,6 +7211,10 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
     transition: background-color 0.2s, color 0.2s, border-color 0.2s;
 }
 .title-action .ph, .title-action .icon { width: 26px; height: 26px; margin: 0; }
+/* Carimbo da reação no "Já visto": o selo escolhido toma o lugar do check */
+.title-seal { width: 26px; height: 26px; border-radius: 50%; box-shadow: 0 0 0 2px var(--seal-ring); }
+.title-seal.is-landing { visibility: hidden; } /* o selo ainda está voando até aqui */
+.title-action--seen:has(.title-seal:not([hidden])) .icon { display: none; }
 @media (hover: hover) and (pointer: fine) {
     .title-action:hover { background: rgba(255, 255, 255, 0.1); color: var(--text-primary); }
 }
@@ -8370,6 +8399,8 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
 .library-item__poster {
     position: relative;
     display: block;
+    overflow: hidden; /* o brilho do efeito 3D fica preso ao pôster */
+    border-radius: var(--radius-md);
 }
 
 /* Imagem em bloco: em linha, o vão da linha de texto embaixo dela tirava o selo do pôster */
@@ -8377,9 +8408,11 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
 
 
 /* Nota embaixo do pôster (títulos salvos depois de database/title_rating.sql) */
+.library-item__name { text-align: left; }
+
 .library-item__rating {
     display: block;
-    margin-top: var(--space-xs);
+    margin-top: 2px;
     font-size: 0.75rem;
     color: var(--text-tertiary);
     font-variant-numeric: tabular-nums;
@@ -8493,7 +8526,8 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
    8px e aparece, 30 ms depois do anterior (no máximo 10 esperam: tudo pronto em < 0,5 s).
    "backwards": depois de entrar não sobra transform, e o efeito 3D do mouse segue funcionando. */
 #results-area .result-item,
-.home-row__list--posters .result-item {
+.home-row__list--posters .result-item,
+#daily-picks-list .home-card {
     animation: result-in 0.3s var(--ease-out) backwards;
     animation-delay: calc(var(--i, 0) * 30ms);
 }
@@ -8504,7 +8538,8 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
 
 @media (prefers-reduced-motion: reduce) {
     #results-area .result-item,
-    .home-row__list--posters .result-item { animation: none; }
+    .home-row__list--posters .result-item,
+    #daily-picks-list .home-card { animation: none; }
 }
 
 /* ==================== BOAS-VINDAS NO INÍCIO ==================== */
@@ -8584,9 +8619,19 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
         transform: translate(calc(var(--dx) * 0.45), calc(var(--dy) * 0.45 - var(--lift))) scale(0.75) rotate(-8deg);
     }
     to {
-        transform: translate(var(--dx), var(--dy)) scale(0.2);
-        opacity: 0.3;
+        transform: translate(var(--dx), var(--dy)) scale(var(--end-scale, 0.2));
+        opacity: var(--end-opacity, 0.3);
     }
+}
+
+/* O selo da reação voando até o carimbo: redondo, com o anel, chega inteiro */
+.save-flight--seal {
+    --end-opacity: 1;
+    width: 52px;
+    aspect-ratio: 1;
+    margin: -26px 0 0 -26px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px var(--seal-ring), 0 12px 32px rgba(0, 0, 0, 0.5);
 }
 
 .is-receiving { animation: tab-receive 350ms var(--ease-out); }

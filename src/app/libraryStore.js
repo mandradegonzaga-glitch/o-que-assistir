@@ -5,6 +5,7 @@ import { supabaseAddToHistory, supabaseAddToWatchlist, supabaseRemoveFromHistory
 import { isGuest, session } from '../state/appState.js';
 import { clearSeries } from './episodeStore.js';
 import { saveGuestHistory, saveGuestWatchlist } from './guestLibrary.js';
+import { fillRatings } from '../domain/mediaItem.js';
 
 const watchlist = () => session.user.watchlist || [];
 
@@ -24,6 +25,12 @@ function setWatchlist(list) {
 function setHistory(list) {
   session.user.history = list;
   if (isGuest()) saveGuestHistory(list);
+}
+
+// Nota completada pelo TMDB (src/app/missingRatings.js): o convidado grava; a conta, só nesta sessão
+export function fillLibraryRatings(ratings) {
+  setWatchlist(fillRatings(watchlist(), ratings));
+  setHistory(fillRatings(session.user.history, ratings));
 }
 
 // Devolvem true quando, ao terminar, o título está (ou não está) na lista como pedido

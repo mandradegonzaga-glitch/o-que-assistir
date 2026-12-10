@@ -160,6 +160,69 @@ test.describe('reações rápidas', () => {
     expect(await reactions(page).evaluate(box => box.getAnimations({ subtree: true }).length)).toBe(0);
   });
 
+  // R2 (2026-12-09): o selo escolhido voa e fica como carimbo no botão "Já visto", no lugar do check
+  // (na imagem do topo, no celular, ela já tinha saído da tela)
+  for (const width of [390, 1280]) test(`carimbo: o selo voa até o "Já visto" e fica no lugar do check; troca, some e volta ao reabrir (${width}px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await enterAsGuest(page);
+    await openFirst(page);
+    const seal = page.locator('#btn-visto .title-seal');
+    const check = page.locator('#btn-visto [data-icon="check"]');
+    await expect(seal).toBeHidden(); // ainda não assistido
+    await page.locator('#btn-visto').click();
+    await expect(seal).toBeHidden(); // visto, mas sem reação
+
+    // O voo dura 650 ms: com a máquina carregada a espera do teste podia não vê-lo.
+    // Um observador anota o voo quando ele entra na página (como no teste do Salvar).
+    await page.evaluate(() => {
+      window.__flight = null;
+      new MutationObserver(records => records.forEach(r => r.addedNodes.forEach(el => {
+        if (!el.classList?.contains('save-flight--seal')) return;
+        const v = name => parseFloat(el.style.getPropertyValue(name));
+        window.__flight = { src: el.querySelector('img').getAttribute('src'), x: v('--x') + v('--dx'), y: v('--y') + v('--dy') };
+      }))).observe(document.body, { childList: true });
+    });
+    await reaction(page, 'Ri muito').click();
+    await expect.poll(() => page.evaluate(() => window.__flight)).not.toBeNull();
+    const end = await page.evaluate(() => window.__flight);
+    expect(end.src).toMatch(/icons\/reactions\/laugh\.webp$/);
+    const box = await seal.boundingBox();
+    expect(Math.abs(end.x - (box.x + box.width / 2))).toBeLessThan(2);
+    expect(Math.abs(end.y - (box.y + box.height / 2))).toBeLessThan(2);
+    await expect(page.locator('.save-flight--seal')).toHaveCount(0); // pousou
+    await expect(seal).toBeVisible();
+    await expect(seal).toHaveAttribute('src', /laugh\.webp$/);
+    await expect(seal).not.toHaveClass(/is-landing/);
+    await expect(check).toBeHidden();
+    await expect(page.locator('#btn-visto')).toHaveText('Já visto');
+    const [sealBox, btnBox] = [await seal.boundingBox(), await page.locator('#btn-visto').boundingBox()];
+    expect(sealBox.y).toBeGreaterThanOrEqual(btnBox.y);
+    expect(sealBox.y + sealBox.height).toBeLessThanOrEqual(btnBox.y + btnBox.height);
+
+    await reaction(page, 'Chorei').click();
+    await expect(seal).toHaveAttribute('src', /sad\.webp$/);
+    await reaction(page, 'Chorei').click(); // tirou a reação
+    await expect(seal).toBeHidden();
+    await expect(check).toBeVisible();
+
+    await reaction(page, 'Amei').click();
+    await page.keyboard.press('Escape');
+    await expect(modal(page)).toBeHidden();
+    await openFirst(page);
+    await expect(seal).toBeVisible();
+    await expect(seal).toHaveAttribute('src', /fire\.webp$/);
+  });
+
+  test('carimbo com "reduzir movimento": aparece direto, sem voo', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await enterAsGuest(page);
+    await openFirst(page);
+    await page.locator('#btn-visto').click();
+    await reaction(page, 'Não curti').click();
+    await expect(page.locator('#btn-visto .title-seal')).toBeVisible();
+    await expect(page.locator('.save-flight--seal')).toHaveCount(0);
+  });
+
   test.describe('com conta', () => {
     test.use({ logged: true });
 

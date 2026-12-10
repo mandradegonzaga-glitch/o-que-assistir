@@ -2,6 +2,11 @@ import { test, expect, enterAsGuest, modal, guestReady } from './support/app.js'
 
 const row = page => page.locator('#daily-row');
 const cards = page => page.locator('#daily-picks-list .home-card');
+// As posições dos cartões valem depois da entrada em sequência (cada um sobe 8px)
+const boxesAfterEntry = page => cards(page).evaluateAll(async els => {
+  await Promise.all(els.flatMap(e => e.getAnimations().map(a => a.finished)));
+  return els.map(e => e.getBoundingClientRect().toJSON());
+});
 
 test.describe('indicações do dia', () => {
   test('ficam no Início, um de cada tipo: filme, série, dorama, anime e novela', async ({ page, tmdbUrls }) => {
@@ -11,7 +16,7 @@ test.describe('indicações do dia', () => {
 
     await expect(row(page)).toBeVisible();
     await expect(cards(page).locator('.home-card__kind')).toHaveText(['Filme', 'Série', 'Dorama', 'Anime', 'Novela']);
-    await expect(cards(page).first().locator('.home-card__meta')).toHaveText('2020 · ★ 8,5');
+    await expect(cards(page).first().locator('.home-card__meta')).toHaveText('2020'); // a nota fica no pôster
     await expect(cards(page).first().locator('.home-card__genre')).toHaveText('Drama');
     await expect(cards(page).first()).toHaveAttribute('aria-label', /^Filme do dia: /);
     await expect(cards(page).nth(2)).toHaveAttribute('data-media', 'dorama');
@@ -64,7 +69,7 @@ test.describe('indicações do dia', () => {
     await enterAsGuest(page);
     await expect(cards(page)).toHaveCount(5);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-    const boxes = await cards(page).evaluateAll(els => els.map(e => e.getBoundingClientRect().toJSON()));
+    const boxes = await boxesAfterEntry(page);
     for (const box of boxes.slice(0, 3)) {
       expect(box.left).toBeGreaterThanOrEqual(0);
       expect(box.right).toBeLessThanOrEqual(360);
@@ -84,7 +89,7 @@ test.describe('indicações do dia', () => {
     await enterAsGuest(page);
     await expect(cards(page)).toHaveCount(5);
     const list = await page.locator('#daily-picks-list').boundingBox();
-    const boxes = await cards(page).evaluateAll(els => els.map(e => e.getBoundingClientRect().toJSON()));
+    const boxes = await boxesAfterEntry(page);
     expect(new Set(boxes.map(b => Math.round(b.top))).size).toBe(1);
     expect(new Set(boxes.map(b => Math.round(b.width))).size).toBe(1);
     expect(boxes[0].left).toBeGreaterThanOrEqual(list.x - 1);
@@ -261,3 +266,41 @@ for (const width of [453, 600, 1280]) {
     expect(await toast.evaluate(el => el.getBoundingClientRect().left)).toBeGreaterThanOrEqual(width);
   });
 }
+
+// Pedido de 2026-12-09: as Indicações ficam como as outras fileiras: a nota no pôster (e não repetida
+// embaixo), a entrada em sequência e o efeito 3D ao passar o mouse
+test.describe('indicações com o pôster das outras fileiras', () => {
+  test('a nota fica no pôster; embaixo, só o ano', async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 10, 3, 12, 0));
+    await enterAsGuest(page);
+    const first = cards(page).first();
+    await expect(first.locator('.poster-badge--rating')).toHaveText('8,5');
+    await expect(first.locator('.home-card__meta')).toHaveText('2020');
+    // a nota no canto de cima do pôster
+    const [badge, poster] = [await first.locator('.poster-badge--rating').boundingBox(), await first.locator('.home-card__poster').boundingBox()];
+    expect(badge.y - poster.y).toBeLessThan(12);
+    expect(poster.x + poster.width - (badge.x + badge.width)).toBeLessThan(12);
+  });
+
+  test('entram em sequência e inclinam com o mouse', async ({ page }) => {
+    await enterAsGuest(page);
+    const delays = await cards(page).evaluateAll(els => els.map(e => parseFloat(getComputedStyle(e).animationDelay)));
+    expect(delays).toHaveLength(5);
+    delays.slice(1).forEach((d, i) => expect(d).toBeGreaterThan(delays[i]));
+
+    const card = cards(page).first();
+    await card.scrollIntoViewIfNeeded();
+    const box = await card.boundingBox();
+    await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.1);
+    await page.mouse.move(box.x + box.width * 0.95, box.y + box.height * 0.05);
+    await expect(card).toHaveClass(/is-tilting/);
+    // O brilho fica preso ao pôster, cortado nos cantos, como nas outras fileiras
+    const cover = await card.evaluate(el => {
+      const host = el.querySelector('.home-card__cover');
+      return { overflow: getComputedStyle(host).overflow, host: host.getBoundingClientRect().height, img: host.querySelector('img').getBoundingClientRect().height };
+    });
+    expect(cover.overflow).toBe('hidden');
+    expect(Math.abs(cover.host - cover.img)).toBeLessThan(2);
+    expect(await card.evaluate(el => getComputedStyle(el).transform)).toMatch(/^matrix3d/);
+  });
+});

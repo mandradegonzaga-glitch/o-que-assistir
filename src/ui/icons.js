@@ -2,6 +2,7 @@
 // Todos do Phosphor (src/ui/phosphor.js), menos o ingresso, que é a marca do app
 import { ph } from './phosphor.js';
 import { tmdbImage } from '../domain/mediaItem.js';
+import { formatRating } from '../utils/format.js';
 export const CLOSE_ICON = ph('x', { weight: 'bold', cls: 'icon-x' });
 export const TV_ICON = ph('television', { weight: 'duotone', cls: 'icon-24' });
 export const WHEEL_ICON = ph('roulette', { weight: 'duotone', cls: 'icon-40' });
@@ -10,13 +11,20 @@ export const ticketIcon = (cls = 'icon-40') => `<svg aria-hidden="true" class="$
 export const TICKET_ICON = ticketIcon();
 export const STAR_ICON = ph('star', { weight: 'duotone', cls: 'icon-40' });
 
+// Nota do TMDB no canto de cima do pôster (quem usa põe o pôster num pai com position: relative)
+const POSTER_STAR = ph('star', { weight: 'fill', cls: 'icon' });
+export const ratingBadge = vote => vote
+  ? `<span class="poster-badge poster-badge--rating" aria-hidden="true">${POSTER_STAR}${formatRating(vote)}</span>`
+  : '';
+
 // Foto de pessoa (elenco, sugestão de ator). Sem foto, um desenho local: nada de pedir a terceiros
 const PERSON_PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60"><rect width="60" height="60" fill="#1f1f1f"/><circle cx="30" cy="23" r="11" fill="#555"/><path d="M10 56c3-11 11-17 20-17s17 6 20 17" fill="#555"/></svg>');
 export const personPhoto = path => tmdbImage(path) || PERSON_PLACEHOLDER;
 
 // Selo ilustrado de uma reação (src/domain/reactions.js); o nome vai no botão ou no rótulo de quem o usa
+export const reactionSrc = id => `icons/reactions/${id}.webp`;
 export const reactionImg = (id, { cls = '', size = 48 } = {}) =>
-  `<img${cls ? ` class="${cls}"` : ''} src="icons/reactions/${id}.webp" alt="" width="${size}" height="${size}" decoding="async">`;
+  `<img${cls ? ` class="${cls}"` : ''} src="${reactionSrc(id)}" alt="" width="${size}" height="${size}" decoding="async">`;
 
 // Pôster de título (proporção 2:3). Em texto (para templates) ou como elemento; sem pôster, src vazio
 // e o CSS mostra o fundo do cartão.

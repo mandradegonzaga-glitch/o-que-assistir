@@ -76,7 +76,7 @@ test.describe('listas: ordem', () => {
     await page.reload();
     await guestReady(page);
     await openSexta(page);
-    const names = await page.locator('#library-content .library-item__open').evaluateAll(els => els.map(el => el.getAttribute('aria-label')));
+    const names = await page.locator('#library-content .library-item__open .library-item__name').allTextContents();
     expect(names).toEqual(['Filme Um', 'Filme Dois', 'Filme Três']);
   });
 
@@ -96,7 +96,7 @@ test.describe('listas: ordem', () => {
       await page.reload();
       await expect(page.locator('#user-display')).toHaveText('Pessoa Teste');
       await openSexta(page);
-      const names = await page.locator('#library-content .library-item__open').evaluateAll(els => els.map(el => el.getAttribute('aria-label')));
+      const names = await page.locator('#library-content .library-item__open .library-item__name').allTextContents();
       expect(names).toEqual(['Filme 3', 'Filme 1', 'Filme 2']);
     });
 

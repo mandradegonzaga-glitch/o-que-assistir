@@ -9,6 +9,7 @@ import {
 import { MAX_ITEMS, MAX_LISTS, buildLists, hasItem, normalizeGuestLists, withItem, withoutItem } from '../domain/userLists.js';
 import { isGuest, session } from '../state/appState.js';
 import { saveGuestLists } from './guestLibrary.js';
+import { fillRatings } from '../domain/mediaItem.js';
 
 let unavailable = false; // a conta não conseguiu ler as listas (ou o SQL ainda não foi rodado)
 
@@ -28,6 +29,11 @@ function setLists(next) {
 // Muda só a cópia local (e o aparelho, para o convidado): ordem em andamento, link de compartilhar
 export function changeList(listId, changes) {
     setLists(allLists().map(l => (l.id === listId ? { ...l, ...changes } : l)));
+}
+
+// Nota completada pelo TMDB (src/app/missingRatings.js): o convidado grava; a conta, só nesta sessão
+export function fillListRatings(ratings) {
+    setLists(allLists().map(l => ({ ...l, items: fillRatings(l.items, ratings) })));
 }
 
 export async function loadAccountLists() {

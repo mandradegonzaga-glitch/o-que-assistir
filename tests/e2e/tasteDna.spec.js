@@ -15,12 +15,13 @@ const seedHistory = (page, history) => page.addInitScript(list => {
 
 const at = (y, m, d) => new Date(y, m, d, 12).toISOString();
 
+// Com nota, como tudo que se guarda desde title_rating.sql: sem ela, a Biblioteca a pede ao TMDB ao entrar
 const HISTORY = [
-  { id: 11, title: 'A', poster: '/a.jpg', type: 'movie', year: '1984', genres: [27], watchedAt: at(2026, 10, 2) },
-  { id: 12, title: 'B', poster: '/b.jpg', type: 'movie', year: '1987', genres: [27], watchedAt: at(2026, 10, 3) },
-  { id: 13, title: 'C', poster: '/c.jpg', type: 'tv', year: '2015', genres: [35, 10759], watchedAt: at(2026, 9, 10) },
-  { id: 14, title: 'D', poster: '/d.jpg', type: 'dorama', year: '2021', genres: [18, 10749], watchedAt: at(2026, 7, 1) },
-  { id: 15, title: 'E', poster: '/e.jpg', type: 'movie', year: '1989', genres: [{ id: 27, name: 'Terror' }], watchedAt: at(2026, 10, 4) },
+  { id: 11, rating: 7.5, title: 'A', poster: '/a.jpg', type: 'movie', year: '1984', genres: [27], watchedAt: at(2026, 10, 2) },
+  { id: 12, rating: 7.5, title: 'B', poster: '/b.jpg', type: 'movie', year: '1987', genres: [27], watchedAt: at(2026, 10, 3) },
+  { id: 13, rating: 7.5, title: 'C', poster: '/c.jpg', type: 'tv', year: '2015', genres: [35, 10759], watchedAt: at(2026, 9, 10) },
+  { id: 14, rating: 7.5, title: 'D', poster: '/d.jpg', type: 'dorama', year: '2021', genres: [18, 10749], watchedAt: at(2026, 7, 1) },
+  { id: 15, rating: 7.5, title: 'E', poster: '/e.jpg', type: 'movie', year: '1989', genres: [{ id: 27, name: 'Terror' }], watchedAt: at(2026, 10, 4) },
 ];
 
 test.describe('DNA do usuário', () => {

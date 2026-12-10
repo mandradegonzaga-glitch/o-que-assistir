@@ -2,6 +2,14 @@
 
 All notable changes to this feature will be documented in this file.
 
+## [2026-12-09, Carimbo da reação e fileiras do Início] — branch `redesign/o-que-jogar` (local)
+
+### Changed
+- A reação escolhida voa até o "Já visto" e fica no lugar do check.
+- Biblioteca: nome e nota embaixo de cada pôster, também nas listas e coleções; títulos antigos ganham a nota.
+- O brilho do efeito 3D fica só sobre o pôster.
+- Seus últimos sorteios e Indicações do dia com a nota no pôster; as Indicações entram em sequência e inclinam com o mouse, como as outras fileiras.
+
 ## [2026-12-09, Reações repaginadas] — branch `redesign/o-que-jogar` (local)
 
 ### Changed

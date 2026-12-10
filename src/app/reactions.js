@@ -1,7 +1,8 @@
 // Reações rápidas no título aberto, quando ele já está em "Já assistidos": selos ilustrados (etapa 5e).
 // Convidado guarda no aparelho; conta, no histórico do Supabase (os amigos veem no perfil).
 import { REACTIONS, nextReaction } from '../domain/reactions.js';
-import { reactionImg } from '../ui/icons.js';
+import { reactionImg, reactionSrc } from '../ui/icons.js';
+import { flyImage } from '../ui/saveFlight.js';
 import { afterAnimations, prefersReducedMotion } from '../ui/motion.js';
 import { isGuest, session, state } from '../state/appState.js';
 import { showToast } from '../ui/feedback.js';
@@ -43,10 +44,32 @@ async function enter(box) {
   box.classList.remove('is-entering');
 }
 
+// O carimbo no "Já visto" mostra a reação guardada, no lugar do check
+function renderSeal(reaction) {
+  const seal = document.getElementById('m-seal');
+  seal.hidden = !reaction;
+  if (reaction) seal.src = reactionSrc(reaction);
+}
+
+// Escolheu: o selo voa da fileira até o carimbo, que só aparece quando ele chega. Se o botão
+// saiu da tela (rolou a página), o carimbo só troca.
+let stamping = 0;
+
+async function stamp(id, fromRect) {
+  const seal = document.getElementById('m-seal');
+  const to = seal.getBoundingClientRect();
+  if (prefersReducedMotion() || to.bottom <= 0 || to.top >= window.innerHeight) return;
+  const mine = ++stamping;
+  seal.classList.add('is-landing');
+  await flyImage(fromRect, to, reactionSrc(id), { cls: 'save-flight--seal', endScale: to.width / fromRect.width });
+  if (mine === stamping) seal.classList.remove('is-landing');
+}
+
 function renderReactions() {
   const box = document.getElementById('m-reactions');
   if (!box) return;
   const entry = state.currentMovie ? entryOf(state.currentMovie.id) : null;
+  renderSeal(entry?.reaction);
   const appearing = box.hidden && entry;
   box.hidden = !entry;
   if (!entry) return;
@@ -65,9 +88,13 @@ async function reactTitle(chosen) {
   if (next === before) return;
 
   const mine = ++saving;
+  const fromRect = next && document.querySelector(`#m-reactions [data-arg="${next}"] img`).getBoundingClientRect();
   const pending = setReaction(entry.id, next);
   emit('library:changed');
-  if (next) pop(next);
+  if (next) {
+    pop(next);
+    stamp(next, fromRect);
+  }
   const result = await pending;
   if (result.success || mine !== saving) return;
   entry.reaction = before;

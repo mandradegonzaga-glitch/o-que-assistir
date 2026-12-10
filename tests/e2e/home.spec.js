@@ -75,6 +75,8 @@ test.describe('seus últimos sorteios', () => {
     await expect(draws(page)).toBeVisible();
     await expect(draws(page).locator('.result-item')).toHaveCount(1);
     await expect(draws(page).locator('.result-item__name')).toHaveText([name]);
+    // A nota no pôster, como nas outras fileiras (2026-12-09)
+    await expect(draws(page).locator('.poster-badge--rating')).toHaveText('8,5');
     const [releases, row, daily] = await Promise.all(['#releases-row', '#draws-row', '#daily-row'].map(s => page.locator(s).evaluate(el => el.offsetTop)));
     expect(row).toBeGreaterThan(releases);
     expect(row).toBeLessThan(daily);
@@ -87,6 +89,15 @@ test.describe('seus últimos sorteios', () => {
     await draws(page).locator('.result-item').nth(1).click();
     await expect(page.locator('#m-title')).toHaveText(LIST[1].title);
     await expect(page.locator('#history-indicator')).toHaveText('2/3');
+  });
+
+  // Sorteios guardados antes de o histórico ter a nota (2026-12-09): a nota vem do TMDB
+  test('sorteios antigos, sem nota guardada, ganham a nota no pôster', async ({ page }) => {
+    await seed(page, LIST.slice(0, 2).map(i => entry(i)));
+    await enterAsGuest(page);
+    await expect(draws(page).locator('.poster-badge--rating')).toHaveText(['8,5', '8,5']);
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('sorteio_history')).map(h => h.vote_average))).toEqual([8.5, 8.5]);
+
   });
 
   test('série guardada abre como série', async ({ page }) => {

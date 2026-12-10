@@ -92,6 +92,18 @@ test.describe('Biblioteca: ideias da captação', () => {
     }
   });
 
+  // O brilho do efeito 3D fica preso ao pôster, cortado nos cantos, como nas fileiras do Início (2026-12-09)
+  test('o brilho do pôster não passa da borda nem cobre a nota', async ({ page }) => {
+    await seed(page, { watchlist: [item(1, 'movie')], history: [] });
+    await enterAsGuest(page);
+    await openLibrary(page);
+    const host = page.locator('#library-content .library-item__poster').first();
+    const box = await host.evaluate(el => ({ overflow: getComputedStyle(el).overflow, card: getComputedStyle(el.closest('.library-item'), '::after').content, host: el.getBoundingClientRect().height, img: el.querySelector('img').getBoundingClientRect().height }));
+    expect(box.overflow).toBe('hidden');
+    expect(box.card).toBe('none');
+    expect(Math.abs(box.host - box.img)).toBeLessThan(2);
+  });
+
   test('salvos que ainda não estrearam mostram quanto falta', async ({ page }) => {
     // datas a partir de hoje (com o relógio do teste parado, a troca de tela não terminava)
     const pad = n => String(n).padStart(2, '0');
@@ -294,7 +306,35 @@ test.describe('lista da Biblioteca', () => {
     const rated = page.locator('#library-content .library-item__open[data-id="1"]');
     await expect(rated.locator('.library-item__rating')).toHaveText('★ 8,4');
     await expect(rated).toHaveAttribute('aria-label', 'Título 1, nota 8,4');
-    await expect(page.locator('#library-content .library-item__open[data-id="3"] .library-item__rating')).toHaveCount(0);
+    // O nome embaixo do pôster, e a nota depois dele (pedido de 2026-12-09)
+    await expect(rated.locator('.library-item__name')).toHaveText('Título 1');
+    const [name, rating] = [await rated.locator('.library-item__name').boundingBox(), await rated.locator('.library-item__rating').boundingBox()];
+    expect(rating.y).toBeGreaterThanOrEqual(name.y + name.height - 1);
+    // Salvo antes de a nota ser guardada junto: ela vem do TMDB ao entrar e fica gravada no aparelho
+    const old = page.locator('#library-content .library-item__open[data-id="3"]');
+    await expect(old.locator('.library-item__rating')).toHaveText('★ 8,5');
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('guest_watchlist')).find(i => i.id === 3).rating)).toBe(8.5);
+  });
+
+  test('listas e coleções: nome e nota embaixo do pôster', async ({ page }) => {
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('__seededLists')) return;
+      sessionStorage.setItem('__seededLists', '1');
+      localStorage.setItem('guest_lists', JSON.stringify([{ id: 'g1', name: 'terror', emoji: '🎃', items: [{ id: 3, title: 'Filme Três', poster: '/3.jpg', type: 'movie' }] }]));
+    });
+    await enterAsGuest(page);
+    await openLibraryTab(page, 'listas');
+    await page.locator('#library-content .list-card:not(.list-card--collection)').click();
+    const card = page.locator('#library-content .library-item__open').first();
+    await expect(card.locator('.library-item__name')).toHaveText('Filme Três');
+    await expect(card.locator('.library-item__rating')).toHaveText('★ 8,5'); // completada pelo TMDB
+    await expect(card).toHaveAttribute('aria-label', 'Filme Três, nota 8,5');
+
+    await page.getByRole('button', { name: 'Todas as listas' }).click();
+    await page.locator('#library-content .list-card--collection', { hasText: 'Clássicos do terror' }).click();
+    const first = page.locator('#library-content .library-item__open').first();
+    await expect(first.locator('.library-item__name')).not.toBeEmpty();
+    await expect(first.locator('.library-item__rating')).toHaveText('★ 8,5');
   });
 
   test('salvar pelo título guarda a nota do TMDB', async ({ page }) => {

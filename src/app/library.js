@@ -1,12 +1,14 @@
 // Biblioteca: Quero Assistir, Em Andamento, Já Assistidos e Minhas Listas (src/app/userLists.js)
 import { ph } from '../ui/phosphor.js';
 import { clearSeries, getAllSeriesInProgress } from './episodeStore.js';
-import { addToHistory, addToWatchlist, inHistory, inWatchlist, removeFromHistory, removeFromWatchlist } from './libraryStore.js';
+import { addToHistory, addToWatchlist, fillLibraryRatings, inHistory, inWatchlist, removeFromHistory, removeFromWatchlist } from './libraryStore.js';
 import { tmdbGet } from '../api/tmdb.js';
 import { getAllSeasons } from '../api/tmdbSeries.js';
 import { checkAllBadges } from './badges.js';
 import { grantXp, trackChallenge } from './progress.js';
-import { renderListsTab } from './userLists.js';
+import { cardCaption, cardLabel, renderListsTab } from './userLists.js';
+import { fillListRatings } from './listStore.js';
+import { fetchRatings } from './missingRatings.js';
 import { reactionOf } from '../domain/reactions.js';
 import { seriesUpNext } from '../domain/seriesProgress.js';
 import { hasNewSeason } from '../domain/filters.js';
@@ -14,7 +16,7 @@ import { premiereCountdown } from '../domain/cinemaRelease.js';
 import { session, state } from '../state/appState.js';
 import { isPendingRemoval, scheduleUndoable, showToast } from '../ui/feedback.js';
 import { escapeHtml } from '../utils/escapeHtml.js';
-import { formatRating, joinMeta, pluralize } from '../utils/format.js';
+import { joinMeta, pluralize } from '../utils/format.js';
 import { IMG_URL } from '../config/constants.js';
 import { CLOSE_ICON, TV_ICON, posterImg, reactionImg } from '../ui/icons.js';
 import { MEDIA_KIND, MEDIA_TYPES, toLibraryItem } from '../domain/mediaItem.js';
@@ -74,6 +76,20 @@ let renderSeq = 0;
 let kindFilter = 'all';
 on('tab:changed', () => { kindFilter = 'all'; });
 on('library:changed', renderLibrary);
+
+// Guardados antes de a nota ir junto: a nota vem do TMDB ao entrar (src/app/missingRatings.js)
+async function fillMissingRatings() {
+    const user = session.user;
+    const saved = [user.watchlist || [], user.history || [], ...(user.lists || []).map(l => l.items)].flat();
+    const missing = [...new Map(saved.filter(i => !i.rating).map(i => [i.id, { id: i.id, type: i.type }])).values()];
+    if (missing.length === 0) return;
+    const ratings = await fetchRatings(missing);
+    if (ratings.size === 0 || session.user !== user) return; // saiu ou trocou de conta enquanto buscava
+    fillLibraryRatings(ratings);
+    fillListRatings(ratings);
+    emit('library:changed');
+}
+on('session:started', fillMissingRatings);
 on('tab:changed', renderLibrary);
 
 // Um filtro por tipo do app (sem tipo guardado: filme, como nos salvos mais antigos)
@@ -150,14 +166,12 @@ function libraryGroup(title, items, media, key) {
     if (items.length === 0) return '';
     const cards = items.map(f => {
         const reaction = key === 'vistos_obj' ? reactionOf(f.reaction) : null;
-        const rating = f.rating ? formatRating(f.rating) : '';
         // Quanto falta para estrear (captação de 2026-12-08, Binge): o selo "Estreia" dos pôsteres do Início
         const countdown = key === 'watchlist_obj' ? premiereCountdown(f.release) : null;
-        const name = escapeHtml([f.title || 'Abrir título', rating && `nota ${rating}`, countdown && `estreia ${countdown.toLowerCase()}`, reaction?.label].filter(Boolean).join(', '));
+        const name = escapeHtml([cardLabel(f), countdown && `estreia ${countdown.toLowerCase()}`, reaction?.label].filter(Boolean).join(', '));
         const premiere = countdown ? `<span class="poster-badges" aria-hidden="true"><span class="poster-badge poster-badge--premiere">${countdown}</span></span>` : '';
         const badge = reaction ? reactionImg(reaction.id, { cls: 'title-reaction', size: 30 }) : '';
-        const ratingLine = rating ? `<span class="library-item__rating" aria-hidden="true">★ ${rating}</span>` : '';
-        return `<div class="library-item"><button type="button" class="library-item__open" data-action="carregarDetalhes" data-id="${f.id}" data-media="${media}" aria-label="${name}"><span class="library-item__poster">${posterImg(f.poster)}${premiere}</span>${badge}${ratingLine}</button><button type="button" class="remove-btn" data-action="removeLibItem" data-key="${key}" data-id="${f.id}" aria-label="Remover ${escapeHtml(f.title || 'título')}">${CLOSE_ICON}</button></div>`;
+        return `<div class="library-item"><button type="button" class="library-item__open" data-action="carregarDetalhes" data-id="${f.id}" data-media="${media}" aria-label="${name}"><span class="library-item__poster">${posterImg(f.poster)}${premiere}</span>${badge}${cardCaption(f)}</button><button type="button" class="remove-btn" data-action="removeLibItem" data-key="${key}" data-id="${f.id}" aria-label="Remover ${escapeHtml(f.title || 'título')}">${CLOSE_ICON}</button></div>`;
     });
     return `<div class="library-group-title">${joinMeta([title, String(items.length)])}</div>${cards.join('')}`;
 }

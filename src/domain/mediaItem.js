@@ -76,6 +76,10 @@ export function withRating(stored, source) {
   return rating ? { ...stored, rating } : stored;
 }
 
+// Completa a nota dos guardados sem ela (ratings: Map id → nota, vinda do TMDB); o resto fica como era
+export const fillRatings = (items, ratings) =>
+  items.map(item => (item.rating || !ratings.has(item.id) ? item : { ...item, rating: ratings.get(item.id) }));
+
 // Forma em que um título do TMDB é guardado na biblioteca e nas listas. A data de estreia vai junto
 // quando o TMDB a tem (a Biblioteca conta os dias até ela; os salvos antes da coluna ficam sem)
 export function toLibraryItem(item, fallbackType) {

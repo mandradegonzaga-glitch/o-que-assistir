@@ -1,7 +1,7 @@
 // Efeito 3D nos pôsteres: o pôster inclina seguindo o mouse, com um brilho onde a luz bate.
 // Só com mouse (no toque não há "passar por cima") e nunca para quem pediu menos movimento.
 // Um listener só no document: vale também para os pôsteres desenhados depois.
-const SELECTOR = '.result-item, .library-item';
+const SELECTOR = '.result-item, .library-item, .home-card--pick';
 const MAX_DEG = 8;
 
 // Ângulos e posição do brilho para o ponto (x, y) dentro de um retângulo
