@@ -5558,7 +5558,7 @@ select.input-dark {
 
 .match-stamp--yes {
     left: 16px;
-    color: var(--accent-success);
+    color: var(--accent-text);
     opacity: var(--yes, 0);
     transform: rotate(-12deg);
 }
@@ -5638,12 +5638,12 @@ select.input-dark {
 }
 
 .match-vote--yes {
-    color: var(--accent-success);
+    color: var(--accent-text);
 }
 
 .match-vote--yes .match-vote__icon {
-    border-color: var(--accent-success);
-    background: var(--accent-success);
+    border-color: var(--accent-primary);
+    background: var(--accent-primary);
     color: var(--accent-on);
 }
 
@@ -5751,9 +5751,44 @@ select.input-dark {
     from { opacity: 0; transform: translateX(var(--from-x, 0)) translateY(12px) rotate(0deg); }
 }
 
-.match-celebrate__heart {
+.match-celebrate__pair {
     position: absolute;
     bottom: 34px;
+    display: flex;
+    align-items: center;
+}
+
+.match-celebrate__person {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    font-weight: 800;
+    font-size: 0.95rem;
+    box-shadow: 0 0 0 4px var(--bg-card);
+    animation: match-person 0.45s var(--ease-out) 0.12s both;
+}
+
+.match-celebrate__person:first-child {
+    --from-x: -72px;
+    margin-right: -8px;
+}
+
+.match-celebrate__person:last-child {
+    --from-x: 72px;
+    margin-left: -8px;
+}
+
+@keyframes match-person {
+    from { opacity: 0; transform: translateX(var(--from-x)); }
+}
+
+.match-celebrate__heart {
+    position: relative;
+    z-index: 1;
     display: grid;
     place-items: center;
     width: 52px;
@@ -5762,7 +5797,7 @@ select.input-dark {
     background: var(--accent-primary);
     color: var(--accent-on);
     box-shadow: 0 0 0 6px var(--bg-card);
-    animation: match-heart 0.5s var(--ease-back) 0.22s both;
+    animation: match-heart 0.5s var(--ease-back) 0.42s both;
 }
 
 .match-celebrate__heart .ph {
@@ -5817,6 +5852,7 @@ select.input-dark {
 
     .match-dots i,
     .match-celebrate__poster,
+    .match-celebrate__person,
     .match-celebrate__heart,
     .match-celebrate__title,
     .match-celebrate__text,
@@ -5840,6 +5876,82 @@ select.input-dark {
     font-size: inherit;
     letter-spacing: 0.1em;
     margin: 0;
+}
+
+/* Tira de pôsteres da votação (Tring Plus): o voto embaixo de cada um que passou, o atual aceso */
+.match-strip {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    margin: 0 0 var(--space-md);
+    padding: 0;
+    list-style: none;
+}
+
+.match-strip__item {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 30px;
+    aspect-ratio: 2 / 3;
+    border-radius: 4px;
+    background: var(--bg-elevated);
+}
+
+.match-strip__poster {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+}
+
+.match-strip__item.is-no .match-strip__poster {
+    opacity: 0.35;
+}
+
+.match-strip__item.is-current {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 1px;
+}
+
+.match-strip__mark {
+    position: absolute;
+    left: 50%;
+    bottom: -6px;
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+    box-shadow: 0 0 0 2px var(--bg-card);
+    transform: translateX(-50%);
+}
+
+.match-strip__item.is-last .match-strip__mark {
+    animation: match-mark 0.3s var(--ease-out) both;
+}
+
+.match-strip__item.is-yes .match-strip__mark {
+    background: var(--accent-primary);
+    color: var(--accent-on);
+}
+
+.match-strip__mark .ph {
+    width: 10px;
+    height: 10px;
+}
+
+@keyframes match-mark {
+    from { opacity: 0; transform: translateX(-50%) scale(0.4); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .match-strip__item.is-last .match-strip__mark {
+        animation: none;
+    }
 }
 
 .match-partner {

@@ -44,6 +44,41 @@ test.describe('match', () => {
     await expect(page.locator('#match-counter')).toHaveText(`1 de ${LIST.length}`);
   });
 
+  test('a tira de pôsteres mostra o voto de quem vota, o atual aceso e não adianta os próximos; a vez da outra pessoa começa limpa', async ({ page }) => {
+    await start(page);
+    const strip = page.locator('#match-strip > li');
+    await expect(strip).toHaveCount(LIST.length);
+    // "Quero" é botão: vai na cor do tipo, não no verde de "Já vi" (DESIGN.md, Cor)
+    const colors = await page.evaluate(() => {
+      const probe = document.createElement('i');
+      probe.style.color = 'var(--accent-primary)';
+      document.body.append(probe);
+      const accent = getComputedStyle(probe).color;
+      probe.remove();
+      return { accent, yes: getComputedStyle(document.querySelector('.match-vote--yes .match-vote__icon')).backgroundColor };
+    });
+    expect(colors.yes).toBe(colors.accent);
+    await page.locator('[data-action="matchYes"]').click();
+    await expect(page.locator('#match-counter')).toHaveText(`2 de ${LIST.length}`);
+    await page.locator('[data-action="matchNo"]').click();
+    await expect(page.locator('#match-counter')).toHaveText(`3 de ${LIST.length}`);
+    await expect(strip.nth(0)).toHaveClass(/is-yes/);
+    await expect(strip.nth(1)).toHaveClass(/is-no/);
+    await expect(strip.nth(2)).toHaveClass(/is-current/);
+    await expect(strip.nth(3).locator('img')).toHaveCount(0);
+
+    await page.locator('[data-action="matchUndo"]').click();
+    await expect(strip.nth(1)).toHaveClass(/is-current/);
+
+    for (let i = 1; i < LIST.length; i++) { // termina a vez da Ana a partir do 2º título
+      await expect(page.locator('#match-counter')).toHaveText(`${i + 1} de ${LIST.length}`);
+      await page.locator('[data-action="matchYes"]').click();
+    }
+    await page.locator('#btn-match-continue').click();
+    await expect(strip.locator('.match-strip__mark')).toHaveCount(0); // a Bia não vê os votos da Ana
+    await expect(strip.nth(0)).toHaveClass(/is-current/);
+  });
+
   test('cada pessoa vota sem ver a outra e o resultado traz o que coincidiu', async ({ page }) => {
     await start(page);
     await expect(page.locator('#match-player')).toHaveText('Ana');
@@ -136,6 +171,20 @@ test.describe('match', () => {
     await page.locator('#btn-match-spin').click();
     const winner = (await page.locator('#match-decide-winner .roulette-winner__name .sr-only').textContent()).trim();
     expect(Number(winner.replace('Nota ', ''))).toBeGreaterThanOrEqual(4);
+  });
+
+  test('com 12 títulos, a tira cabe no celular estreito e no computador', async ({ page }) => {
+    const many = Array.from({ length: 12 }, (_, i) => ({ ...LIST[0], id: 100 + i, poster_path: `/${100 + i}.jpg` }));
+    await page.route(/\/discover\//, route => route.fulfill({ json: { results: many } }));
+    await start(page);
+    for (const width of [320, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      const strip = page.locator('#match-strip');
+      await expect(strip.locator('li')).toHaveCount(12);
+      const box = await strip.evaluate(el => ({ over: el.scrollWidth - el.clientWidth, first: el.firstElementChild.getBoundingClientRect().width }));
+      expect(box.over).toBe(0);
+      expect(box.first).toBeGreaterThan(14); // ainda dá para ver o pôster
+    }
   });
 
   for (const width of [390, 1280]) {
@@ -269,6 +318,8 @@ test.describe('Match de arrastar', () => {
     // a ordem é a dos cartões, que é sorteada
     await expect(page.locator('#match-celebrate-text')).toHaveText(/^Ana e Bia querem ver Filme (Um e Filme Dois|Dois e Filme Um)\.$/);
     await expect(celebrate.locator('.match-celebrate__poster')).toHaveCount(2);
+    await expect(page.locator('#match-celebrate-a')).toHaveText('A'); // as iniciais de quem deu match
+    await expect(page.locator('#match-celebrate-b')).toHaveText('B');
     await expect(page.locator('#achievement')).toBeHidden();
 
     await page.locator('#btn-match-see').click();

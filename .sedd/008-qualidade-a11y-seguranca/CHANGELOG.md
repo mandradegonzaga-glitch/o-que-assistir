@@ -2,6 +2,11 @@
 
 All notable changes to this feature will be documented in this file.
 
+## [2026-12-09, Match: tira de pôsteres e iniciais] — branch `redesign/o-que-jogar` (local)
+
+### Changed
+- Match: a barra de progresso virou uma tira de pôsteres com o voto de cada título; o botão "Quero" e o carimbo vão na cor do tipo; o "Deu Match!" mostra as iniciais das duas pessoas encostando no coração.
+
 ## [2026-12-09, Match: decidir na roleta] — branch `redesign/o-que-jogar` (local)
 
 ### Changed

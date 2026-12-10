@@ -517,7 +517,8 @@
                         <strong id="match-player"></strong>
                         <span id="match-counter" class="text-small text-secondary" role="status"></span>
                     </div>
-                    <div class="badges-progress__track"><div class="badges-progress__fill" id="match-fill"></div></div>
+                    <!-- Tira de pôsteres: o voto em cada título que passou, o atual aceso e os que faltam vazios -->
+                    <ol id="match-strip" class="match-strip" aria-hidden="true"></ol>
                     <p id="match-partner" class="match-partner text-small" hidden></p>
                     <!-- Cartão de arrastar (src/ui/swipeCard.js): segue o dedo, vira ao tocar -->
                     <div class="match-deck">
@@ -536,7 +537,12 @@
                     <div class="match-celebrate__stage" aria-hidden="true">
                         <div id="match-dots" class="match-dots"></div>
                         <div id="match-celebrate-posters" class="match-celebrate__posters"></div>
-                        <span class="match-celebrate__heart"><span data-ph="heart" data-weight="fill"></span></span>
+                        <!-- As iniciais das duas pessoas chegam dos lados e encostam no coração (inspora, "Split") -->
+                        <div class="match-celebrate__pair">
+                            <span id="match-celebrate-a" class="match-celebrate__person"></span>
+                            <span class="match-celebrate__heart"><span data-ph="heart" data-weight="fill"></span></span>
+                            <span id="match-celebrate-b" class="match-celebrate__person"></span>
+                        </div>
                     </div>
                     <h2 id="match-celebrate-title" class="match-celebrate__title" tabindex="-1"></h2>
                     <p id="match-celebrate-text" class="match-celebrate__text"></p>

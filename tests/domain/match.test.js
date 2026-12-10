@@ -1,5 +1,5 @@
 import { describe, it, expect } from '@jest/globals';
-import { computeMatches, decidePicks, matchSummary, decodeMatchInvite, encodeMatchInvite, invitePayload, parseInvitePayload, pickTitles, playerName } from '../../src/domain/match.js';
+import { computeMatches, decidePicks, matchSummary, decodeMatchInvite, encodeMatchInvite, invitePayload, parseInvitePayload, pickTitles, playerName, voteStrip } from '../../src/domain/match.js';
 
 const titles = [1, 2, 3, 4].map(id => ({ id, poster_path: `/${id}.jpg` }));
 
@@ -10,6 +10,16 @@ describe('computeMatches', () => {
 
   it('is empty when nothing matches', () => {
     expect(computeMatches(titles, new Set([1]), new Set([2]))).toEqual([]);
+  });
+});
+
+describe('voteStrip', () => {
+  it('shows my vote on the titles already passed, marks the current one and hides the rest', () => {
+    expect(voteStrip(titles, new Set([1]), 2).map(s => s.state)).toEqual(['yes', 'no', 'current', 'next']);
+  });
+
+  it('does not reveal the posters still to come', () => {
+    expect(voteStrip(titles, new Set(), 1).map(s => s.poster)).toEqual(['/1.jpg', '/2.jpg', null, null]);
   });
 });
 

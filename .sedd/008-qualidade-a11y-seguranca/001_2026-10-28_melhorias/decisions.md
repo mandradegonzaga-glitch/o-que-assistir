@@ -863,3 +863,13 @@ Regras combinadas: cada etapa numa branch `redesign/etapa-N`, com commit e envio
 - Abrir a tela da Roleta num "modo Match" (tentativa de outro agente, guardada em stash): descartado; enchia a Roleta de casos especiais e tirava a pessoa do Match.
 - Manter o sorteio direto entre os matches: a roleta faz o mesmo sorteio, com mais graça e mostrando as opções.
 - Sincronizar o giro no ao vivo: fora; é só um desempate e pediria mensagens novas na sala.
+
+## D001-072: Match com tira de pôsteres e iniciais no Deu Match
+
+**Data:** 2026-12-09 · **Tarefa:** T001-161
+
+**Decisão:** da captação de Match + reações (Tring Plus, Flick/Artspire, Swami Malode, inspora "Split"), o usuário aceitou a recomendação M1, M2, M4 (Match) e R1-R3 (reações, a fazer). A tira mostra só os votos de quem está votando (no mesmo aparelho, a segunda pessoa começa limpa) e não mostra os pôsteres que faltam. O verde de "Já visto" FICA: é estado bom (DESIGN.md, Cor; testado em reactions.spec.js); só o voto "Quero" muda, por ser botão.
+
+**Alternativas consideradas:**
+- M3 (voto "Tanto faz" e lista "Quase match") e R4 (até 2 reações, migração no banco): deixados para depois, mudam regra e dados.
+- Iniciais se fundindo dentro do coração: perderia quem deu match; ficam encostadas nele.

@@ -16,6 +16,15 @@ export function decidePicks(matches, limit = ROULETTE_FILL_LIMIT) {
   return [...matches].sort((a, b) => (b.vote_average ?? -1) - (a.vote_average ?? -1)).slice(0, limit);
 }
 
+// Tira de pôsteres da votação: o voto de quem está votando nos títulos que já passaram, o atual
+// e os que faltam, sem pôster (não adianta o que vem e não pede imagem à toa)
+export function voteStrip(titles, votes, index) {
+  return titles.map((title, i) => {
+    const state = i < index ? (votes.has(title.id) ? 'yes' : 'no') : i === index ? 'current' : 'next';
+    return { id: title.id, state, poster: state === 'next' ? null : title.poster_path };
+  });
+}
+
 export function pickTitles(results, blacklist = [], size = MATCH_SIZE, random = Math.random) {
   const valid = results.filter(item => item.poster_path && !blacklist.includes(item.id));
   return shuffle(valid, random).slice(0, size);

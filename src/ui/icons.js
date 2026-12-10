@@ -20,8 +20,8 @@ export const reactionImg = (id, { cls = '', size = 48 } = {}) =>
 
 // Pôster de título (proporção 2:3). Em texto (para templates) ou como elemento; sem pôster, src vazio
 // e o CSS mostra o fundo do cartão.
-export function posterImg(path, { cls = '', alt = '', lazy = true } = {}) {
-  const attrs = [cls && `class="${cls}"`, `src="${tmdbImage(path)}"`, `alt="${alt}"`, 'width="500" height="750"', lazy && 'loading="lazy"'];
+export function posterImg(path, { cls = '', alt = '', lazy = true, size } = {}) {
+  const attrs = [cls && `class="${cls}"`, `src="${tmdbImage(path, size)}"`, `alt="${alt}"`, 'width="500" height="750"', lazy && 'loading="lazy"'];
   return `<img ${attrs.filter(Boolean).join(' ')}>`;
 }
 

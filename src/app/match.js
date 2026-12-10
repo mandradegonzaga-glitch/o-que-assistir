@@ -6,7 +6,7 @@ import { whileBusy } from '../ui/busy.js';
 import { openLiveRoom } from '../api/supabase.js';
 import { titleDetails } from '../api/tmdb.js';
 import { createLiveState, liveReduce, makeRoomCode, normalizeRoomCode, parseLiveMessage } from '../domain/liveMatch.js';
-import { MATCH_PARAMS, computeMatches, decidePicks, matchSummary, decodeMatchInvite, encodeMatchInvite, invitePayload, pickTitles, playerName } from '../domain/match.js';
+import { MATCH_PARAMS, computeMatches, decidePicks, matchSummary, decodeMatchInvite, encodeMatchInvite, invitePayload, pickTitles, playerName, voteStrip } from '../domain/match.js';
 import { session, state } from '../state/appState.js';
 import { createConfetti, holdAchievements, showToast } from '../ui/feedback.js';
 import { escapeHtml } from '../utils/escapeHtml.js';
@@ -18,6 +18,7 @@ import { grantXp, recordSocial, trackChallenge } from './progress.js';
 import { selecionarTipo, switchMode } from '../ui/navigation.js';
 import { getYear, getTitle } from '../domain/mediaItem.js';
 import { titleToRouletteItem } from '../domain/rouletteItems.js';
+import { initials } from '../domain/credits.js';
 import { appLink, setUrlParams, shareLink } from '../ui/share.js';
 import { registerActions } from '../ui/actions.js';
 import { posterImg } from '../ui/icons.js';
@@ -50,7 +51,7 @@ function renderCard() {
 
   document.getElementById('match-player').textContent = game.names[game.player];
   document.getElementById('match-counter').textContent = `${game.index + 1} de ${game.titles.length}`;
-  document.getElementById('match-fill').style.width = `${(game.index / game.titles.length) * 100}%`;
+  renderStrip();
   renderPartnerProgress();
   document.querySelector('[data-action="matchUndo"]').disabled = game.index === 0;
   const meta = escapeHtml(joinMeta([year, `Nota ${formatRating(title.vote_average)}`]));
@@ -74,6 +75,16 @@ function renderCard() {
     </div>
     <button type="button" class="match-card__flip" data-action="matchFlip" aria-pressed="false" aria-label="Ver sinopse">${ph('info', { weight: 'bold' })}</button>`;
   enterCard(card);
+}
+
+const STRIP_MARKS = { yes: ph('heart', { weight: 'fill' }), no: ph('x', { weight: 'bold' }) };
+
+function renderStrip() {
+  document.getElementById('match-strip').innerHTML = voteStrip(game.titles, game.votes[game.player], game.index)
+    .map(({ state, poster }, i) => `<li class="match-strip__item is-${state}${i === game.index - 1 ? ' is-last' : ''}">${
+      poster ? posterImg(poster, { cls: 'match-strip__poster', size: 'w92', lazy: false }) : ''}${
+      STRIP_MARKS[state] ? `<span class="match-strip__mark">${STRIP_MARKS[state]}</span>` : ''}</li>`)
+    .join('');
 }
 
 // Toque no cartão ou no botão: vira entre o pôster e a sinopse
@@ -240,6 +251,8 @@ function showCelebration(matches) {
   document.getElementById('match-dots').innerHTML = dotsHtml(); // HTML novo: a onda recomeça
   document.getElementById('match-celebrate-posters').innerHTML = matches.slice(0, 2)
     .map(title => posterImg(title.poster_path, { cls: 'match-celebrate__poster', lazy: false })).join('');
+  document.getElementById('match-celebrate-a').textContent = initials(game.names[0]);
+  document.getElementById('match-celebrate-b').textContent = initials(game.names[1]);
   document.getElementById('match-celebrate-title').textContent = matchHeading(matches.length);
   document.getElementById('match-celebrate-text').textContent = matchSummary(game.names, matches);
   document.getElementById('btn-match-see').textContent = matches.length === 1 ? 'Ver o match' : 'Ver os matches';
