@@ -873,3 +873,13 @@ Regras combinadas: cada etapa numa branch `redesign/etapa-N`, com commit e envio
 **Alternativas consideradas:**
 - M3 (voto "Tanto faz" e lista "Quase match") e R4 (até 2 reações, migração no banco): deixados para depois, mudam regra e dados.
 - Iniciais se fundindo dentro do coração: perderia quem deu match; ficam encostadas nele.
+
+## D001-073: Selos do dono e fileira compacta; voo do selo em aberto
+
+**Data:** 2026-12-09 · **Tarefa:** T001-162
+
+**Decisão:** depois de três rodadas no Flow (traço branco, colorido flat, expressões exageradas), o usuário fez os selos ele mesmo: os desenhos antigos, que ele achava bem representados, num círculo grafite. R1 e R3 feitos. R2 (selo voando até a Biblioteca, como o Salvar) NÃO feito: com o título aberto a aba fica coberta (medido: elementFromPoint dá `m-poster` no computador e o painel no celular), então o voo iria para um lugar invisível; perguntar ao usuário.
+
+**Alternativas consideradas:**
+- Selos gerados no Flow (3 versões): o usuário preferiu a própria solução.
+- Anéis desiguais nas imagens (Não curti fino, Dormi duplo): resolvido tirando o anel das imagens e desenhando no CSS, a pedido do usuário.

@@ -2,7 +2,7 @@
 // Convidado guarda no aparelho; conta, no histórico do Supabase (os amigos veem no perfil).
 import { REACTIONS, nextReaction } from '../domain/reactions.js';
 import { reactionImg } from '../ui/icons.js';
-import { prefersReducedMotion } from '../ui/motion.js';
+import { afterAnimations, prefersReducedMotion } from '../ui/motion.js';
 import { isGuest, session, state } from '../state/appState.js';
 import { showToast } from '../ui/feedback.js';
 import { setReaction } from './libraryStore.js';
@@ -21,8 +21,8 @@ on('title:opened', renderReactions);
 
 // Os botões saem da lista de reações (um dono só para ids, nomes e selos)
 export function initReactions() {
-  document.querySelector('#m-reactions .reactions__list').innerHTML = REACTIONS.map(r =>
-    `<button type="button" class="reaction" data-action="reactTitle" data-arg="${r.id}" aria-pressed="false">${reactionImg(r.id)}${r.label}</button>`).join('');
+  document.querySelector('#m-reactions .reactions__list').innerHTML = REACTIONS.map((r, i) =>
+    `<button type="button" class="reaction" style="--i:${i}" data-action="reactTitle" data-arg="${r.id}" aria-pressed="false">${reactionImg(r.id)}${r.label}</button>`).join('');
 }
 
 // Escolheu: o selo surge de 30% com um leve ressalto (efeito do clleancode, o mesmo do coração do
@@ -35,12 +35,22 @@ function pop(id) {
     ?.animate([{ transform: 'scale(0.3)', opacity: 0 }, { transform: 'none', opacity: 1 }], POP);
 }
 
+// Acabou de aparecer: os selos entram um a um (o atraso de cada um vem do --i, no CSS)
+async function enter(box) {
+  if (prefersReducedMotion()) return;
+  box.classList.add('is-entering');
+  await afterAnimations(box);
+  box.classList.remove('is-entering');
+}
+
 function renderReactions() {
   const box = document.getElementById('m-reactions');
   if (!box) return;
   const entry = state.currentMovie ? entryOf(state.currentMovie.id) : null;
+  const appearing = box.hidden && entry;
   box.hidden = !entry;
   if (!entry) return;
+  if (appearing) enter(box);
   box.querySelectorAll('[data-action="reactTitle"]').forEach(btn => {
     btn.setAttribute('aria-pressed', String(btn.dataset.arg === entry.reaction));
   });

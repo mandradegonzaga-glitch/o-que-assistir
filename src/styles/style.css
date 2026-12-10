@@ -51,6 +51,7 @@
     --border-subtle: rgba(255, 255, 255, 0.06);
     --border-default: rgba(255, 255, 255, 0.1);
     --border-strong: rgba(255, 255, 255, 0.15);
+    --seal-ring: #b9bec3;     /* anel dos selos de reação: no CSS, igual nos seis (a imagem é só o miolo) */
 
     /* Shadows */
     --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
@@ -2588,40 +2589,50 @@ button.roulette-center:focus-visible {
     font-weight: 700;
 }
 
-/* Seis blocos iguais em 3 colunas: selo em cima, nome embaixo (nome comprido quebra dentro do bloco) */
+/* Fileira compacta (repaginação de 2026-12-09, ref. Swami Malode): os seis selos lado a lado, sem
+   bloco em volta, nome pequeno embaixo (nome comprido quebra na própria coluna) */
 .reactions__list {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-sm);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--space-xs);
 }
 
 .reaction {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: var(--space-sm);
-    min-height: 96px;
-    padding: var(--space-sm) var(--space-xs);
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
+    gap: 6px;
+    padding: var(--space-xs) 0;
+    background: none;
+    border: 0;
+    border-radius: var(--radius-sm);
     color: var(--text-secondary);
     font: inherit;
-    font-size: 0.8rem;
+    font-size: 0.72rem;
     font-weight: 600;
     line-height: 1.2;
     text-align: center;
+    overflow-wrap: anywhere;
     cursor: pointer;
-    transition: background-color 0.2s var(--ease-smooth), border-color 0.2s var(--ease-smooth);
+    transition: color 0.2s var(--ease-smooth);
 }
 
 .reaction img {
-    width: 48px;
-    height: 48px;
+    width: min(52px, 100%);
+    height: auto;
+    aspect-ratio: 1;
     border-radius: 50%;
-    box-shadow: 0 0 0 3px #fff; /* o anel do selo, limpo (a imagem é cortada por dentro do anel dela) */
+    box-shadow: 0 0 0 3px var(--seal-ring);
     transition: opacity 0.2s var(--ease-smooth), filter 0.2s var(--ease-smooth);
+}
+
+/* Entrada: um a um, da esquerda para a direita (efeito "cartões entrando um a um" do clleancode) */
+.reactions.is-entering .reaction {
+    animation: reaction-in 0.4s var(--ease-out) calc(var(--i) * 45ms) both;
+}
+
+@keyframes reaction-in {
+    from { opacity: 0; transform: translateY(10px) scale(0.85); }
 }
 
 /* Com uma escolhida, as outras apagam um pouco */
@@ -2630,22 +2641,20 @@ button.roulette-center:focus-visible {
     filter: saturate(0.6);
 }
 
-@media (max-width: 340px) {
-    .reactions__list {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
 @media (hover: hover) and (pointer: fine) {
     .reaction:hover {
-        border-color: var(--border-strong);
+        color: var(--text-primary);
     }
 }
 
+/* A escolhida cresce (a propriedade scale soma com o ressalto, que anima transform) */
 .reaction[aria-pressed="true"] {
-    background: rgba(255, 201, 77, 0.16);
-    border-color: var(--accent-primary);
     color: var(--text-primary);
+}
+
+.reaction[aria-pressed="true"] img {
+    scale: 1.12;
+    box-shadow: 0 0 0 3px var(--accent-primary);
 }
 
 .reactions__note {
@@ -2675,7 +2684,7 @@ button.roulette-center:focus-visible {
     border-radius: 50%;
     outline: 0;
     background: none;
-    box-shadow: 0 0 0 2px #fff, 0 2px 6px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 0 0 2px var(--seal-ring), 0 2px 6px rgba(0, 0, 0, 0.45);
     pointer-events: none;
 }
 

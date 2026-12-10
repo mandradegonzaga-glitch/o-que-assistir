@@ -106,6 +106,60 @@ test.describe('reações rápidas', () => {
     expect(await reaction(page, 'Não curti').locator('img').evaluate(img => img.getAnimations().length)).toBe(0);
   });
 
+  // Repaginação de 2026-12-09 (captação Match + reações): fileira compacta, sem cartão em volta
+  for (const width of [320, 390, 1280]) {
+    test(`os 6 selos ficam numa fileira só, e o escolhido fica maior que os outros (${width}px)`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.setViewportSize({ width, height: 800 });
+      await enterAsGuest(page);
+      await openFirst(page);
+      await page.locator('#btn-visto').click();
+      await reaction(page, 'Chorei').click();
+      await expect(reaction(page, 'Chorei')).toHaveAttribute('aria-pressed', 'true');
+      const m = await reactions(page).evaluate(box => {
+        const list = box.querySelector('.reactions__list');
+        const buttons = [...list.querySelectorAll('.reaction')];
+        const imgs = buttons.map(b => b.querySelector('img').getBoundingClientRect());
+        return {
+          tops: new Set(buttons.map(b => Math.round(b.getBoundingClientRect().top))).size,
+          over: list.scrollWidth - list.clientWidth,
+          chosen: imgs[1].width,
+          other: imgs[0].width,
+          card: getComputedStyle(buttons[0]).backgroundColor,
+          rings: new Set(buttons.filter(b => b.getAttribute('aria-pressed') === 'false')
+            .map(b => getComputedStyle(b.querySelector('img')).boxShadow)).size,
+          chosenRing: getComputedStyle(buttons[1].querySelector('img')).boxShadow,
+          otherRing: getComputedStyle(buttons[0].querySelector('img')).boxShadow,
+        };
+      });
+      expect(m.tops).toBe(1);
+      expect(m.over).toBe(0);
+      expect(m.chosen).toBeGreaterThan(m.other);
+      expect(m.card).toBe('rgba(0, 0, 0, 0)'); // sem o bloco em volta de cada selo
+      expect(m.rings).toBe(1); // o anel vem do CSS: igual nos que não foram escolhidos
+      expect(m.chosenRing).not.toBe(m.otherRing); // o escolhido ganha o anel na cor do tipo
+    });
+  }
+
+  test('ao aparecer, os selos entram um a um; com "reduzir movimento", aparecem parados', async ({ page }) => {
+    await enterAsGuest(page);
+    await openFirst(page);
+    await page.locator('#btn-visto').click();
+    await expect(reactions(page)).toBeVisible();
+    const delays = await reactions(page).evaluate(box => [...box.querySelectorAll('.reaction')]
+      .map(b => b.getAnimations()[0]?.effect.getComputedTiming().delay ?? null));
+    expect(delays.every(d => d !== null)).toBe(true);
+    expect(delays).toEqual([...delays].sort((a, b) => a - b));
+    expect(delays[5]).toBeGreaterThan(delays[0]);
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.locator('#btn-visto').click(); // desmarca: o "Como foi?" some
+    await expect(reactions(page)).toBeHidden();
+    await page.locator('#undo-toast-btn').click(); // volta: o "Como foi?" reaparece
+    await expect(reactions(page)).toBeVisible();
+    expect(await reactions(page).evaluate(box => box.getAnimations({ subtree: true }).length)).toBe(0);
+  });
+
   test.describe('com conta', () => {
     test.use({ logged: true });
 

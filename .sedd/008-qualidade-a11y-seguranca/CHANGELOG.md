@@ -2,6 +2,11 @@
 
 All notable changes to this feature will be documented in this file.
 
+## [2026-12-09, Reações repaginadas] — branch `redesign/o-que-jogar` (local)
+
+### Changed
+- Reações: selos novos em círculo grafite; no título, os seis numa fileira só, a escolhida cresce e, ao aparecer, entram um a um.
+
 ## [2026-12-09, Match: tira de pôsteres e iniciais] — branch `redesign/o-que-jogar` (local)
 
 ### Changed
