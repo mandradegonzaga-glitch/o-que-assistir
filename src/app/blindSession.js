@@ -9,6 +9,8 @@ import { pickDraw, sortearFilme, withDetails } from './discover.js';
 import { discoverRequest, fetchRandomPage, filtersSummary } from './filters.js';
 import { MEDIA_KIND } from '../domain/mediaItem.js';
 import { registerActions } from '../ui/actions.js';
+import { eclipseReveal } from '../ui/eclipse.js';
+import { endReveal } from '../ui/revealStage.js';
 import { openDrawn } from './sorteioHistory.js';
 import { whileBusy } from '../ui/busy.js';
 
@@ -48,12 +50,13 @@ function sessaoEscuras() {
   }, { failure: 'Erro na API.' });
 }
 
-function blindReveal() {
+async function blindReveal() {
   if (!current) return;
   const item = current;
   current = null;
   closeModal('modal-blind');
-  openDrawn(item, { again: sortearFilme });
+  openDrawn(await eclipseReveal(item), { again: sortearFilme });
+  endReveal();
 }
 
 registerActions({

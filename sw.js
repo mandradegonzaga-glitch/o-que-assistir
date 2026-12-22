@@ -1,7 +1,7 @@
 // Service Worker - O Que Assistir? PWA
 // CACHE_VERSION e a lista abaixo são gerados por scripts/sw-assets.mjs (npm run sw:assets).
 // O activate apaga os caches de versões anteriores.
-const CACHE_VERSION = '12d5ff3ed9';
+const CACHE_VERSION = '5943bd2cc9';
 const STATIC_CACHE = `oqueassistir-static-${CACHE_VERSION}`;
 const DYNAMIC_CACHE = `oqueassistir-dynamic-${CACHE_VERSION}`;
 
@@ -114,12 +114,14 @@ const STATIC_ASSETS = [
     '/src/styles/style.css',
     '/src/ui/actions.js',
     '/src/ui/badgeIcons.js',
+    '/src/ui/bracket.js',
     '/src/ui/busy.js',
     '/src/ui/canvasImage.js',
     '/src/ui/chipFilters.js',
     '/src/ui/discCarousel.js',
     '/src/ui/dragReorder.js',
     '/src/ui/drawStack.js',
+    '/src/ui/eclipse.js',
     '/src/ui/feedback.js',
     '/src/ui/filterFields.js',
     '/src/ui/icons.js',
@@ -130,9 +132,11 @@ const STATIC_ASSETS = [
     '/src/ui/navigation.js',
     '/src/ui/phosphor.js',
     '/src/ui/posterRow.js',
+    '/src/ui/revealStage.js',
     '/src/ui/saveFlight.js',
     '/src/ui/share.js',
     '/src/ui/sheet.js',
+    '/src/ui/surpriseCard.js',
     '/src/ui/swipeCard.js',
     '/src/ui/themeColor.js',
     '/src/ui/ticketBack.js',

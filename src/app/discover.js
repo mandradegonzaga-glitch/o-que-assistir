@@ -5,7 +5,10 @@ import { GENRE_NAMES } from '../domain/genres.js';
 import { SURPRISE_QUALITY, surpriseGenres } from '../domain/surprise.js';
 import { session, state } from '../state/appState.js';
 import { showToast } from '../ui/feedback.js';
-import { drawReveal, endDrawReveal } from '../ui/drawStack.js';
+import { drawReveal } from '../ui/drawStack.js';
+import { endReveal } from '../ui/revealStage.js';
+import { SURPRISE_REASON, surpriseReveal } from '../ui/surpriseCard.js';
+import { prefersReducedMotion } from '../ui/motion.js';
 import { escapeHtml } from '../utils/escapeHtml.js';
 import { getTmdbEndpoint, getTitle } from '../domain/mediaItem.js';
 import { debounce } from '../utils/debounce.js';
@@ -110,16 +113,15 @@ export async function withDetails(item) {
 function surpreendaMe() {
     return whileBusy(document.getElementById('btn-surpresa'), async () => {
         const quality = SURPRISE_QUALITY[state.type];
-        let chosenGenre = null;
-        const sorteado = await drawReveal(async () => {
+        let genreName = '';
+        const sorteado = await surpriseReveal(async () => {
             for (const genre of surpriseGenres(session.user?.history, state.type).slice(0, 4)) {
                 // Só o gênero muda: clima, duração, anos e pessoa ficam de fora; plataforma e país valem
                 const request = discoverRequest({ ...quality, genre: String(genre), mood: '', duration: '', yearFrom: '', yearTo: '', personId: null });
-                const lista = await fetchRandomPage(request, { maxPage: 3 });
-                const escolhido = pickDraw(lista);
+                const escolhido = pickDraw(await fetchRandomPage(request, { maxPage: 3 }));
                 if (!escolhido) continue;
-                chosenGenre = genre;
-                return { item: escolhido, pool: drawCandidates(lista) };
+                genreName = GENRE_NAMES[genre];
+                return { item: escolhido, genre: genreName };
             }
             return null;
         }, withDetails);
@@ -128,8 +130,9 @@ function surpreendaMe() {
             return;
         }
         openDrawn(sorteado, { again: sortearFilme });
-        endDrawReveal();
-        showToast(`Fora da sua zona de conforto: ${GENRE_NAMES[chosenGenre]}`);
+        endReveal();
+        // Sem animação não há carta: o motivo vai no aviso
+        if (prefersReducedMotion()) showToast(`${SURPRISE_REASON}: ${genreName}`);
     }, { failure: 'Erro na API.' });
 }
 
@@ -187,7 +190,7 @@ async function drawFromFilters() {
     }, withDetails);
     if (sorteado) {
         openDrawn(sorteado, { again: sortearFilme });
-        endDrawReveal();
+        endReveal();
     }
 }
 

@@ -54,8 +54,15 @@ test.describe('surpreenda-me', () => {
     await seedHistory(page, seen.map((g, i) => ({ id: 500 + i, title: `T${i}`, poster: '/t.jpg', type: 'movie', year: '2000', genres: [g] })));
     await enterAsGuest(page);
     await page.locator('#btn-surpresa').click();
+    // A carta diz o motivo, vira e mostra o pôster antes de o título abrir
+    const card = page.locator('#draw-stage .surprise-card');
+    await expect(card.locator('.surprise-card__reason')).toContainText('Fora da sua zona de conforto');
+    await expect(card.locator('.surprise-card__reason')).toContainText('Faroeste');
+    await expect(card).not.toHaveClass(/is-flipped/);
+    await expect(card).toHaveClass(/is-flipped/);
+    await expect(card.locator('.surprise-card__back img')).toHaveCount(1);
     await expect(page.locator('#modal-resultado')).toBeVisible();
-    await expect(page.locator('#toast')).toHaveText('Fora da sua zona de conforto: Faroeste');
+    await expect(page.locator('#draw-stage')).toBeHidden();
     const url = lastDiscover(tmdbUrls);
     expect(url.searchParams.get('with_genres')).toBe('37');
     expect(url.searchParams.get('vote_average.gte')).toBe('7');
@@ -74,7 +81,36 @@ test.describe('surpreenda-me', () => {
     await seedHistory(page, [...seen, ...seen, 10752].map((g, i) => ({ id: 500 + i, title: `T${i}`, poster: '/t.jpg', type: 'movie', year: '2000', genres: [g] })));
     await enterAsGuest(page);
     await page.locator('#btn-surpresa').click();
-    await expect(page.locator('#toast')).toHaveText('Fora da sua zona de conforto: Guerra');
+    await expect(page.locator('.surprise-card__reason')).toContainText('Guerra');
+  });
+
+  test('o nome de gênero mais comprido cabe na carta, mesmo com a fonte reserva', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    const seen = [28, 12, 16, 35, 80, 18, 10751, 14, 36, 27, 10402, 9648, 10749, 878, 53, 10752, 37]; // menos Documentário
+    await seedHistory(page, seen.map((g, i) => ({ id: 500 + i, title: `T${i}`, poster: '/t.jpg', type: 'movie', year: '2000', genres: [g] })));
+    await enterAsGuest(page);
+    await page.locator('#btn-surpresa').click();
+    const genre = page.locator('.surprise-card__reason .ticket-back__brand');
+    await expect(genre).toHaveText('Documentário');
+    const room = await genre.evaluate(el => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const text = range.getBoundingClientRect();
+      const card = el.closest('.surprise-card').getBoundingClientRect();
+      return Math.min(text.left - card.left, card.right - text.right);
+    });
+    expect(room).toBeGreaterThanOrEqual(6);
+  });
+
+  test('com "reduzir movimento" não há carta: o título abre direto e o aviso diz o gênero', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const seen = [28, 12, 16, 35, 80, 99, 18, 10751, 14, 36, 27, 10402, 9648, 10749, 878, 53, 10752];
+    await seedHistory(page, seen.map((g, i) => ({ id: 500 + i, title: `T${i}`, poster: '/t.jpg', type: 'movie', year: '2000', genres: [g] })));
+    await enterAsGuest(page);
+    await page.locator('#btn-surpresa').click();
+    await expect(page.locator('#modal-resultado')).toBeVisible();
+    await expect(page.locator('#toast')).toHaveText('Fora da sua zona de conforto: Faroeste');
+    await expect(page.locator('#draw-stage')).toHaveCount(0);
   });
 });
 
@@ -108,8 +144,16 @@ test.describe('sessão às escuras', () => {
 
     await page.locator('#blind-reveal').click();
     await expect(modal).toBeHidden();
+    // O eclipse fecha antes de o pôster e o nome aparecerem
+    const eclipse = page.locator('#draw-stage .eclipse');
+    await expect(eclipse).toHaveClass(/is-closing-in/);
+    await expect(page.locator('.draw-stage__caption')).toBeEmpty();
+    await expect(eclipse).toHaveClass(/is-open/);
+    const name = await page.locator('.draw-stage__caption .sr-only').textContent();
+    expect(name).toMatch(/^Filme \d$/);
     await expect(page.locator('#modal-resultado')).toBeVisible();
-    await expect(page.locator('#m-title')).toHaveText(/^Filme /);
+    await expect(page.locator('#m-title')).toHaveText(name);
+    await expect(page.locator('#draw-stage')).toBeHidden();
   });
 
   test('"Outro às escuras" troca a sinopse sem fechar', async ({ page }) => {
@@ -198,9 +242,13 @@ test.describe('cine-batalha', () => {
       if (i === 5) await expect(page.locator('#battle-stage')).toHaveText('Final');
     }
     await expect(page.locator('#battle-stage')).toHaveText('Campeão');
-    await expect(page.locator('#battle-champion-name')).toHaveText(picked.at(-1));
+    await expect(page.locator('#battle-champion-name .sr-only')).toHaveText(picked.at(-1));
+    // O caminho: um nome por fase, nunca o do próprio campeão
+    const path = await page.locator('#battle-champion-path').textContent();
+    expect(path).toMatch(/^Passou por Lutador \d+, Lutador \d+ e Lutador \d+$/);
+    expect(path.match(/Lutador \d+/g)).not.toContain(picked.at(-1));
     await expect(page.locator('#battle-open')).toBeFocused();
-    await expect(page.locator('#battle-track .battle__mark.is-done')).toHaveCount(7);
+    await expect(page.locator('#battle-track .bracket__duel.is-done')).toHaveCount(7);
 
     await page.locator('#battle-open').click();
     await expect(modal).toBeHidden();
@@ -389,7 +437,8 @@ test.describe('cine-batalha: sinopse', () => {
 
 test.describe('cine-batalha: trilha e voltar', () => {
   const item = id => ({ id, title: `Lutador ${id}`, overview: 'x', poster_path: `/${id}.jpg`, vote_average: 7.5, release_date: '2015-01-01' });
-  const marks = page => page.locator('#battle-track .battle__mark').evaluateAll(els => els.map(e => e.className.replace('battle__mark is-', '')));
+  const marks = page => page.locator('#battle-track .bracket__duel').evaluateAll(els => els.map(e => e.className.replace('bracket__duel is-', '')));
+  const slots = (page, stage) => page.locator('#battle-track .bracket__stage').nth(stage).locator('.bracket__slot');
   const pair = page => page.locator('#battle-arena .battle__name').allTextContents();
 
   test.beforeEach(async ({ page }) => {
@@ -399,16 +448,94 @@ test.describe('cine-batalha: trilha e voltar', () => {
     await expect(page.locator('#modal-battle')).toBeVisible();
   });
 
-  test('a trilha mostra as três fases e acompanha cada duelo', async ({ page }) => {
-    await expect(page.locator('#battle-track .battle__stage-name')).toHaveText(['Quartas', 'Semi', 'Final']);
+  test('a chave mostra as três fases e acompanha cada duelo', async ({ page }) => {
+    await expect(page.locator('#battle-track .bracket__label')).toHaveText(['Quartas', 'Semi', 'Final']);
     expect(await marks(page)).toEqual(['current', 'todo', 'todo', 'todo', 'todo', 'todo', 'todo']);
     for (let i = 0; i < 3; i++) await page.locator('#battle-arena .battle__fighter').first().click();
     await expect(page.locator('#battle-stage')).toHaveText('Quartas de final · duelo 4 de 4');
     expect(await marks(page)).toEqual(['done', 'done', 'done', 'current', 'todo', 'todo', 'todo']);
     await page.locator('#battle-arena .battle__fighter').first().click();
     await expect(page.locator('#battle-stage')).toHaveText('Semifinal · duelo 1 de 2');
-    await expect(page.locator('#battle-track .battle__stage-group.is-active .battle__stage-name')).toHaveText('Semi');
+    await expect(page.locator('#battle-track .bracket__stage.is-active .bracket__label')).toHaveText('Semi');
   });
+
+  test('com o mouse parado depois do voto, a dupla nova aparece sem a sinopse por cima; mexer mostra', async ({ page }) => {
+    await page.locator('#battle-arena .battle__fighter').first().click();
+    await expect(page.locator('#battle-stage')).toHaveText('Quartas de final · duelo 2 de 4');
+    await page.locator('#battle-arena').evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(a => a.finished)));
+    const synopsis = page.locator('#battle-synopsis-0');
+    await expect(synopsis).toHaveCSS('opacity', '0');
+    await expect(page.locator('.battle__vs')).toHaveCSS('opacity', '1');
+    const box = await page.locator('#battle-arena .battle__fighter').first().boundingBox();
+    await page.mouse.move(box.x + 40, box.y + 60);
+    await expect(synopsis).toHaveCSS('opacity', '1');
+  });
+
+  test('no computador de 720 px de altura, a dupla e o campeão cabem sem rolar', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    const panel = page.locator('#modal-battle .battle');
+    expect(await panel.evaluate(el => el.scrollHeight)).toBeLessThanOrEqual(720);
+    for (let i = 0; i < 7; i++) await page.locator('#battle-arena .battle__fighter').first().click();
+    await expect(page.locator('#battle-stage')).toHaveText('Campeão');
+    expect(await panel.evaluate(el => el.scrollHeight)).toBeLessThanOrEqual(720);
+  });
+
+  test('quem vence sobe na chave, quem perde apaga, e "Voltar" devolve o "?"', async ({ page }) => {
+    await expect(slots(page, 0).locator('img')).toHaveCount(8);
+    await expect(slots(page, 1)).toHaveText(['?', '?', '?', '?']);
+    const poster = await page.locator('#battle-arena .battle__fighter img').nth(1).getAttribute('src');
+    await page.locator('#battle-arena .battle__fighter').nth(1).click();
+    const up = slots(page, 1).first().locator('img');
+    await expect(up).toHaveAttribute('src', new RegExp(`/w92${poster.match(/\/[^/]+$/)[0].replace('.', '\\.')}$`));
+    await expect(up).toHaveCSS('opacity', '1'); // o voo chegou
+    await expect(page.locator('.save-flight, .battle__ghost')).toHaveCount(0);
+    await expect(page.locator('#battle-track .bracket__cell').nth(0)).toHaveClass(/is-lost/);
+    await expect(page.locator('#battle-track .bracket__cell').nth(1)).toHaveClass(/is-won/);
+
+    await page.locator('#battle-undo').click();
+    await expect(slots(page, 1)).toHaveText(['?', '?', '?', '?']);
+    await expect(page.locator('#battle-track .is-won, #battle-track .is-lost')).toHaveCount(0);
+  });
+
+  test('votar sem esperar a animação vale: 7 toques seguidos chegam ao campeão', async ({ page }) => {
+    await page.evaluate(() => {
+      for (let i = 0; i < 7; i++) document.querySelector('#battle-arena .battle__fighter').click();
+    });
+    await expect(page.locator('#battle-stage')).toHaveText('Campeão');
+    await expect(page.locator('.save-flight, .battle__ghost')).toHaveCount(0);
+    await expect(page.locator('#battle-champion-img')).toHaveCSS('opacity', '1');
+    await expect(page.locator('#battle-track .is-landing')).toHaveCount(0);
+  });
+
+  for (const [name, size] of [['celular', { width: 390, height: 844 }], ['computador', { width: 1280, height: 720 }]]) {
+    test(`no ${name}: a linha sai do meio do duelo, o VS fica na emenda e nada passa da janela`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await page.locator('#battle-arena .battle__fighter').first().click();
+      await expect(page.locator('.save-flight')).toHaveCount(0);
+      await page.locator('#modal-battle .battle').evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(a => a.finished)));
+      const m = await page.evaluate(() => {
+        const box = el => el.getBoundingClientRect();
+        const mid = r => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+        const stages = [...document.querySelectorAll('.bracket__stage')];
+        const off = stages.slice(0, -1).flatMap((stage, s) => [...stage.querySelectorAll('.bracket__duel')]
+          .map((duel, d) => Math.abs(mid(box(duel)).x - mid(box(stages[s + 1].querySelectorAll('.bracket__slot')[d])).x)));
+        const [a, b] = [...document.querySelectorAll('.battle__poster')].map(box);
+        const vs = mid(box(document.querySelector('.battle__vs')));
+        const panel = document.querySelector('#modal-battle .battle');
+        return {
+          worstLine: Math.max(...off),
+          vsX: Math.abs(vs.x - (a.right + b.left) / 2), vsY: Math.abs(vs.y - mid(a).y),
+          overflow: panel.scrollWidth - panel.clientWidth,
+          posterBottom: a.bottom, height: innerHeight,
+        };
+      });
+      expect(m.worstLine).toBeLessThan(1);
+      expect(m.vsX).toBeLessThan(1);
+      expect(m.vsY).toBeLessThan(1);
+      expect(m.overflow).toBe(0);
+      expect(m.posterBottom).toBeLessThan(m.height); // a dupla inteira à vista, sem rolar
+    });
+  }
 
   test('"Voltar" desfaz um voto por vez, entre fases e depois do campeão', async ({ page }) => {
     const undo = page.locator('#battle-undo');
@@ -432,13 +559,13 @@ test.describe('cine-batalha: trilha e voltar', () => {
     // Até o campeão, e voltar para a final para escolher o outro
     for (let i = 0; i < 3; i++) await page.locator('#battle-arena .battle__fighter').first().click();
     await expect(page.locator('#battle-stage')).toHaveText('Campeão');
-    const winner = await page.locator('#battle-champion-name').textContent();
+    const winner = await page.locator('#battle-champion-name .sr-only').textContent();
     await expect(undo).toBeVisible();
     await undo.click();
     await expect(page.locator('#battle-stage')).toHaveText('Final');
     await expect(page.locator('#battle-result')).toBeHidden();
     await page.locator('#battle-arena .battle__fighter').nth(1).click();
-    await expect(page.locator('#battle-champion-name')).not.toHaveText(winner);
+    await expect(page.locator('#battle-champion-name .sr-only')).not.toHaveText(winner);
   });
 
   test('"Nova batalha" começa sem nada para desfazer', async ({ page }) => {

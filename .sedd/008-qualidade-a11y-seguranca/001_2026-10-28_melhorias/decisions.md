@@ -874,6 +874,14 @@ Regras combinadas: cada etapa numa branch `redesign/etapa-N`, com commit e envio
 - M3 (voto "Tanto faz" e lista "Quase match") e R4 (até 2 reações, migração no banco): deixados para depois, mudam regra e dados.
 - Iniciais se fundindo dentro do coração: perderia quem deu match; ficam encostadas nele.
 
+## D001-075: O voto da Cine-batalha não espera a animação
+
+**Data:** 2026-12-21 · **Tarefa:** T001-166
+
+**Decisão:** o voto muda o estado e mostra a dupla seguinte na hora; o vencedor voando e o perdedor apagando são cópias da imagem por cima. Travar o toque até a animação acabar somaria uns 4 s em 7 votos e perderia toques de quem vota rápido.
+
+**Alternativas consideradas:** animar os próprios cartões e só então trocar a dupla (perde toques); segurar o botão para revelar na Sessão às escuras (gesto escondido); escolher entre 3 cartas no Surpreenda-me (mais uma escolha num botão que existe para decidir).
+
 ## D001-074: Carimbo no botão "Já visto", não na imagem do topo
 
 **Data:** 2026-12-09 · **Tarefa:** T001-163

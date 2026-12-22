@@ -5,7 +5,8 @@ import { fromLibraryItem } from '../domain/mediaItem.js';
 import { session } from '../state/appState.js';
 import { registerActions } from '../ui/actions.js';
 import { whileBusy } from '../ui/busy.js';
-import { drawReveal, endDrawReveal } from '../ui/drawStack.js';
+import { drawReveal } from '../ui/drawStack.js';
+import { endReveal } from '../ui/revealStage.js';
 import { isPendingRemoval, showToast } from '../ui/feedback.js';
 import { drawCandidates, pickDraw, withDetails } from './discover.js';
 import { openDrawn } from './sorteioHistory.js';
@@ -29,7 +30,7 @@ async function drawFromList(kind) {
         return;
     }
     openDrawn(sorteado, { again: () => drawFromList(kind) });
-    endDrawReveal();
+    endReveal();
 }
 
 registerActions({

@@ -1,6 +1,6 @@
 // Uma imagem que voa em arco de um ponto a outro da tela: o pôster do Salvar até a Biblioteca, que
-// dá um pulinho ao receber (captação de 2026-12-08, referência 60fps), e o selo da reação até o
-// carimbo da página do título (2026-12-09). Aqui só a geometria: duração, curva, forma e o arco
+// dá um pulinho ao receber (captação de 2026-12-08, referência 60fps), o selo da reação até o
+// carimbo da página do título (2026-12-09) e o vencedor do duelo até a chave (2026-12-21). Aqui só a geometria: duração, curva, forma e o arco
 // ficam no CSS (.save-flight e variantes, .is-receiving), e o fim é esperado com afterAnimations.
 import { afterAnimations, prefersReducedMotion } from './motion.js';
 
@@ -21,7 +21,7 @@ export async function flyImage(fromRect, toRect, src, { cls = '', endScale } = {
   flight.setAttribute('aria-hidden', 'true');
   flight.innerHTML = `<img src="${src}" alt="">`;
   Object.entries({
-    '--x': `${from.x}px`, '--y': `${from.y}px`,
+    '--x': `${from.x}px`, '--y': `${from.y}px`, '--w': `${fromRect.width}px`,
     '--dx': `${to.x - from.x}px`, '--dy': `${dy}px`,
     '--lift': `${Math.min(120, Math.abs(dy) * 0.3)}px`, // o arco sobe mais quando a viagem é longa
     ...(endScale ? { '--end-scale': String(endScale) } : {}),

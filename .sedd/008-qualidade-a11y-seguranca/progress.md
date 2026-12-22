@@ -20,6 +20,10 @@
 
 ## Para retomar
 
+**2026-12-21 (etapa 6 parte 2, commitada, só local):** branch enviada ao GitHub em 4f428a1 (autorizado). T001-166 / D001-075 feitos: chave e duelo da Cine-batalha, eclipse na Sessão às escuras, carta no Surpreenda-me. Conferido com dados reais e prints: sinopse não cobre mais a dupla nova com o mouse parado, e tudo cabe em 720 px. Próximo: etapa 7 (social), 8 e 9.
+
+**2026-12-09 (FIM DA SESSÃO):** tudo commitado em 4f428a1 (local, sem push; `AGENTS.md` continua sem rastrear e fora dos commits). Próximo passo do plano: etapa 6 parte 2 (Cine-batalha com chave e VS, Sessão às escuras com revelação em eclipse, Surpreenda-me com carta que vira, letterReveal); PERGUNTAR antes sobre captação de referências. M3 e R4 do Match ficaram para depois. Depois: etapas 7-9.
+
 **2026-12-09 (carimbo + fileiras, SEM COMMIT):** reações commitadas em df11199. T001-163 (carimbo no "Já visto", D001-074) e T001-164 (nota nos sorteios e nas Indicações; entrada e 3D nas Indicações) feitos, testes verdes (e2e 402). T001-165 também (brilho no pôster, nome e nota na Biblioteca, notas que faltavam). Migração `sorteio_rating.sql` APLICADA no Supabase (autorizada). e2e 405. Falta o commit (perguntar).
 
 **2026-12-09 (reações, SEM COMMIT):** Match M1/M2/M4 commitado em 821bd6a. Selos novos do usuário + R1 (fileira) + R3 (entrada um a um) feitos (T001-162, D001-073). R2 em aberto (aba coberta pelo título aberto). Anel agora no CSS (`--seal-ring`), imagens só com o miolo. e2e 397 (library.spec "o resumo some" falhou 1x sob carga, 6/6 isolado com e sem a mudança).

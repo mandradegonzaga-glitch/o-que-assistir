@@ -1153,6 +1153,7 @@ header {
 /* Cine-batalha */
 .battle {
     text-align: center;
+    overflow-x: hidden; /* a dupla entra um pouco de fora da janela */
 }
 
 .battle__heading {
@@ -1166,49 +1167,152 @@ header {
     font-weight: 700;
 }
 
-/* Trilha por fase: Quartas (4 marcas), Semi (2) e Final (1); feito, atual e o que falta */
-.battle__track {
+/* Chave do torneio (src/ui/bracket.js): a 1ª fase embaixo e a final no alto. Cada vaga fica no
+   centro da sua célula e cada célula é metade de um duelo, então o meio do duelo cai exatamente
+   embaixo da vaga da fase seguinte: as linhas saem daí, sem medir nada. */
+.bracket {
+    --thumb: 24px;
+    --rise: 14px; /* altura das linhas entre uma fase e outra */
     display: flex;
-    justify-content: center;
-    gap: var(--space-md);
+    flex-direction: column-reverse;
+    gap: var(--rise);
+    max-width: 380px;
+    margin: 0 auto;
 }
 
-.battle__stage-group {
+.bracket__stage {
     display: grid;
-    justify-items: center;
-    gap: var(--space-xs);
+    grid-template-columns: 48px minmax(0, 1fr);
+    align-items: center;
 }
 
-.battle__marks {
-    display: flex;
-    gap: var(--space-xs);
-}
-
-.battle__mark {
-    width: 22px;
-    height: 6px;
-    border-radius: var(--radius-full);
-    background: var(--bg-elevated);
-    transition: background-color 0.2s var(--ease-smooth);
-}
-
-.battle__mark.is-done {
-    background: var(--accent-primary);
-}
-
-.battle__mark.is-current {
-    background: var(--text-secondary);
-    box-shadow: 0 0 0 2px rgba(255, 201, 77, 0.45);
-}
-
-.battle__stage-name {
+.bracket__label {
     color: var(--text-tertiary);
     font-size: 0.75rem;
     font-weight: 700;
+    text-align: left;
 }
 
-.battle__stage-group.is-active .battle__stage-name {
+.bracket__stage.is-active .bracket__label {
     color: var(--accent-text);
+}
+
+.bracket__duels {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+}
+
+.bracket__duel {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+.bracket__cell {
+    position: relative;
+    display: grid;
+    place-items: center;
+}
+
+.bracket__slot {
+    display: grid;
+    place-items: center;
+    width: var(--thumb);
+    aspect-ratio: 2 / 3;
+    border-radius: 4px;
+    background: var(--bg-elevated);
+    color: var(--text-tertiary);
+    font-size: 0.75rem;
+    font-weight: 700;
+    overflow: hidden;
+    transition: opacity var(--duration-slow) var(--ease-out), filter var(--duration-slow) var(--ease-out), box-shadow var(--duration-slow) var(--ease-out);
+}
+
+.bracket__slot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.bracket__slot.is-landing img {
+    opacity: 0; /* o pôster ainda está voando até aqui */
+}
+
+.bracket__duel.is-current .bracket__slot {
+    box-shadow: 0 0 0 2px var(--text-secondary);
+}
+
+.is-lost > .bracket__slot {
+    opacity: 0.35;
+    filter: grayscale(1);
+}
+
+/* Linhas até a vaga de cima: da vaga ao meio do duelo (::before) e dali para cima (::after) */
+.bracket__cell::before,
+.bracket__cell::after {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    height: calc(var(--rise) / 2);
+    border: 0 solid var(--border-strong);
+}
+
+.bracket__cell::before {
+    width: 50%;
+    border-top-width: 2px;
+}
+
+.bracket__cell:first-child::before {
+    left: 50%;
+    border-left-width: 2px;
+}
+
+.bracket__cell:last-child::before {
+    right: 50%;
+    border-right-width: 2px;
+}
+
+.bracket__cell::after {
+    bottom: calc(100% + var(--rise) / 2);
+    border-left-width: 2px;
+}
+
+.bracket__cell:first-child::after { right: -1px; }
+.bracket__cell:last-child::after { left: -1px; }
+
+/* Acima da final não há mais fase */
+.bracket__stage:last-child .bracket__cell::before,
+.bracket__stage:last-child .bracket__cell::after {
+    display: none;
+}
+
+/* O caminho de quem venceu se desenha na cor do tipo (linhas que crescem, clleancode: 0,55 s) */
+.bracket__cell.is-won::before,
+.bracket__cell.is-won::after {
+    z-index: 1;
+    border-color: var(--accent-primary);
+}
+
+.bracket__cell.is-won::before {
+    animation: bracket-across 0.35s var(--ease-reveal) backwards;
+}
+
+.bracket__cell.is-won::after {
+    animation: bracket-up 0.2s var(--ease-reveal) 0.35s backwards;
+}
+
+.bracket__cell:first-child { --hidden: inset(0 100% 0 0); }
+.bracket__cell:last-child { --hidden: inset(0 0 0 100%); }
+
+@keyframes bracket-across {
+    from { clip-path: var(--hidden); }
+    to { clip-path: inset(0); }
+}
+
+@keyframes bracket-up {
+    from { clip-path: inset(100% 0 0 0); }
+    to { clip-path: inset(0); }
 }
 
 .battle__hint {
@@ -1216,46 +1320,63 @@ header {
     color: var(--text-secondary);
 }
 
+/* Duelo: os dois pôsteres quase colados e o VS num círculo sobre a emenda (ref. "Duels").
+   A largura acompanha a altura da tela, para a dupla caber junto com a chave. */
 .battle__arena {
+    --seam: 4px;
+    position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: stretch; /* os dois cartões com a mesma altura, mesmo com nomes de tamanhos diferentes */
-    gap: var(--space-sm);
+    gap: var(--seam);
+    width: min(100%, 52dvh);
+    margin: 0 auto;
+    container-type: inline-size;
+}
+
+.battle__arena[hidden] {
+    display: none;
 }
 
 .battle__fighter {
     display: flex;
     flex-direction: column;
     gap: var(--space-xs);
-    padding: var(--space-xs);
-    background: var(--bg-card);
-    border: 2px solid var(--border-subtle);
-    border-radius: var(--radius-md);
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: var(--radius-poster);
     color: var(--text-primary);
     font: inherit;
     cursor: pointer;
-    transition: border-color 0.2s var(--ease-smooth), transform 0.2s var(--ease-smooth);
+    transition: transform 0.2s var(--ease-out);
 }
 
 .battle__fighter:focus-visible {
-    border-color: var(--accent-primary);
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .battle__fighter:hover {
-        border-color: var(--border-strong);
-    }
+    outline: 3px solid var(--accent-primary);
+    outline-offset: 2px;
 }
 
 .battle__fighter:active {
     transform: scale(0.97);
 }
 
+/* A dupla entra em diagonal, cada um do seu lado, e o VS carimba quando eles se encontram */
 .battle__card {
+    --from: translate(-28px, -20px) rotate(-5deg);
     display: flex;
     flex-direction: column;
     gap: var(--space-sm);
     min-width: 0;
+    animation: battle-enter 0.42s var(--ease-out) backwards;
+}
+
+.battle__card:last-child {
+    --from: translate(28px, 20px) rotate(5deg);
+}
+
+@keyframes battle-enter {
+    from { opacity: 0; transform: var(--from); }
 }
 
 .battle__card .battle__fighter {
@@ -1278,7 +1399,7 @@ header {
     overflow: hidden;
     padding: var(--space-sm);
     background: color-mix(in srgb, var(--bg-deep) 93%, transparent);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-poster);
     color: var(--text-primary);
     font-size: 0.78rem;
     font-weight: 500;
@@ -1313,7 +1434,7 @@ header {
 
 /* Com mouse: passar por cima já mostra; o botão "Sinopse" é só para o toque */
 @media (hover: hover) and (pointer: fine) {
-    .battle__fighter:hover .battle__synopsis {
+    .battle__arena:not(.is-fresh) .battle__fighter:hover .battle__synopsis {
         opacity: 1;
     }
 
@@ -1346,11 +1467,55 @@ header {
 }
 
 .battle__vs {
-    align-self: center;
+    --size: 48px;
+    position: absolute;
+    /* o meio da altura do pôster: metade da largura do cartão × 3/2 */
+    top: calc((100cqw - var(--seam)) * 0.375 - var(--size) / 2);
+    left: calc(50% - var(--size) / 2);
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: var(--size);
+    height: var(--size);
+    border: 2px solid var(--accent-primary);
+    border-radius: 50%;
+    background: var(--bg-deep);
     color: var(--accent-primary);
     font-family: var(--font-display);
-    font-size: 1.2rem;
+    font-size: 1.4rem;
     font-weight: 800;
+    pointer-events: none;
+    transition: opacity 0.2s var(--ease-out);
+    animation: battle-stamp 0.26s var(--ease-out) 0.26s backwards;
+}
+
+@keyframes battle-stamp {
+    from { opacity: 0; transform: scale(2.4) rotate(-14deg); }
+}
+
+/* Lendo a sinopse, o VS sai de cima do texto */
+.battle__arena:has(.is-reading, .battle__fighter:focus-visible) .battle__vs {
+    opacity: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .battle__arena:not(.is-fresh):has(.battle__fighter:hover) .battle__vs {
+        opacity: 0;
+    }
+}
+
+/* Quem perdeu apaga no lugar enquanto a dupla seguinte entra */
+.battle__ghost {
+    position: fixed;
+    z-index: 1100; /* como o voo: acima das janelas (1000) */
+    object-fit: cover;
+    border-radius: var(--radius-poster);
+    pointer-events: none;
+    animation: battle-lose 0.3s var(--ease-out) forwards;
+}
+
+@keyframes battle-lose {
+    to { opacity: 0; transform: scale(0.94); filter: grayscale(1); }
 }
 
 .battle__result {
@@ -1365,12 +1530,26 @@ header {
 }
 
 .battle__champion-img {
-    width: 160px;
+    width: min(160px, 17dvh); /* janela baixa: os botões continuam à vista */
     height: auto;
     aspect-ratio: 2 / 3;
     object-fit: cover;
     border-radius: var(--radius-md);
     box-shadow: 0 0 0 3px var(--accent-primary);
+}
+
+.battle__champion-img.is-landing {
+    opacity: 0; /* o vencedor da final ainda está voando até aqui */
+}
+
+/* No computador, "Ver o campeão" e "Nova batalha" lado a lado */
+@media (min-width: 641px) {
+    .battle__result {
+        grid-template-columns: 1fr 1fr;
+    }
+    .battle__result > :not(.btn-main) {
+        grid-column: 1 / -1;
+    }
 }
 
 .battle__champion-label {
@@ -1386,6 +1565,13 @@ header {
     font-weight: 800;
 }
 
+.battle__champion-path {
+    margin: 0 0 var(--space-xs);
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    text-wrap: balance;
+}
+
 .battle__footer {
     display: flex;
     justify-content: center;
@@ -1396,8 +1582,14 @@ header {
 @media (prefers-reduced-motion: reduce) {
     .battle__fighter,
     .battle__synopsis,
-    .battle__mark {
+    .bracket__slot {
         transition: none;
+    }
+    .battle__card,
+    .battle__vs,
+    .bracket__cell.is-won::before,
+    .bracket__cell.is-won::after {
+        animation: none;
     }
 }
 
@@ -7146,11 +7338,11 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
 }
 
 .result-item img, .library-item img, .match-card__poster, .match-result-item img,
-.battle__champion-img {
+.battle__fighter img, .battle__champion-img {
     border-radius: var(--radius-poster);
 }
 
-.match-history__title img, .friend-title img, .battle__fighter img, .list-card__posters img {
+.match-history__title img, .friend-title img, .list-card__posters img {
     border-radius: var(--radius-poster-sm);
 }
 
@@ -8051,13 +8243,17 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
     pointer-events: none;
 }
 
+/* O pôster do palco tem a mesma medida nas três revelações */
+.draw-stage__scene {
+    --shot-w: min(46vw, 200px);
+    --shot-radius: 14px;
+    --ticket-w: var(--shot-w); /* o letreiro do verso do ingresso (.ticket-back) mede por ela */
+}
+
 /* Pilha: os pôsteres ficam uns sobre os outros, cada um torto (--x, --y, --r vêm do JS).
    O espaço do canhoto já fica reservado embaixo: quando ele aparece, nada pula. */
 .draw-stack {
-    --shot-w: min(46vw, 200px);
     --stub-h: 40px;
-    --shot-radius: 14px;
-    --ticket-w: var(--shot-w); /* o letreiro do verso do ingresso (.ticket-back) mede por ela */
     position: relative;
     width: var(--shot-w);
     aspect-ratio: 2 / 3;
@@ -8069,7 +8265,7 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
     opacity: 0;
     transform: translate(var(--x), calc(var(--y) - 40px)) rotate(var(--r)) scale(1.06);
 }
-.draw-shot__img {
+.reveal-poster {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -8081,7 +8277,7 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
     transition: border-radius 0.3s var(--ease-out), opacity 0.2s var(--ease-out);
 }
 /* Até a imagem carregar, o verso do ingresso da marca (o mesmo da abertura) */
-.draw-shot__img.is-loaded { opacity: 1; }
+.reveal-poster.is-loaded { opacity: 1; }
 
 /* 1. Caem na pilha, um a cada 110 ms */
 .is-dropping .draw-shot {
@@ -8142,7 +8338,7 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
 .is-settled .draw-shot--chosen {
     filter: drop-shadow(0 12px 24px var(--bg-deep));
 }
-.is-settled .draw-shot--chosen > .draw-shot__img {
+.is-settled .draw-shot--chosen > .reveal-poster {
     border-radius: var(--shot-radius) var(--shot-radius) 0 0;
     box-shadow: none;
 }
@@ -8158,7 +8354,101 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
     text-wrap: balance;
     color: var(--text-secondary);
 }
-.draw-stack.is-settled ~ .draw-stage__caption { color: var(--text-primary); }
+.draw-stage:has(.is-settled, .is-open, .is-flipped) .draw-stage__caption { color: var(--text-primary); }
+
+/* ===== Eclipse da Sessão às escuras (src/ui/eclipse.js) =====
+   A sombra desliza sobre a luz na cor do tipo até sobrar o anel (900 ms, entrada e saída); o anel
+   cresce e some enquanto o pôster se abre de dentro dele (550 ms). */
+.eclipse {
+    --disc: calc(var(--shot-w) * 1.35);
+    position: relative;
+    width: var(--shot-w);
+    aspect-ratio: 2 / 3;
+}
+.eclipse__light,
+.eclipse__shadow {
+    position: absolute;
+    top: calc(50% - var(--disc) / 2);
+    left: calc(50% - var(--disc) / 2);
+    width: var(--disc);
+    height: var(--disc);
+    border-radius: 50%;
+}
+.eclipse__light {
+    background: var(--accent-primary);
+    box-shadow: 0 0 64px color-mix(in srgb, var(--accent-primary) 45%, transparent);
+    opacity: 0;
+}
+.eclipse__shadow {
+    background: var(--bg-deep);
+    transform: translate(62%, -44%) scale(0.965);
+}
+.eclipse__poster {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--shot-radius);
+    clip-path: circle(0);
+}
+.is-closing-in .eclipse__light {
+    opacity: 1;
+    transition: opacity 300ms var(--ease-out);
+}
+.is-closing-in .eclipse__shadow {
+    transform: scale(0.965);
+    transition: transform 900ms var(--ease-in-out);
+}
+.eclipse.is-open .eclipse__light {
+    opacity: 0;
+    transform: scale(1.5);
+    transition: opacity 550ms var(--ease-out), transform 550ms var(--ease-out);
+}
+.eclipse.is-open .eclipse__poster {
+    clip-path: circle(75%);
+    transition: clip-path 550ms var(--ease-reveal);
+}
+
+/* ===== Carta do Surpreenda-me (src/ui/surpriseCard.js) =====
+   O motivo aparece no próprio ingresso e fica o tempo de ler (a pausa é o fim da animação dele);
+   depois a carta gira e mostra o pôster. */
+.surprise-card {
+    position: relative;
+    width: var(--shot-w);
+    aspect-ratio: 2 / 3;
+    transform: perspective(1000px);
+    transform-style: preserve-3d;
+}
+.surprise-card__front,
+.surprise-card__back {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+}
+.surprise-card__back {
+    transform: rotateY(-180deg);
+}
+.surprise-card.is-flipped {
+    transform: perspective(1000px) rotateY(180deg);
+    transition: transform 700ms var(--ease-in-out);
+}
+.surprise-card__reason {
+    padding-inline: var(--space-md);
+    animation: surprise-reason 1600ms linear both;
+}
+@keyframes surprise-reason {
+    from { opacity: 0; }
+    12%, to { opacity: 1; }
+}
+.surprise-card__why {
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: center;
+    text-wrap: balance;
+}
+.surprise-card__reason .ticket-back__brand {
+    /* 1,15: a palavra ocupa até ~90% da carta mesmo na fonte reserva, mais larga que a do letreiro */
+    font-size: calc(var(--ticket-w) * min(0.16, 1.15 / var(--letters)));
+}
 
 /* Verso do ingresso da marca (abertura do app, src/app/splash.js). O recorte fica na face:
    uma máscara no cartão que se move achataria o pôster por cima. */
@@ -8632,6 +8922,15 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
     margin: -26px 0 0 -26px;
     border-radius: 50%;
     box-shadow: 0 0 0 3px var(--seal-ring), 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+/* O vencedor do duelo voando até a chave: sai do tamanho do pôster e chega do tamanho da vaga */
+.save-flight--vote {
+    --end-opacity: 1;
+    width: var(--w);
+    margin: calc(var(--w) * -0.75) 0 0 calc(var(--w) * -0.5);
+    border-radius: var(--radius-poster);
+    animation-duration: 520ms;
 }
 
 .is-receiving { animation: tab-receive 350ms var(--ease-out); }

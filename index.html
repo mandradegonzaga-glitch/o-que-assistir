@@ -1218,9 +1218,9 @@
             <details class="help__topic" id="guia-outros">
                 <summary><span class="ph-slot" data-ph="dice-five" data-weight="duotone" aria-hidden="true"></span> Surpreenda-me, Sessão às escuras e Cine-batalha</summary>
                 <ul>
-                    <li><strong>Surpreenda-me</strong>: sorteia um título bem avaliado de um gênero que você quase nunca vê.</li>
+                    <li><strong>Surpreenda-me</strong>: sorteia um título bem avaliado de um gênero que você quase nunca vê. A carta diz qual é o gênero e vira para mostrar o título.</li>
                     <li><strong>Sessão às escuras</strong>: mostra só a sinopse, a nota e a duração. Gostou? <strong>Arriscar e revelar</strong>.</li>
-                    <li><strong>Cine-batalha</strong>: 8 títulos se enfrentam de dois em dois. Toque no que prefere até sobrar o campeão. Para ler a sinopse, passe o mouse no pôster (no celular, toque em <strong>Sinopse</strong>, embaixo dele). Votou errado? <strong>Voltar</strong> desfaz o último voto.</li>
+                    <li><strong>Cine-batalha</strong>: 8 títulos se enfrentam de dois em dois. Toque no que prefere até sobrar o campeão; a chave no alto mostra quem já passou. Para ler a sinopse, passe o mouse no pôster (no celular, toque em <strong>Sinopse</strong>, embaixo dele). Votou errado? <strong>Voltar</strong> desfaz o último voto.</li>
                 </ul>
                 <p>Quer uma batalha só de terror, ou uma sessão às escuras só da Netflix? Marque o gênero ou a plataforma nos <strong>Filtros</strong> antes de começar.</p>
             </details>
@@ -1309,14 +1309,15 @@
             <h2 id="battle-heading" class="battle__heading"><span class="ph-slot" data-ph="sword" data-weight="duotone" aria-hidden="true"></span> Cine-batalha</h2>
             <p class="mode-filters">Filtros: <span id="battle-filters"></span></p>
             <p id="battle-stage" class="battle__stage" aria-live="polite"></p>
-            <!-- Trilha por fase (Quartas, Semi, Final); quem usa leitor de tela ouve a fase no texto acima -->
-            <div id="battle-track" class="battle__track" aria-hidden="true"></div>
+            <!-- Chave do torneio (src/ui/bracket.js); quem usa leitor de tela ouve a fase no texto acima -->
+            <div id="battle-track" class="bracket" aria-hidden="true"></div>
             <p class="battle__hint">Qual você prefere ver?</p>
             <div id="battle-arena" class="battle__arena"></div>
             <div id="battle-result" class="battle__result" hidden>
                 <img id="battle-champion-img" class="battle__champion-img" alt="" width="500" height="750">
                 <p class="battle__champion-label">Venceu a batalha</p>
                 <p id="battle-champion-name" class="battle__champion-name"></p>
+                <p id="battle-champion-path" class="battle__champion-path"></p>
                 <button type="button" id="battle-open" class="btn-main" data-action="battleOpenChampion">Ver o campeão</button>
                 <button type="button" class="btn-outline btn-main" data-action="abrirBatalha">Nova batalha</button>
             </div>
