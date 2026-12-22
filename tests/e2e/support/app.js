@@ -163,3 +163,10 @@ export async function showRow(page, id) {
 
 export const showTop10 = page => showRow(page, 'trending-row');
 export const showReleases = page => showRow(page, 'releases-row');
+
+// Perfil: sem aba, fica em Gosto (a primeira)
+export async function openProfile(page, tab) {
+  await page.locator('.user-pill').click();
+  await expect(page.locator('#modal-profile')).toBeVisible();
+  if (tab) await page.locator('#modal-profile').getByRole('tab', { name: tab }).click();
+}

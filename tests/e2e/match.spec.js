@@ -1,4 +1,4 @@
-import { test, expect, enterAsGuest, modal, openApp, LIST, guestReady } from './support/app.js';
+import { test, expect, enterAsGuest, modal, openApp, LIST, guestReady, openProfile } from './support/app.js';
 
 const voteAll = async (page, wanted) => {
   for (let i = 0; i < LIST.length; i++) {
@@ -225,7 +225,7 @@ test.describe('match', () => {
     await page.locator('#btn-match-continue').click();
     await voteAll(page, () => true);
     await seeMatches(page);
-    await page.locator('.user-pill').click();
+    await openProfile(page, 'Progresso');
     await expect(page.locator('#xp-log')).toContainText('+15 XP · Match');
   });
 

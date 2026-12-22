@@ -1,6 +1,6 @@
 import { describe, it, expect } from '@jest/globals';
 import {
-  DNA_STABLE_TITLES, computeTasteDna, dnaSentence, favoriteDecade, genreDna, genreIdsOf, monthlyActivity, otherNamesText, roundToHundred, typeSplit
+  DNA_STABLE_TITLES, computeTasteDna, favoriteDecade, genreDna, genreIdsOf, monthlyActivity, otherNamesText, roundToHundred, typeSplit
 } from '../../src/domain/tasteDna.js';
 
 describe('otherNamesText', () => {
@@ -122,25 +122,11 @@ describe('monthlyActivity', () => {
   });
 });
 
-describe('dnaSentence', () => {
-  it('lists the genres in Portuguese, without "Outros"', () => {
-    expect(dnaSentence([
-      { id: 27, name: 'Terror', percent: 40 },
-      { id: 35, name: 'Comédia', percent: 30 },
-      { id: 28, name: 'Ação', percent: 20 },
-      { id: 'other', name: 'Outros', percent: 10 },
-    ])).toBe('40% Terror, 30% Comédia e 20% Ação');
-    expect(dnaSentence([{ id: 27, name: 'Terror', percent: 100 }])).toBe('100% Terror');
-    expect(dnaSentence([])).toBe('');
-  });
-});
-
 describe('computeTasteDna', () => {
   it('combines everything and flags a DNA that is still forming', () => {
     const history = [t([27], { year: '1984', type: 'tv' }), t([27], { year: '1999' })];
     const dna = computeTasteDna(history, new Date(2026, 10, 5));
     expect(dna.total).toBe(2);
-    expect(dna.sentence).toBe('100% Terror');
     expect(dna.types).toEqual({ movie: 1, tv: 1, dorama: 0, anime: 0, novela: 0 });
     expect(dna.decade).toEqual({ decade: 1990, count: 1 });
     expect(dna.forming).toBe(true);

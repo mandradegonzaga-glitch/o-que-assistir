@@ -28,10 +28,17 @@ describe('tasteCard', () => {
     ]);
   });
 
-  it('shows the main genres, with the ones you watch lit', () => {
+  it('starts with the genres you watch, lit, and fills up with the main ones', () => {
     const { pills } = tasteCard(HISTORY, {});
-    expect(pills.map(p => p.id)).toEqual(MAIN_GENRE_IDS);
+    expect(pills).toHaveLength(MAIN_GENRE_IDS.length);
     expect(pills.filter(p => p.lit).map(p => p.name).sort()).toEqual(['Comédia', 'Drama', 'Suspense', 'Terror']);
+  });
+
+  it('always shows the favorite genre, even when it is not one of the main ones', () => {
+    const { stats, pills } = tasteCard([m(1, [12], '2012'), m(2, [12], '2014'), m(3, [28], '2015')], {});
+    expect(stats[0].value).toBe('Aventura');
+    expect(pills[0]).toMatchObject({ name: 'Aventura', lit: true });
+    expect(pills).toHaveLength(MAIN_GENRE_IDS.length);
   });
 
   it('matches by the favorite genre', () => {

@@ -716,11 +716,11 @@
     <div id="modal-friend" class="modal-overlay">
         <div class="modal-content modal-content--panel modal-content--wide friend-sheet" role="dialog" aria-modal="true" aria-labelledby="friend-title" tabindex="-1">
             <div id="friend-ambient" class="poster-ambient" aria-hidden="true"></div>
-            <div class="friend-head">
+            <div class="profile-head">
                 <div class="avatar avatar--large" id="friend-avatar" aria-hidden="true"></div>
-                <h2 id="friend-title" class="friend-head__name"></h2>
-                <p id="friend-handle" class="friend-head__handle"></p>
-                <p id="friend-summary" class="friend-head__summary"></p>
+                <h2 id="friend-title" class="profile-head__name"></h2>
+                <p id="friend-handle" class="profile-head__handle"></p>
+                <p id="friend-summary" class="profile-head__summary"></p>
             </div>
             <p id="friend-private" class="section-note text-center" hidden>Esta pessoa prefere não mostrar a atividade dela.</p>
             <div id="friend-activity">
@@ -741,13 +741,13 @@
                     <p class="section-note text-center" id="friend-compat-note" hidden></p>
                 </section>
 
-                <div class="friend-tabs" role="tablist" aria-label="Títulos">
-                    <button type="button" id="friend-tab-together" class="friend-tab" role="tab" aria-controls="friend-panel-together" data-action="friendTab" data-arg="together">Em comum</button>
-                    <button type="button" id="friend-tab-history" class="friend-tab" role="tab" aria-controls="friend-panel-history" data-action="friendTab" data-arg="history">Já viu</button>
-                    <button type="button" id="friend-tab-watchlist" class="friend-tab" role="tab" aria-controls="friend-panel-watchlist" data-action="friendTab" data-arg="watchlist">Quer ver</button>
+                <div class="sheet-tabs" role="tablist" aria-label="Títulos">
+                    <button type="button" id="friend-tab-together" class="sheet-tab" role="tab" aria-controls="friend-panel-together" data-action="selectSheetTab">Em comum</button>
+                    <button type="button" id="friend-tab-history" class="sheet-tab" role="tab" aria-controls="friend-panel-history" data-action="selectSheetTab">Já viu</button>
+                    <button type="button" id="friend-tab-watchlist" class="sheet-tab" role="tab" aria-controls="friend-panel-watchlist" data-action="selectSheetTab">Quer ver</button>
                     <span class="nav-underline" aria-hidden="true"></span>
                 </div>
-                <div id="friend-panel-together" class="friend-panel" role="tabpanel" aria-labelledby="friend-tab-together">
+                <div id="friend-panel-together" class="sheet-panel" role="tabpanel" aria-labelledby="friend-tab-together">
                     <div id="friend-common-box" class="friend-block" hidden>
                         <h3 class="subsection-title">Vocês dois querem ver</h3>
                         <div id="friend-common" class="friend-titles"></div>
@@ -758,15 +758,15 @@
                     </div>
                     <p id="friend-together-empty" class="section-note" hidden>Nenhum título em comum por enquanto. Um Match ajuda a achar um.</p>
                 </div>
-                <div id="friend-panel-history" class="friend-panel" role="tabpanel" aria-labelledby="friend-tab-history" hidden>
+                <div id="friend-panel-history" class="sheet-panel" role="tabpanel" aria-labelledby="friend-tab-history" hidden>
                     <div id="friend-history" class="friend-titles"></div>
                     <p id="friend-history-note" class="section-note"></p>
                     <div id="friend-badges-box" class="friend-block" hidden>
                         <h3 class="subsection-title">Conquistas</h3>
-                        <div id="friend-badges" class="badge-grid"></div>
+                        <div id="friend-badges" data-medals></div>
                     </div>
                 </div>
-                <div id="friend-panel-watchlist" class="friend-panel" role="tabpanel" aria-labelledby="friend-tab-watchlist" hidden>
+                <div id="friend-panel-watchlist" class="sheet-panel" role="tabpanel" aria-labelledby="friend-tab-watchlist" hidden>
                     <div id="friend-watchlist" class="friend-titles"></div>
                     <p id="friend-watchlist-note" class="section-note"></p>
                 </div>
@@ -972,182 +972,177 @@
     </div>
 
     <div id="modal-profile" class="modal-overlay">
-        <div class="modal-content modal-content--panel" role="dialog" aria-modal="true" aria-labelledby="profile-title" tabindex="-1">
-            <div class="text-center">
-                <h2 class="panel-title" id="profile-title">
-                    <svg class="ph icon icon-24 text-accent" data-icon="user-circle" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a95.76,95.76,0,0,1-31.8,71.37A72,72,0,0,0,128,160a40,40,0,1,0-40-40,40,40,0,0,0,40,40,72,72,0,0,0-64.2,39.37h0A96,96,0,1,1,224,128Z" opacity="0.2"/><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24ZM74.08,197.5a64,64,0,0,1,107.84,0,87.83,87.83,0,0,1-107.84,0ZM96,120a32,32,0,1,1,32,32A32,32,0,0,1,96,120Zm97.76,66.41a79.66,79.66,0,0,0-36.06-28.75,48,48,0,1,0-59.4,0,79.66,79.66,0,0,0-36.06,28.75,88,88,0,1,1,131.52,0Z"/></svg>
-                    Meu Perfil
-                </h2>
-                <div class="avatar avatar--large" id="profile-avatar-large">?</div>
-
-                <label for="profile-name" class="field-label">Nome de exibição</label>
-                <input type="text" id="profile-name" name="profile-name" class="input-dark profile-name-input"
-                      
-                       placeholder="Digite seu nome…" maxlength="30" autocomplete="nickname" spellcheck="false">
-
-                <label for="profile-email" class="field-label">Email</label>
-                <input type="email" id="profile-email" name="profile-email" class="input-dark text-center mb-16"
-                      
-                       placeholder="Email (opcional)" autocomplete="email" spellcheck="false" disabled>
+        <div class="modal-content modal-content--panel modal-content--wide" role="dialog" aria-modal="true" aria-labelledby="profile-title" tabindex="-1">
+            <div class="profile-head">
+                <div class="avatar avatar--large" id="profile-avatar-large" aria-hidden="true"></div>
+                <h2 id="profile-title" class="profile-head__name"></h2>
+                <p id="profile-summary" class="profile-head__summary"></p>
+            </div>
+            <div class="sheet-tabs" role="tablist" aria-label="Perfil">
+                <button type="button" id="profile-tab-taste" class="sheet-tab" role="tab" aria-controls="profile-panel-taste" data-action="selectSheetTab">Gosto</button>
+                <button type="button" id="profile-tab-progress" class="sheet-tab" role="tab" aria-controls="profile-panel-progress" data-action="selectSheetTab">Progresso</button>
+                <button type="button" id="profile-tab-settings" class="sheet-tab" role="tab" aria-controls="profile-panel-settings" data-action="selectSheetTab">Ajustes</button>
+                <span class="nav-underline" aria-hidden="true"></span>
             </div>
 
-            <div class="grid-two grid-two--stats">
-                <div class="stat-card">
-                    <div class="stat-card__value text-accent" id="stats-count">0</div>
-                    <div class="stat-card__label">Títulos assistidos</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-card__value text-gold" id="stats-wins">0</div>
-                    <div class="stat-card__label">Vitórias Roleta</div>
-                </div>
-            </div>
-            <!-- DNA do usuário: gêneros, tipos, década e meses (src/domain/tasteDna.js) -->
-            <section class="dna" id="dna" aria-labelledby="dna-title">
-                <h3 class="subsection-title" id="dna-title">Seu DNA</h3>
+            <!-- Gosto: gêneros, tipos e meses (src/domain/tasteDna.js) -->
+            <div id="profile-panel-taste" class="sheet-panel dna" role="tabpanel" aria-labelledby="profile-tab-taste">
                 <!-- Cartão-ingresso "Seu gosto" (src/app/tasteCard.js) -->
                 <article class="taste-ticket" id="taste-ticket" aria-labelledby="taste-title" hidden></article>
                 <p class="dna__summary" id="dna-summary"></p>
-                <p class="section-note" id="dna-note" hidden></p>
-                <ul class="dna__genres" id="dna-genres" aria-label="Gêneros que você mais assiste"></ul>
-                <dl class="dna__facts" id="dna-facts"></dl>
-                <!-- Parte 2: detalhes do TMDB guardados no aparelho (src/app/lifeStats.js) -->
-                <dl class="dna__facts dna__facts--life" id="dna-life" aria-live="polite" hidden></dl>
-                <div class="dna__months-wrap" id="dna-months-wrap">
-                    <p class="dna__months-title" id="dna-months-title">Últimos 6 meses</p>
-                    <ol class="dna__months" id="dna-months" aria-labelledby="dna-months-title"></ol>
+                <div id="dna-body">
+                    <section id="dna-genres-box" class="profile-block">
+                        <h3 class="subsection-title" id="dna-genres-title">Seus gêneros</h3>
+                        <ul class="dna__genres" id="dna-genres" aria-labelledby="dna-genres-title"></ul>
+                        <p class="section-note" id="dna-note" hidden></p>
+                    </section>
+                    <section class="profile-block">
+                        <h3 class="subsection-title">Em números</h3>
+                        <!-- Detalhes do TMDB guardados no aparelho (src/app/lifeStats.js) -->
+                        <dl class="dna__facts dna__facts--life" id="dna-life" aria-live="polite" hidden></dl>
+                        <dl class="dna__facts" id="dna-facts"></dl>
+                    </section>
+                    <section class="profile-block" id="dna-months-wrap">
+                        <h3 class="subsection-title" id="dna-months-title">Últimos 6 meses</h3>
+                        <ol class="dna__months" id="dna-months" aria-labelledby="dna-months-title"></ol>
+                    </section>
                 </div>
-            </section>
-            <!-- Sequência e nível -->
-            <div class="progress-cards">
-                <div class="stat-card progress-card">
-                    <svg class="ph icon-28 text-gold" data-icon="fire" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M208,144a80,80,0,0,1-160,0c0-30.57,14.42-58.26,31-80l33,32,26.27-72C159.86,41.92,208,88.15,208,144Z" opacity="0.2"/><path d="M183.89,153.34a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68ZM216,144a88,88,0,0,1-176,0c0-27.92,11-56.47,32.66-84.85a8,8,0,0,1,11.93-.89l24.12,23.41,22-60.41a8,8,0,0,1,12.63-3.41C165.21,36,216,84.55,216,144Zm-16,0c0-46.09-35.79-85.92-58.21-106.33L119.52,98.74a8,8,0,0,1-13.09,3L80.06,76.16C64.09,99.21,56,122,56,144a72,72,0,0,0,144,0Z"/></svg>
-                    <div>
-                        <div class="progress-card__value" id="streak-current">0 dias</div>
-                        <div class="stat-card__label" id="streak-best">Recorde: 0 dias</div>
+            </div>
+
+            <div id="profile-panel-progress" class="sheet-panel" role="tabpanel" aria-labelledby="profile-tab-progress" hidden>
+                <section class="progress-level" aria-label="Nível">
+                    <p class="progress-level__name" id="level-name"></p>
+                    <p class="progress-level__xp" id="level-xp"></p>
+                    <div class="progress-track" role="progressbar" id="level-bar" aria-label="Progresso até o próximo nível" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                        <div class="progress-track__fill" id="level-fill"></div>
+                    </div>
+                    <details class="progress-level__log" id="xp-log-box">
+                        <summary>Últimos pontos</summary>
+                        <ul id="xp-log" class="xp-log"></ul>
+                    </details>
+                </section>
+                <section class="streak profile-block" aria-label="Sequência">
+                    <div class="streak__head">
+                        <h3 class="subsection-title m-0" id="streak-current"></h3>
+                        <p class="streak__best" id="streak-best"></p>
+                    </div>
+                    <ol class="streak__days" id="streak-days"></ol>
+                </section>
+                <div class="profile-block">
+                <!-- Desafio do dia e meta da semana -->
+                <div class="challenges" role="group" aria-label="Desafios">
+                    <div class="challenge" id="challenge-daily">
+                        <p class="challenge__label">Desafio do dia</p>
+                        <p class="challenge__text"></p>
+                        <p class="challenge__status"></p>
+                        <div class="progress-track" role="progressbar" aria-label="Andamento: desafio do dia" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
+                            <div class="progress-track__fill"></div>
+                        </div>
+                    </div>
+                    <div class="challenge" id="challenge-weekly">
+                        <p class="challenge__label">Meta da semana</p>
+                        <p class="challenge__text"></p>
+                        <p class="challenge__status"></p>
+                        <div class="progress-track" role="progressbar" aria-label="Andamento: meta da semana" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
+                            <div class="progress-track__fill"></div>
+                        </div>
                     </div>
                 </div>
-                <div class="stat-card progress-card progress-card--level">
-                    <div class="progress-card__value" id="level-name">Calouro</div>
-                    <div class="stat-card__label" id="level-xp">0 XP</div>
-                    <div class="badges-progress__track" role="progressbar" id="level-bar" aria-label="Progresso até o próximo nível" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-                        <div class="badges-progress__fill" id="level-fill"></div>
+                </div>
+                <section class="profile-block" id="badges-nearest-box">
+                    <h3 class="subsection-title">Mais perto de sair</h3>
+                    <ul id="badges-nearest" class="medal-rows"></ul>
+                </section>
+                <section class="profile-block">
+                    <div class="row-between">
+                        <h3 class="subsection-title m-0">Conquistas</h3>
+                        <p id="badges-progress-label" class="medals-count"></p>
                     </div>
+                    <div id="badges-container" data-medals></div>
+                </section>
+            </div>
+
+            <div id="profile-panel-settings" class="sheet-panel" role="tabpanel" aria-labelledby="profile-tab-settings" hidden>
+                <section class="profile-section" id="account-section">
+                    <h3 class="subsection-title">Seus dados</h3>
+                    <label for="profile-name" class="field-label">Nome de exibição</label>
+                    <input type="text" id="profile-name" name="profile-name" class="input-dark mb-12"
+                           placeholder="Digite seu nome…" maxlength="30" autocomplete="nickname" spellcheck="false">
+                    <label for="profile-email" class="field-label">Email</label>
+                    <input type="email" id="profile-email" name="profile-email" class="input-dark mb-12"
+                           placeholder="Sem email" autocomplete="email" spellcheck="false" disabled>
+                    <button type="button" class="btn-main w-full" data-action="salvarPerfil">Salvar</button>
+                </section>
+
+                <!-- Minhas plataformas -->
+                <div class="profile-section">
+                    <h3 class="subsection-title">Minhas plataformas</h3>
+                    <p class="section-note">Marque o que você assina para filtrar os sorteios só por esses streamings. Com conta, acompanha você em outros aparelhos.</p>
+                    <div id="my-providers" class="provider-choices"></div>
+                    <details id="more-providers" class="more-providers" hidden>
+                        <summary>Ver todas as plataformas</summary>
+                        <label for="provider-search" class="field-label">Buscar plataforma</label>
+                        <input type="search" id="provider-search" class="input-dark" placeholder="Ex: Pluto TV" autocomplete="off" data-input="filterProviders">
+                        <div id="all-providers" class="provider-choices"></div>
+                        <p id="providers-empty" class="section-note" hidden>Nenhuma plataforma com esse nome.</p>
+                    </details>
                 </div>
-            </div>
-            <ul id="xp-log" class="xp-log" aria-label="Últimos pontos ganhos" hidden></ul>
-            <!-- Desafio do dia e meta da semana -->
-            <div class="challenges" role="group" aria-label="Desafios">
-                <div class="challenge" id="challenge-daily">
-                    <p class="challenge__label">Desafio do dia</p>
-                    <p class="challenge__text"></p>
-                    <p class="challenge__status"></p>
-                    <div class="badges-progress__track" role="progressbar" aria-label="Andamento: desafio do dia" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
-                        <div class="badges-progress__fill"></div>
-                    </div>
-                </div>
-                <div class="challenge" id="challenge-weekly">
-                    <p class="challenge__label">Meta da semana</p>
-                    <p class="challenge__text"></p>
-                    <p class="challenge__status"></p>
-                    <div class="badges-progress__track" role="progressbar" aria-label="Andamento: meta da semana" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
-                        <div class="badges-progress__fill"></div>
-                    </div>
-                </div>
-            </div>
 
-
-            <h3 class="subsection-title">
-                <svg class="ph icon icon-20 text-gold" data-icon="trophy" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M200,48v63.1c0,39.7-31.75,72.6-71.45,72.9A72,72,0,0,1,56,112V48Z" opacity="0.2"/><path d="M232,64H208V48a8,8,0,0,0-8-8H56a8,8,0,0,0-8,8V64H24A16,16,0,0,0,8,80V96a40,40,0,0,0,40,40h3.65A80.13,80.13,0,0,0,120,191.61V216H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16H136V191.58c31.94-3.23,58.44-25.64,68.08-55.58H208a40,40,0,0,0,40-40V80A16,16,0,0,0,232,64ZM48,120A24,24,0,0,1,24,96V80H48v32q0,4,.39,8Zm144-8.9c0,35.52-29,64.64-64,64.9a64,64,0,0,1-64-64V56H192ZM232,96a24,24,0,0,1-24,24h-.5a81.81,81.81,0,0,0,.5-8.9V80h24Z"/></svg>
-                Conquistas Desbloqueadas
-            </h3>
-            <div class="badges-progress">
-                <p id="badges-progress-label" class="badges-progress__label"></p>
-                <div class="badges-progress__track" role="progressbar" id="badges-progress-bar" aria-labelledby="badges-progress-label" aria-valuemin="0">
-                    <div class="badges-progress__fill" id="badges-progress-fill"></div>
-                </div>
-            </div>
-            <div id="badges-container" class="badge-grid"></div>
-
-            <!-- Minhas plataformas -->
-            <div class="profile-section">
-                <h3 class="subsection-title">Minhas plataformas</h3>
-                <p class="section-note">Marque o que você assina para filtrar os sorteios só por esses streamings. Com conta, acompanha você em outros aparelhos.</p>
-                <div id="my-providers" class="provider-choices"></div>
-                <details id="more-providers" class="more-providers" hidden>
-                    <summary>Ver todas as plataformas</summary>
-                    <label for="provider-search" class="field-label">Buscar plataforma</label>
-                    <input type="search" id="provider-search" class="input-dark" placeholder="Ex: Pluto TV" autocomplete="off" data-input="filterProviders">
-                    <div id="all-providers" class="provider-choices"></div>
-                    <p id="providers-empty" class="section-note" hidden>Nenhuma plataforma com esse nome.</p>
-                </details>
-            </div>
-
-            <!-- Seção Blacklist -->
-            <div class="profile-section">
-                <div class="row-between mb-16">
-                    <h3 class="subsection-title m-0">
-                        <svg class="ph icon icon-18 text-tertiary" data-icon="prohibit" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z" opacity="0.2"/><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm88,104a87.56,87.56,0,0,1-20.41,56.28L71.72,60.4A88,88,0,0,1,216,128ZM40,128A87.56,87.56,0,0,1,60.41,71.72L184.28,195.6A88,88,0,0,1,40,128Z"/></svg>
-                        Títulos Ignorados
-                    </h3>
-                    <button id="btn-clear-blacklist" class="btn-clear-small is-hidden" data-action="limparBlacklist">
-                        Limpar tudo
-                    </button>
-                </div>
-                <p class="section-note">
-                    Estes títulos nunca serão sugeridos nos sorteios
-                </p>
-                <div id="blacklist-container" class="blacklist-container"></div>
-            </div>
-
-            <!-- Seção Alterar Senha -->
-            <div class="profile-section" id="change-password-section">
-                <h3 class="subsection-title">
-                    <svg class="ph icon icon-18 text-tertiary" data-icon="lock-key" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M208,88H48a8,8,0,0,0-8,8V208a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V96A8,8,0,0,0,208,88Zm-80,72a20,20,0,1,1,20-20A20,20,0,0,1,128,160Z" opacity="0.2"/><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Zm-80-96a28,28,0,0,0-8,54.83V184a8,8,0,0,0,16,0V166.83A28,28,0,0,0,128,112Zm0,40a12,12,0,1,1,12-12A12,12,0,0,1,128,152Z"/></svg>
-                    Alterar Senha
-                </h3>
-                <label for="new-password" class="field-label">Nova senha</label>
-                <input type="password" id="new-password" name="new-password" class="input-dark mb-12"
-                      
-                       placeholder="Mínimo 6 caracteres" autocomplete="new-password" aria-describedby="new-password-hint">
-                <p id="new-password-hint" class="sr-only">A senha precisa ter pelo menos 6 caracteres.</p>
-                <label for="confirm-new-password" class="field-label">Confirmar nova senha</label>
-                <input type="password" id="confirm-new-password" name="confirm-new-password" class="input-dark mb-12"
-                      
-                       placeholder="Digite a nova senha novamente" autocomplete="new-password">
-                <button class="btn-outline row-center w-full" data-action="alterarSenha">
-                    <svg class="ph icon icon-16" data-icon="lock-key" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M128,112a28,28,0,0,0-8,54.83V184a8,8,0,0,0,16,0V166.83A28,28,0,0,0,128,112Zm0,40a12,12,0,1,1,12-12A12,12,0,0,1,128,152Zm80-72H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Z"/></svg>
-                    Alterar Senha
-                </button>
-            </div>
-
-            <div class="grid-two mt-24">
-                <button class="btn-main row-center" data-action="salvarPerfil">
-                    <svg class="ph icon icon-16" data-icon="floppy-disk" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M219.31,72,184,36.69A15.86,15.86,0,0,0,172.69,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V83.31A15.86,15.86,0,0,0,219.31,72ZM168,208H88V152h80Zm40,0H184V152a16,16,0,0,0-16-16H88a16,16,0,0,0-16,16v56H48V48H172.69L208,83.31ZM160,72a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h56A8,8,0,0,1,160,72Z"/></svg>
-                    Salvar
-                </button>
-                <button class="btn-outline" data-action="closeModal" data-arg="modal-profile">Fechar</button>
-            </div>
-            <!-- Sair fica no perfil (antes era um botão no topo, ao lado de Amigos e Ajuda) -->
-            <button type="button" class="logout-btn" id="logout-btn" data-action="logout">Sair</button>
-
-            <!-- Seção Deletar Conta -->
-            <div class="profile-section profile-section--far" id="delete-account-section">
-                <details class="danger-zone">
-                    <summary class="danger-zone__summary">
-                        <svg class="ph icon icon-16" data-icon="warning" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M215.46,216H40.54C27.92,216,20,202.79,26.13,192.09L113.59,40.22c6.3-11,22.52-11,28.82,0l87.46,151.87C236,202.79,228.08,216,215.46,216Z" opacity="0.2"/><path d="M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM222.93,203.8a8.5,8.5,0,0,1-7.48,4.2H40.55a8.5,8.5,0,0,1-7.48-4.2,7.59,7.59,0,0,1,0-7.72L120.52,44.21a8.75,8.75,0,0,1,15,0l87.45,151.87A7.59,7.59,0,0,1,222.93,203.8ZM120,144V104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,180Z"/></svg>
-                        Zona de Perigo
-                    </summary>
-                    <div class="danger-box">
-                        <p class="danger-box__text">
-                            Esta ação é <strong>irreversível</strong>. Todos os seus dados serão apagados permanentemente:
-                            watchlist, histórico, conquistas e preferências.
-                        </p>
-                        <button class="btn-danger row-center" data-action="deletarConta">
-                            <svg class="ph icon icon-16" data-icon="trash" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z"/></svg>
-                            Deletar Minha Conta
+                <!-- Seção Blacklist -->
+                <div class="profile-section">
+                    <div class="row-between mb-16">
+                        <h3 class="subsection-title m-0">Títulos ignorados</h3>
+                        <button id="btn-clear-blacklist" class="btn-clear-small is-hidden" data-action="limparBlacklist">
+                            Limpar tudo
                         </button>
                     </div>
-                </details>
+                    <p class="section-note">
+                        Estes títulos nunca serão sugeridos nos sorteios
+                    </p>
+                    <div id="blacklist-container" class="blacklist-container"></div>
+                </div>
+
+                <!-- Seção Alterar Senha -->
+                <div class="profile-section" id="change-password-section">
+                    <h3 class="subsection-title">Senha</h3>
+                    <label for="new-password" class="field-label">Nova senha</label>
+                    <input type="password" id="new-password" name="new-password" class="input-dark mb-12"
+
+                           placeholder="Mínimo 6 caracteres" autocomplete="new-password" aria-describedby="new-password-hint">
+                    <p id="new-password-hint" class="sr-only">A senha precisa ter pelo menos 6 caracteres.</p>
+                    <label for="confirm-new-password" class="field-label">Confirmar nova senha</label>
+                    <input type="password" id="confirm-new-password" name="confirm-new-password" class="input-dark mb-12"
+
+                           placeholder="Digite a nova senha novamente" autocomplete="new-password">
+                    <button class="btn-outline row-center w-full" data-action="alterarSenha">
+                        Alterar senha
+                    </button>
+                </div>
+
+                <!-- Conta: sair e deletar -->
+                <div class="profile-section" id="delete-account-section">
+                    <h3 class="subsection-title">Conta</h3>
+                    <button type="button" class="logout-btn" id="logout-btn" data-action="logout">Sair</button>
+                    <details class="danger-zone">
+                        <summary class="danger-zone__summary">
+                            <svg class="ph icon icon-16" data-icon="warning" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M215.46,216H40.54C27.92,216,20,202.79,26.13,192.09L113.59,40.22c6.3-11,22.52-11,28.82,0l87.46,151.87C236,202.79,228.08,216,215.46,216Z" opacity="0.2"/><path d="M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM222.93,203.8a8.5,8.5,0,0,1-7.48,4.2H40.55a8.5,8.5,0,0,1-7.48-4.2,7.59,7.59,0,0,1,0-7.72L120.52,44.21a8.75,8.75,0,0,1,15,0l87.45,151.87A7.59,7.59,0,0,1,222.93,203.8ZM120,144V104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,180Z"/></svg>
+                            Zona de Perigo
+                        </summary>
+                        <div class="danger-box">
+                            <p class="danger-box__text">
+                                Esta ação é <strong>irreversível</strong>. Todos os seus dados serão apagados permanentemente:
+                                watchlist, histórico, conquistas e preferências.
+                            </p>
+                            <button class="btn-danger row-center" data-action="deletarConta">
+                                <svg class="ph icon icon-16" data-icon="trash" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z"/></svg>
+                                Deletar Minha Conta
+                            </button>
+                        </div>
+                    </details>
+                </div>
+            </div>
+            <div class="sheet-foot">
+                <button type="button" class="btn-outline" data-action="closeModal" data-arg="modal-profile">Fechar</button>
             </div>
         </div>
     </div>
@@ -1297,13 +1292,12 @@
             </details>
 
             <details class="help__topic" id="guia-perfil">
-                <summary><span class="ph-slot" data-ph="dna" data-weight="duotone" aria-hidden="true"></span> Perfil, DNA e conquistas</summary>
-                <p>Toque no seu nome, lá em cima:</p>
+                <summary><span class="ph-slot" data-ph="dna" data-weight="duotone" aria-hidden="true"></span> Perfil e conquistas</summary>
+                <p>Toque no seu nome, lá em cima. O perfil tem três abas:</p>
                 <ul>
-                    <li><strong>Seu DNA</strong>: os gêneros que você mais assiste, horas assistidas e ator mais visto.</li>
-                    <li><strong>Sequência e nível</strong>: volte todo dia para não perder a sequência.</li>
-                    <li><strong>Desafio do dia</strong>, <strong>meta da semana</strong> e <strong>conquistas</strong>.</li>
-                    <li><strong>Minhas plataformas</strong>: marque os streamings que você assina.</li>
+                    <li><strong>Gosto</strong>: o ingresso do seu gosto, os gêneros que você mais assiste, horas e ator mais visto.</li>
+                    <li><strong>Progresso</strong>: nível, sequência de dias, desafio do dia, meta da semana e conquistas. Toque numa medalha para ver o que ela pede.</li>
+                    <li><strong>Ajustes</strong>: seu nome, as plataformas que você assina, títulos ignorados e senha.</li>
                 </ul>
             </details>
 

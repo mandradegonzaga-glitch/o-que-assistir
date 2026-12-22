@@ -59,6 +59,9 @@ Direção decidida nas varreduras do Dribbble (2026-11-06 a 08) e nas etapas 1 a
 - **Pé preso (`.sheet-foot`, 2026-12-21):** janela comprida deixa "Fechar" e a ação principal sempre à vista. Com janela aberta, o aviso vai para o alto.
 - **Pessoas em círculos (2026-12-21, ref. Reelmark e Weto):** 60px, inicial e nome embaixo; no celular a fileira rola de lado com o próximo cortado na borda, no computador quebra linha. Um toque faz a ação; enviado = selo verde de certo.
 - **Perfil do amigo (2026-12-21):** fundo com a cor de um título em comum, ingresso dos dois (nome de cada lado do picote, porcentagem no meio, que sobe uma vez), gêneros lado a lado (você na cor do tipo, o amigo em cinza) e abas de texto Em comum · Já viu · Quer ver. Um título aparece numa aba só.
+- **Perfil (2026-12-21):** inicial, nome e uma linha de resumo; abas de texto Gosto · Progresso · Ajustes (as mesmas do perfil do amigo). Formulário só em Ajustes. Contador zerado não aparece.
+- **Medalhas (2026-12-21):** disco de 56px com um anel que enche conforme o andamento; completo, anel e ícone ganham a cor da conquista. Sem brilho nem degradê. Tocar abre a explicação embaixo da linha. Entram uma a uma na primeira vez que aparecem desde que o app abriu.
+- **Barras:** com trilho quando medem até um fim (nível, desafio); sem trilho quando só comparam (seus gêneros).
 - **Lista por link (2026-12-21):** os pôsteres abrem em leque e se acomodam na grade (1 s, uma vez), 5 por linha no computador e 3 no celular.
 - Esqueletos no formato exato da tela que vai chegar.
 - Foco visível em todo elemento interativo (`:focus-visible`), sem atraso.

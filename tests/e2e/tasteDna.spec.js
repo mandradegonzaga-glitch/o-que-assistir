@@ -1,9 +1,4 @@
-import { test, expect, enterAsGuest, modal, openApp, guestReady, showTop10 } from './support/app.js';
-
-const openProfile = async page => {
-  await page.locator('.user-pill').click();
-  await expect(page.locator('#modal-profile')).toBeVisible();
-};
+import { test, expect, enterAsGuest, modal, openApp, guestReady, showTop10, openProfile } from './support/app.js';
 
 // Histórico do convidado já gravado no aparelho, antes de o app abrir
 const seedHistory = (page, history) => page.addInitScript(list => {
@@ -32,7 +27,7 @@ test.describe('DNA do usuário', () => {
   test('sem títulos vistos, convida a marcar', async ({ page }) => {
     await enterAsGuest(page);
     await openProfile(page);
-    await expect(page.locator('#dna-summary')).toHaveText('Marque títulos como assistidos para descobrir o seu DNA.');
+    await expect(page.locator('#dna-summary')).toHaveText('Marque títulos como assistidos para descobrir o seu gosto.');
     await expect(page.locator('#dna-genres li')).toHaveCount(0);
     await expect(page.locator('#dna-months-wrap')).toBeHidden();
   });
@@ -43,7 +38,7 @@ test.describe('DNA do usuário', () => {
     await openProfile(page);
 
     // Terror 3, Comédia/Ação/Aventura 1/3 cada, Drama/Romance 1/2 cada → 60, 10, 10, 7, 7, Outros 6
-    await expect(page.locator('#dna-summary')).toHaveText('Você é 60% Terror, 10% Drama, 10% Romance, 7% Ação e 7% Aventura.');
+    await expect(page.locator('#dna-summary')).toBeHidden(); // os gêneros já dizem
     await expect(page.locator('#dna-note')).toBeHidden();
     const rows = page.locator('#dna-genres li');
     await expect(rows).toHaveCount(6);
@@ -52,13 +47,14 @@ test.describe('DNA do usuário', () => {
     // Outros (Comédia 1/3, 6%): sem barra, com o nome do que entrou nele
     await expect(rows.last()).toHaveText('Outros6%Comédia');
     await expect(rows.last().locator('.dna__genre-track')).toHaveCount(0);
-    await expect(rows.first().locator('.dna__genre-fill')).toHaveAttribute('style', /width: 60%/);
+    await expect(rows.first().locator('.dna__genre-fill')).toHaveAttribute('style', /width: 100%/); // o mais forte enche a barra
 
     const facts = page.locator('#dna-facts');
     await expect(facts).toContainText('Filmes3');
     await expect(facts).toContainText('Séries1');
     await expect(facts).toContainText('Doramas1');
-    await expect(facts).toContainText('Década favoritaAnos 80');
+    await expect(facts).not.toContainText('Animes'); // zero não aparece
+    await expect(facts).not.toContainText('Década'); // já está no ingresso
 
     const months = page.locator('#dna-months li');
     await expect(months).toHaveCount(6);
@@ -66,7 +62,7 @@ test.describe('DNA do usuário', () => {
     await expect(months.nth(4)).toHaveAttribute('aria-label', 'out: 1 título');
     await expect(months.nth(3)).toHaveAttribute('aria-label', 'set: nenhum título');
     await expect(months.nth(3).locator('.dna__month-fill')).toHaveClass(/is-empty/);
-    await expect(page.locator('#stats-count')).toHaveText('5');
+    await expect(page.locator('#profile-summary')).toHaveText('5 vistos, nível Calouro');
   });
 
   test('marcar como visto atualiza o DNA ao abrir o perfil de novo', async ({ page }) => {
@@ -77,8 +73,8 @@ test.describe('DNA do usuário', () => {
     await page.locator('#btn-visto').click();
     await page.keyboard.press('Escape');
     await openProfile(page);
-    await expect(page.locator('#dna-summary')).toHaveText('Você é 100% Drama.');
-    await expect(page.locator('#dna-note')).toHaveText('Seu DNA ainda está se formando: ele usa 1 título até agora.');
+    await expect(page.locator('#dna-genres li')).toHaveText('Drama100%');
+    await expect(page.locator('#dna-note')).toHaveText('Seu gosto ainda está se formando: ele usa 1 título até agora.');
     await expect(page.locator('#dna-months li').last()).toHaveAttribute('aria-label', 'nov: 1 título');
   });
 
@@ -88,12 +84,12 @@ test.describe('DNA do usuário', () => {
     await enterAsGuest(page);
     await openProfile(page);
     await expect(page.locator('#dna-genres li')).toHaveCount(6);
-    const overflow = await page.locator('#dna').evaluate(el => el.scrollWidth - el.clientWidth);
+    const overflow = await page.locator('#profile-panel-taste').evaluate(el => el.scrollWidth - el.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
     const facts = await page.locator('.dna__fact').evaluateAll(els => els.map(e => e.getBoundingClientRect().width));
     facts.forEach(w => expect(w).toBeGreaterThan(80));
     await expect(page.locator('#dna-life')).toContainText('Atriz Teste');
-    expect(await page.locator('#dna').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+    expect(await page.locator('#profile-panel-taste').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
   });
 });
 
@@ -111,7 +107,7 @@ test.describe('horas assistidas e ator mais visto', () => {
 
     // 3 filmes × 120 min + série e dorama inteiros (3 episódios × 45 min cada) = 630 min ≈ 11 h
     const life = page.locator('#dna-life');
-    await expect(life).toContainText('Horas assistidas11 haprox., pela duração no TMDB');
+    await expect(life).toContainText('Horas assistidas11 haprox., pelo TMDB');
     await expect(life).toContainText('Ator mais vistoAtriz Testeem 5 títulos');
     await expect(life).not.toHaveAttribute('aria-busy');
 
@@ -141,7 +137,7 @@ test.describe('horas assistidas e ator mais visto', () => {
     await expect(life).toContainText('Horas assistidas—Sem conexão com o TMDB');
     await expect(life).toContainText('Ator mais visto—Sem conexão com o TMDB');
     // O resto do DNA continua
-    await expect(page.locator('#dna-summary')).toContainText('60% Terror');
+    await expect(page.locator('#dna-genres li').first()).toHaveText('Terror60%');
   });
 
   test('com um título só, ninguém repetiu ainda', async ({ page }) => {
@@ -172,6 +168,7 @@ test.describe('horas assistidas e ator mais visto', () => {
       await expect(page.locator('#dna-life')).toContainText('Horas assistidas4 h');
       expect(await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('title_facts'))).sort())).toEqual(['movie:11', 'tv:20']);
 
+      await page.getByRole('tab', { name: 'Ajustes' }).click();
       await page.locator('#logout-btn').click(); // o "Sair" fica no perfil
       await page.locator('#confirm-ok').click();
       await guestReady(page); // sair volta ao convidado
@@ -210,7 +207,7 @@ test.describe('cartão "Seu gosto"', () => {
   test('sem nada visto, o cartão não aparece (fica o convite do DNA)', async ({ page }) => {
     await enterAsGuest(page);
     await openProfile(page);
-    await expect(page.locator('#dna-summary')).toHaveText('Marque títulos como assistidos para descobrir o seu DNA.');
+    await expect(page.locator('#dna-summary')).toHaveText('Marque títulos como assistidos para descobrir o seu gosto.');
     // o elemento existe e está escondido (toBeHidden sozinho passaria sem o elemento)
     await expect(page.locator('#taste-ticket')).toHaveAttribute('hidden', '');
   });

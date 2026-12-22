@@ -1,7 +1,6 @@
 import { describe, it, expect } from '@jest/globals';
 import {
-  computeBadgeStatuses, BADGE_DEFINITIONS, isNightOwlWatch, badgeProgress
-} from '../../src/domain/badges.js';
+  computeBadgeStatuses, BADGE_DEFINITIONS, isNightOwlWatch, badgeProgress, nearestBadges } from '../../src/domain/badges.js';
 
 // Ganhou a conquista? Pelo mesmo cálculo que o perfil usa
 const isBadgeEarned = (name, ...args) => computeBadgeStatuses(...args).find(s => s.badge.name === name).unlocked;
@@ -207,5 +206,18 @@ describe('isNightOwlWatch', () => {
     expect(isNightOwlWatch({})).toBe(false);
     expect(isNightOwlWatch(null)).toBe(false);
     expect(isNightOwlWatch({ watchedAt: 'not-a-date' })).toBe(false);
+  });
+});
+
+describe('nearestBadges', () => {
+  const status = (name, current, goal) => ({ badge: { name }, unlocked: current >= goal, current, goal });
+
+  it('puts the closest to unlock first and leaves out the unlocked ones', () => {
+    const list = [status('meio', 5, 10), status('pronta', 3, 3), status('quase', 9, 10), status('longe', 1, 100)];
+    expect(nearestBadges(list, 2).map(s => s.badge.name)).toEqual(['quase', 'meio']);
+  });
+
+  it('with nothing done yet, suggests the smallest goals', () => {
+    expect(nearestBadges([status('cem', 0, 100), status('uma', 0, 1)]).map(s => s.badge.name)).toEqual(['uma', 'cem']);
   });
 });

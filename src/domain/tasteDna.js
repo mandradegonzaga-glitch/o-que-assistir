@@ -122,14 +122,6 @@ export function monthlyActivity(history, now = new Date(), months = DNA_MONTHS) 
   return slots.map(({ year, month, label, count }) => ({ key: `${year}-${String(month + 1).padStart(2, '0')}`, label, count }));
 }
 
-// "40% Terror, 30% Comédia e 30% Ação" (sem "Outros")
-export function dnaSentence(genres) {
-  const parts = (genres || []).filter(g => g.id !== 'other' && g.percent > 0).map(g => `${g.percent}% ${g.name}`);
-  if (parts.length === 0) return '';
-  if (parts.length === 1) return parts[0];
-  return `${parts.slice(0, -1).join(', ')} e ${parts[parts.length - 1]}`;
-}
-
 export function computeTasteDna(history, now = new Date()) {
   const list = Array.isArray(history) ? history : [];
   const dna = genreDna(list);
@@ -137,7 +129,6 @@ export function computeTasteDna(history, now = new Date()) {
     total: list.length,
     genreTitles: dna.titles,
     genres: dna.genres,
-    sentence: dnaSentence(dna.genres),
     forming: dna.titles < DNA_STABLE_TITLES,
     types: typeSplit(list),
     decade: favoriteDecade(list),

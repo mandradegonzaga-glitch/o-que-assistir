@@ -1,4 +1,4 @@
-import { test, expect, enterAsGuest, openApp, modal } from './support/app.js';
+import { test, expect, enterAsGuest, openApp, modal, openProfile } from './support/app.js';
 
 const BIA = { friendship_id: 'f1', other_id: 'u2', username: 'bia', display_name: 'Bia', status: 'accepted', direction: 'sent' };
 const seed = (page, data) => page.addInitScript(value => {
@@ -450,11 +450,11 @@ test.describe('conquistas sociais', () => {
 
     test('o perfil mostra a categoria Social', async ({ page }) => {
       await openApp(page);
-      await page.locator('#user-display').click();
+      await openProfile(page, 'Progresso');
       await expect(page.locator('.badge-category', { hasText: 'Social' })).toBeVisible();
-      await expect(page.locator('#badges-container .badge-item')).toHaveCount(26);
+      await expect(page.locator('#badges-container .medal')).toHaveCount(26);
       // O estado não depende só da cor
-      await expect(page.locator('#badges-container .badge-item:not(.unlocked) h4').first()).toContainText('bloqueada');
+      await expect(page.locator('#badges-container .medal:not(.unlocked)').first()).toContainText('bloqueada');
     });
   });
 });

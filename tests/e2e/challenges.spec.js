@@ -1,4 +1,4 @@
-import { test, expect, enterAsGuest, openApp, modal, showTop10 } from './support/app.js';
+import { test, expect, enterAsGuest, openApp, modal, showTop10, openProfile } from './support/app.js';
 import { dailyChallengeFor } from '../../src/domain/challenges.js';
 
 // Primeiro dia (a partir de 02/11/2026) cujo desafio é o pedido; meio-dia no horário local
@@ -18,18 +18,13 @@ const openTitle = async (page, index) => {
   await expect(modal(page)).toBeVisible();
 };
 
-const openProfile = async page => {
-  await page.locator('.user-pill').click();
-  await expect(page.locator('#modal-profile')).toBeVisible();
-};
-
 test.describe('desafio do dia e meta da semana', () => {
   test('convidado vê o desafio ao entrar e ganha XP ao cumprir', async ({ page }) => {
     await page.clock.setFixedTime(dayWith('save2', true));
     await enterAsGuest(page);
     await expect(page.locator('#toast')).toContainText('Desafio de hoje: Salve 2 títulos em Quero Assistir');
 
-    await openProfile(page);
+    await openProfile(page, 'Progresso');
     const daily = page.locator('#challenge-daily');
     await expect(daily.locator('.challenge__text')).toHaveText('Salve 2 títulos em Quero Assistir');
     await expect(daily.locator('.challenge__status')).toHaveText('0 de 2 · vale 25 XP');
@@ -54,7 +49,7 @@ test.describe('desafio do dia e meta da semana', () => {
     expect(saved.challenges).toMatchObject({ dailyId: 'save2', daily: 2 });
 
     await page.keyboard.press('Escape');
-    await openProfile(page);
+    await openProfile(page, 'Progresso');
     await expect(daily).toHaveClass(/done/);
     await expect(daily.locator('.challenge__status')).toHaveText('Concluído · +25 XP');
     await expect(page.locator('#xp-log')).toContainText('+25 XP · Desafio do dia');
@@ -75,7 +70,7 @@ test.describe('desafio do dia e meta da semana', () => {
     await page.locator('#btn-visto').click();
     await expect(page.locator('#achievement-name')).toHaveText('Iniciante');
     await page.keyboard.press('Escape');
-    await openProfile(page);
+    await openProfile(page, 'Progresso');
     await expect(page.locator('#challenge-weekly .challenge__status')).toHaveText('1 de 3 · vale 50 XP');
     await expect(page.locator('#challenge-daily .challenge__status')).toHaveText('0 de 1 · vale 25 XP');
   });

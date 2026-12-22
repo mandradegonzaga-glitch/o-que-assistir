@@ -20,7 +20,9 @@
 
 ## Para retomar
 
-**2026-12-21 (etapa 7, a parte social; só local):** T001-167 / D001-076. Amigos, perfil do amigo, Compartilhar e lista por link. Falta o usuário conferir no navegador e no celular. Próximo: etapa 8 (perfil e progresso), depois a 9. Ideia guardada: mural "Bia acabou de ver" (pede banco e decisão de privacidade).
+**2026-12-21 (etapa 8, perfil e progresso; só local):** T001-168 / D001-077. Falta o usuário conferir no navegador e no celular. Próximo: etapa 9 (Match antes de votar, entrar/criar conta/recuperar senha, "Como usar").
+
+**2026-12-21 (etapa 7, a parte social; no GitHub em 22d731b):** T001-167 / D001-076. Amigos, perfil do amigo, Compartilhar e lista por link. Falta o usuário conferir no navegador e no celular. Próximo: etapa 8 (perfil e progresso), depois a 9. Ideia guardada: mural "Bia acabou de ver" (pede banco e decisão de privacidade).
 
 **2026-12-21 (etapa 6 parte 2, commitada, só local):** branch enviada ao GitHub em 4f428a1 (autorizado). T001-166 / D001-075 feitos: chave e duelo da Cine-batalha, eclipse na Sessão às escuras, carta no Surpreenda-me. Conferido com dados reais e prints: sinopse não cobre mais a dupla nova com o mouse parado, e tudo cabe em 720 px. Próximo: etapa 7 (social), 8 e 9.
 

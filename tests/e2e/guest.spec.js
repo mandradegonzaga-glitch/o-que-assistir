@@ -1,4 +1,4 @@
-import { test, expect, enterAsGuest, modal, openLibrary, openLibraryTab, showTop10, guestReady } from './support/app.js';
+import { test, expect, enterAsGuest, modal, openLibrary, openLibraryTab, showTop10, guestReady, openProfile } from './support/app.js';
 
 const openFirst = async page => {
   await showTop10(page);
@@ -84,14 +84,14 @@ test.describe('convidado', () => {
 
   test('ganha sequência e XP, sem repetir no mesmo dia', async ({ page }) => {
     await enterAsGuest(page);
-    await page.locator('.user-pill').click();
-    await expect(page.locator('#streak-current')).toHaveText('1 dia');
-    await expect(page.locator('#level-xp')).toContainText('5 XP');
+    await openProfile(page, 'Progresso');
+    await expect(page.locator('#streak-current')).toHaveText('1 dia seguido');
+    await expect(page.locator('#level-xp')).toHaveText('5 de 100 XP para Aprendiz');
 
     await page.reload();
     await guestReady(page);
-    await page.locator('.user-pill').click();
-    await expect(page.locator('#level-xp')).toContainText('5 XP');
+    await openProfile(page, 'Progresso');
+    await expect(page.locator('#level-xp')).toHaveText('5 de 100 XP para Aprendiz');
   });
 
   test('sequência continua de um dia para o outro', async ({ page }) => {
@@ -103,11 +103,13 @@ test.describe('convidado', () => {
     });
     await enterAsGuest(page);
     await expect(page.locator('#achievement')).toBeVisible();
-    await page.locator('.user-pill').click();
-    await expect(page.locator('#streak-current')).toHaveText('7 dias');
+    await openProfile(page, 'Progresso');
+    await expect(page.locator('#streak-current')).toHaveText('7 dias seguidos');
+    await expect(page.locator('#profile-summary')).toHaveText('7 dias seguidos, nível Aprendiz');
+    await expect(page.locator('.streak__day[aria-current]')).toHaveClass(/is-visited/);
     await expect(page.locator('#level-name')).toHaveText('Aprendiz');
-    await expect(page.locator('.badge-item.unlocked h4', { hasText: 'Foguinho' })).toBeVisible();
-    await expect(page.locator('#badges-progress-label')).toHaveText('1 de 26 conquistas');
+    await expect(page.locator('.medal.unlocked', { hasText: 'Foguinho' })).toBeVisible();
+    await expect(page.locator('#badges-progress-label')).toHaveText('1 de 26');
   });
 
   test('conquista bloqueada mostra quanto falta', async ({ page }) => {
@@ -118,20 +120,31 @@ test.describe('convidado', () => {
       if (!localStorage.getItem('guest_progress')) localStorage.setItem('guest_progress', JSON.stringify({ xp: 97, streak: 6, bestStreak: 6, lastVisit: day, log: [] }));
     });
     await enterAsGuest(page);
-    await page.locator('.user-pill').click();
-    const badge = name => page.locator('.badge-item').filter({ has: page.locator('h4', { hasText: name }) });
+    await openProfile(page, 'Progresso');
+    const medal = name => page.locator('#badges-container').getByRole('button', { name });
+    const detail = page.locator('#badges-container .medal-detail:visible');
 
-    // Sequência de 7 dias: Constante (30) mostra 7 de 30 e a barra em 23%
-    await expect(badge('Constante').locator('.badge-count')).toHaveText('7 de 30');
-    const width = await badge('Constante').locator('.badge-meter__fill').evaluate(el => el.style.width);
-    expect(parseFloat(width)).toBeCloseTo(23.33, 1);
-    await expect(badge('Constante').locator('.badge-meter')).toHaveAttribute('aria-hidden', 'true');
-    await expect(badge('Cinéfilo').locator('.badge-count')).toHaveText('0 de 10');
+    // Sequência de 7 dias: Constante (30) está em 7 de 30, no anel e na explicação
+    await medal('Constante').click();
+    await expect(medal('Constante')).toHaveAttribute('aria-expanded', 'true');
+    await expect(detail).toHaveText(/30 dias seguidos no app\s*7 de 30/);
+    expect(await medal('Constante').locator('.medal__disc').evaluate(el => Number(el.style.getPropertyValue('--done')))).toBeCloseTo(7 / 30);
+    // A explicação abre embaixo da linha da medalha, sem empurrar as vizinhas
+    const [medalBox, detailBox, nextBox] = [await medal('Constante').boundingBox(), await detail.boundingBox(), await medal('Foguinho').boundingBox()];
+    expect(detailBox.y).toBeGreaterThanOrEqual(medalBox.y + medalBox.height);
+    expect(nextBox.y).toBeLessThan(detailBox.y);
 
-    // Desbloqueada e "fez ou não fez" não mostram contagem
-    await expect(badge('Foguinho').locator('.badge-count')).toHaveCount(0);
-    await expect(badge('Iniciante').locator('.badge-count')).toHaveCount(0);
-    await expect(badge('Madrugador').locator('.badge-meter')).toHaveCount(0);
+    // Uma por vez; tocar de novo fecha
+    await medal('Foguinho').click();
+    await expect(detail).toHaveText(/Desbloqueada/);
+    await medal('Madrugador').click(); // "fez ou não fez" não mostra contagem
+    await expect(detail).toHaveText(/Ainda não desbloqueada/);
+    await medal('Madrugador').click();
+    await expect(detail).toHaveCount(0);
+
+    // Mais perto de sair: a que tem mais andamento vem primeiro
+    await expect(page.locator('#badges-nearest li')).toHaveCount(3);
+    await expect(page.locator('#badges-nearest li').first()).toContainText('Constante');
   });
 });
 
@@ -190,7 +203,7 @@ test.describe('de convidado para conta', () => {
   test('plataformas e progresso ficam na conta', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('#user-display')).toHaveText('Pessoa Teste');
-    await page.locator('.user-pill').click();
+    await openProfile(page, 'Ajustes');
     await page.locator('#my-providers label', { hasText: 'Netflix' }).locator('input').check();
     await expect.poll(() => page.evaluate(() => window.__db.user_metadata?.my_providers)).toEqual(['8']);
     await expect.poll(() => page.evaluate(() => window.__db.user_metadata?.progress?.streak)).toBe(1);

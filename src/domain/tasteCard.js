@@ -12,6 +12,8 @@ export function tasteCard(history, { name }) {
   const genres = dna.genres.filter(g => g.id !== 'other');
   const lit = new Set(genres.map(g => g.id));
   const favorite = genres[0] || null;
+  // Os da pessoa primeiro: o favorito nem sempre está entre os principais do app
+  const pillIds = [...lit, ...MAIN_GENRE_IDS.filter(id => !lit.has(id))].slice(0, MAIN_GENRE_IDS.length);
   return {
     title: name ? `O gosto de ${name}` : 'Seu gosto',
     empty: dna.total === 0,
@@ -20,7 +22,7 @@ export function tasteCard(history, { name }) {
       { label: 'Década', value: dna.decade ? decadeLabel(dna.decade.decade) : '—' },
       { label: 'Títulos', value: formatCount(dna.total) },
     ],
-    pills: MAIN_GENRE_IDS.map(id => ({ id, name: GENRE_NAMES[id], lit: lit.has(id) })),
+    pills: pillIds.map(id => ({ id, name: GENRE_NAMES[id], lit: lit.has(id) })),
     matchGenre: favorite?.id ?? null,
   };
 }

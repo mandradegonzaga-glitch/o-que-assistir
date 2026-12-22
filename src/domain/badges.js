@@ -68,3 +68,10 @@ export function computeBadgeStatuses(history, rouletteWins, progress) {
     return { badge, unlocked: current >= goal, current, goal, counted };
   });
 }
+
+// As bloqueadas mais perto de sair; no empate, as de meta menor
+export function nearestBadges(statuses, limit = 3) {
+  return statuses.filter(s => !s.unlocked)
+    .sort((a, b) => b.current / b.goal - a.current / a.goal || a.goal - b.goal)
+    .slice(0, limit);
+}

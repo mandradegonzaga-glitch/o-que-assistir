@@ -58,7 +58,7 @@ function addProviderOption(value, label) {
 
 // "Escolher minhas plataformas" no filtro: o filtro fica como estava (app/filters.js) e o perfil abre nelas
 on('providers:choose', () => {
-  abrirPerfil();
+  abrirPerfil('settings');
   document.getElementById('my-providers').closest('.profile-section').scrollIntoView({ block: 'start' });
 });
 

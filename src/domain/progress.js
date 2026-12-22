@@ -1,6 +1,6 @@
 // Sequência de dias e XP. Lógica pura: quem grava é src/app/progress.js.
 import { CHALLENGE_XP, normalizeChallenges } from './challenges.js';
-import { daysBetween, localDay } from '../utils/date.js';
+import { DAY_MS, dayNumber, daysBetween, localDay } from '../utils/date.js';
 
 export const XP_REWARDS = { open: 5, watched: 20, roulette: 10, match: 15, daily: CHALLENGE_XP.daily, weekly: CHALLENGE_XP.weekly };
 
@@ -66,13 +66,27 @@ export function applyDailyVisit(progress, today = localDay()) {
   return addXp({ ...progress, streak, bestStreak: Math.max(progress.bestStreak, streak), lastVisit: today }, 'open');
 }
 
+const WEEKDAYS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const SHOWN_DAYS = 7;
+
+// Os últimos 7 dias, hoje por último, com os da sequência marcados. (A semana de segunda a domingo
+// mostraria um dia só toda segunda-feira.) Só o tamanho da sequência é guardado: o que veio antes
+// dela não se sabe
+export function streakDays({ streak, lastVisit }, today = localDay()) {
+  const last = lastVisit ? dayNumber(lastVisit) : 0;
+  return Array.from({ length: SHOWN_DAYS }, (_, i) => {
+    const day = dayNumber(today) - (SHOWN_DAYS - 1 - i);
+    return { label: WEEKDAYS[new Date(day * DAY_MS).getUTCDay()], visited: day <= last && day > last - streak, today: i === SHOWN_DAYS - 1 };
+  });
+}
+
 export function getLevel(xp) {
   let index = 0;
   LEVELS.forEach((level, i) => { if (xp >= level.minXp) index = i; });
   const current = LEVELS[index];
   const next = LEVELS[index + 1] || null;
   const percent = next ? Math.floor(((xp - current.minXp) / (next.minXp - current.minXp)) * 100) : 100;
-  return { name: current.name, index, next, percent, missing: next ? next.minXp - xp : 0 };
+  return { name: current.name, index, next, percent, gained: xp - current.minXp, span: next ? next.minXp - current.minXp : 0 };
 }
 
 // Convidado que cria conta: o XP soma, o recorde e os contadores ficam com o maior,

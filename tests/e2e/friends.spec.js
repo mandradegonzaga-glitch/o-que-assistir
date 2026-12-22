@@ -73,7 +73,7 @@ test.describe('amigos com conta', () => {
     await expect(page.locator('#friend-handle')).toHaveText('@bia');
     await expect(page.locator('#friend-history .friend-title')).toHaveText(['Filme Um']);
     await expect(page.locator('#friend-summary')).toHaveText('1 visto, 1 para ver, 1 conquista');
-    await expect(page.locator('#friend-badges h4')).toHaveText(['Iniciante']);
+    await expect(page.locator('#friend-badges .medal__name')).toHaveText(['Iniciante']);
     // Pelo teclado, a seta troca de aba
     await page.getByRole('tab', { name: 'Já viu' }).focus();
     await page.keyboard.press('ArrowRight');

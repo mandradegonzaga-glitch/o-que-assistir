@@ -2,10 +2,11 @@
 // Convidado: neste aparelho.
 import { readAccountData, writeAccountData } from './accountData.js';
 import { applyChallengeEvent, currentChallenges } from '../domain/challenges.js';
-import { EMPTY_PROGRESS, XP_LABELS, addXp, applyDailyVisit, bumpSocial, getLevel, mergeProgress, normalizeProgress } from '../domain/progress.js';
+import { EMPTY_PROGRESS, XP_LABELS, addXp, applyDailyVisit, bumpSocial, getLevel, mergeProgress, normalizeProgress, streakDays } from '../domain/progress.js';
 import { getGuestProgress, saveGuestProgress } from './guestLibrary.js';
 import { isAccount, session } from '../state/appState.js';
 import { showAchievement, showToast } from '../ui/feedback.js';
+import { ph } from '../ui/phosphor.js';
 import { formatCount, joinMeta, pluralize } from '../utils/format.js';
 import { checkAllBadges } from './badges.js';
 import { localDay } from '../utils/date.js';
@@ -114,17 +115,27 @@ export function grantXp(action) {
   celebrateLevel(before);
 }
 
+function dayItem({ label, visited, today }) {
+  const item = document.createElement('li');
+  item.className = 'streak__day';
+  item.classList.toggle('is-visited', visited);
+  if (today) item.setAttribute('aria-current', 'date');
+  item.innerHTML = `<span class="streak__dot" aria-hidden="true">${visited ? ph('fire', { weight: 'duotone' }) : ''}</span>${label}${visited ? '<span class="sr-only">, com visita</span>' : ''}`;
+  return item;
+}
+
 export function renderProgress() {
   const { xp, streak, bestStreak, log } = session.progress;
   const level = getLevel(xp);
   const dayWord = n => pluralize(n, 'dia', 'dias');
 
-  document.getElementById('streak-current').textContent = `${formatCount(streak)} ${dayWord(streak)}`;
+  document.getElementById('streak-current').textContent = `${formatCount(streak)} ${dayWord(streak)} ${pluralize(streak, 'seguido', 'seguidos')}`;
+  document.getElementById('streak-days').replaceChildren(...streakDays(session.progress).map(dayItem));
   document.getElementById('streak-best').textContent = `Recorde: ${formatCount(bestStreak)} ${dayWord(bestStreak)}`;
   document.getElementById('level-name').textContent = level.name;
   document.getElementById('level-xp').textContent = level.next
-    ? `${formatCount(xp)} XP · faltam ${formatCount(level.missing)} para ${level.next.name}`
-    : `${formatCount(xp)} XP · nível máximo`;
+    ? `${formatCount(level.gained)} de ${formatCount(level.span)} XP para ${level.next.name}`
+    : `${formatCount(xp)} XP, nível máximo`;
 
   const bar = document.getElementById('level-bar');
   bar.setAttribute('aria-valuenow', level.percent);
@@ -136,7 +147,7 @@ export function renderProgress() {
     item.textContent = joinMeta([`+${amount} XP`, XP_LABELS[action] || action]);
     return item;
   }));
-  logBox.hidden = log.length === 0;
+  document.getElementById('xp-log-box').hidden = log.length === 0;
 
   renderChallenges();
 }
@@ -155,6 +166,6 @@ function renderChallenges() {
     const bar = box.querySelector('[role="progressbar"]');
     bar.setAttribute('aria-valuemax', c.goal);
     bar.setAttribute('aria-valuenow', c.count);
-    box.querySelector('.badges-progress__fill').style.width = `${(c.count / c.goal) * 100}%`;
+    box.querySelector('.progress-track__fill').style.width = `${(c.count / c.goal) * 100}%`;
   });
 }

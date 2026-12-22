@@ -1,4 +1,4 @@
-import { test, expect, openApp, modal, openLibrary, guestReady, showTop10 } from './support/app.js';
+import { test, expect, openApp, modal, openLibrary, guestReady, showTop10, openProfile } from './support/app.js';
 
 test.use({ logged: true });
 
@@ -157,7 +157,7 @@ test.describe('roleta: estados', () => {
 
 test.describe('deletar conta', () => {
   const deleteAccount = async page => {
-    await page.locator('.user-pill').click();
+    await openProfile(page, 'Ajustes');
     await page.locator('#delete-account-section summary').click();
     await page.locator('[data-action="deletarConta"]').click();
     await page.locator('#confirm-ok').click();
@@ -224,5 +224,45 @@ test.describe('importação da versão antiga', () => {
     await expect(page.locator('#user-display')).toHaveText('Pessoa Teste');
     await expect(page.locator('#modal-confirm')).toBeHidden();
     expect(await page.evaluate(() => Boolean(localStorage.getItem('watchlist_obj')))).toBe(true);
+  });
+});
+
+test.describe('perfil', () => {
+  test('salvar o nome fica no perfil e atualiza o alto, o ingresso e o topo do app', async ({ page }) => {
+    await openApp(page);
+    await openProfile(page, 'Ajustes');
+    await page.locator('#profile-name').fill('Nome Novo');
+    await page.getByRole('button', { name: 'Salvar', exact: true }).click();
+    await expect(page.locator('#toast')).toHaveText(/Perfil salvo/);
+    await expect(page.locator('#profile-title')).toHaveText('Nome Novo');
+    await expect(page.locator('#user-display')).toHaveText('Nome Novo');
+    await expect(page.locator('#profile-panel-settings')).toBeVisible();
+  });
+
+  test('abas pelo teclado; reabrir volta ao Gosto', async ({ page }) => {
+    await openApp(page);
+    await openProfile(page);
+    const tab = name => page.locator('#modal-profile').getByRole('tab', { name });
+    await expect(tab('Gosto')).toHaveAttribute('aria-selected', 'true');
+    await tab('Gosto').focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('#profile-panel-progress')).toBeVisible();
+    await expect(page.locator('#profile-panel-taste')).toBeHidden();
+    await page.keyboard.press('Escape');
+    await openProfile(page);
+    await expect(page.locator('#profile-panel-taste')).toBeVisible();
+  });
+
+  test('no celular, o pé fica colado na borda também no fim da rolagem', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openApp(page);
+    await openProfile(page, 'Ajustes');
+    await page.locator('#delete-account-section').scrollIntoViewIfNeeded();
+    await page.locator('#modal-profile .modal-content').evaluate(async el => {
+      const box = [el, el.parentElement].find(e => /auto|scroll/.test(getComputedStyle(e).overflowY));
+      box.scrollTop = box.scrollHeight;
+    });
+    const foot = await page.locator('#modal-profile .sheet-foot').boundingBox();
+    expect(Math.round(foot.y + foot.height)).toBe(844);
   });
 });

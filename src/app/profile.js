@@ -2,56 +2,62 @@
 import { supabaseChangePassword, supabaseDeleteAccount, supabaseUpdateProfile } from '../api/supabase.js';
 import { endSession, updateUserDisplay } from './auth.js';
 import { renderBlacklist } from './blacklist.js';
-import { BADGE_CATEGORIES, computeBadgeStatuses } from '../domain/badges.js';
+import { BADGE_CATEGORIES, computeBadgeStatuses, nearestBadges } from '../domain/badges.js';
+import { getLevel } from '../domain/progress.js';
 import { isAccount, isGuest, session } from '../state/appState.js';
-import { badgeCard } from '../ui/badgeIcons.js';
 import { showToast } from '../ui/feedback.js';
+import { enterMedalsOnce, medalGrid, medalRow } from '../ui/medals.js';
 import { closeModal, confirmDialog, isModalOpen, openModal } from '../ui/modals.js';
-import { formatCount } from '../utils/format.js';
+import { selectSheetTab } from '../ui/sheetTabs.js';
+import { formatCount, pluralize } from '../utils/format.js';
 import { renderProgress } from './progress.js';
 import { renderTasteDna } from './tasteDna.js';
 import { passwordError } from '../domain/passwordStrength.js';
 import { emit, on } from '../state/events.js';
 import { registerActions } from '../ui/actions.js';
 
+let medalsEntered = false;
+
 // XP e desafios mudaram com o perfil aberto: acompanha
 on('progress:changed', () => {
-    if (isModalOpen('modal-profile')) renderProgress();
+    if (isModalOpen('modal-profile')) {
+        renderHead();
+        renderProgress();
+    }
 });
 
-export function abrirPerfil() {
+function renderHead() {
+    const { name, history } = session.user;
+    const { streak, xp } = session.progress;
+    document.getElementById('profile-title').textContent = name;
+    document.getElementById('profile-avatar-large').textContent = name.charAt(0).toUpperCase();
+    const summary = [
+        history.length > 0 && `${formatCount(history.length)} ${pluralize(history.length, 'visto', 'vistos')}`,
+        streak > 1 && `${formatCount(streak)} dias seguidos`,
+        `nível ${getLevel(xp).name}`,
+    ].filter(Boolean).join(', ');
+    document.getElementById('profile-summary').textContent = summary.charAt(0).toUpperCase() + summary.slice(1);
+}
+
+// tab: 'taste', 'progress' ou 'settings'
+export function abrirPerfil(tab = 'taste') {
     emit('profile:opened');
+    renderHead();
     renderProgress();
     document.getElementById('profile-name').value = session.user.name;
     document.getElementById('profile-email').value = session.user.email || '';
-    document.getElementById('profile-avatar-large').innerText = session.user.name.charAt(0).toUpperCase();
-    document.getElementById('stats-count').innerText = formatCount(session.user.history.length);
-    document.getElementById('stats-wins').innerText = formatCount(session.user.rouletteWins);
     renderTasteDna();
     renderBadges();
     renderBlacklist();
+    ['account-section', 'change-password-section', 'delete-account-section'].forEach(id => {
+        document.getElementById(id).hidden = isGuest();
+    });
 
-    const guest = isGuest();
-    const changePasswordSection = document.getElementById('change-password-section');
-    const deleteAccountSection = document.getElementById('delete-account-section');
-
-    if (changePasswordSection) {
-        changePasswordSection.style.display = guest ? 'none' : 'block';
-    }
-    if (deleteAccountSection) {
-        deleteAccountSection.style.display = guest ? 'none' : 'block';
-    }
-
-    openModal('modal-profile');
+    openModal('modal-profile').scrollTop = 0; // a janela guardava a rolagem da última vez
+    selectSheetTab(document.getElementById(`profile-tab-${tab}`));
 }
 
 async function salvarPerfil() {
-    if (isGuest()) {
-        closeModal('modal-profile');
-        return;
-    }
-    if (!session.currentUserId) return;
-
     const name = document.getElementById('profile-name').value.trim();
     const email = document.getElementById('profile-email').value.trim();
 
@@ -71,7 +77,8 @@ async function salvarPerfil() {
     if (result.success) {
         session.userProfile = result.profile;
         updateUserDisplay();
-        closeModal('modal-profile');
+        renderHead();
+        renderTasteDna(); // o ingresso leva o nome
         showToast("Perfil salvo com sucesso");
     } else {
         showToast("Erro ao salvar perfil", "error");
@@ -152,26 +159,32 @@ async function deletarConta() {
 }
 
 function renderBadges() {
-    const container = document.getElementById('badges-container');
-    container.innerHTML = '';
     const statuses = computeBadgeStatuses(session.user.history, session.user.rouletteWins, session.progress);
-    const unlockedCount = statuses.filter(s => s.unlocked).length;
-    const bar = document.getElementById('badges-progress-bar');
-    document.getElementById('badges-progress-label').textContent = `${formatCount(unlockedCount)} de ${formatCount(statuses.length)} conquistas`;
-    bar.setAttribute('aria-valuemax', statuses.length);
-    bar.setAttribute('aria-valuenow', unlockedCount);
-    document.getElementById('badges-progress-fill').style.width = `${(unlockedCount / statuses.length) * 100}%`;
-    BADGE_CATEGORIES.forEach(category => {
-      container.insertAdjacentHTML('beforeend', `<h4 class="badge-category">${category}</h4>`);
-      statuses.filter(s => s.badge.category === category).forEach(({ badge, unlocked, current, goal, counted }) => {
-        container.append(badgeCard(badge, { unlocked, status: true, progress: !unlocked && counted ? { current, goal } : null }));
-      });
-    });
+    const unlocked = statuses.filter(s => s.unlocked).length;
+    document.getElementById('badges-progress-label').textContent = `${formatCount(unlocked)} de ${formatCount(statuses.length)}`;
+
+    const nearest = nearestBadges(statuses);
+    document.getElementById('badges-nearest-box').hidden = nearest.length === 0;
+    document.getElementById('badges-nearest').replaceChildren(...nearest.map(medalRow));
+
+    const container = document.getElementById('badges-container');
+    let shown = 0;
+    container.replaceChildren(...BADGE_CATEGORIES.flatMap(category => {
+        const title = document.createElement('h4');
+        title.className = 'badge-category';
+        title.textContent = category;
+        const ofCategory = statuses.filter(s => s.badge.category === category);
+        const grid = medalGrid(ofCategory, shown);
+        shown += ofCategory.length;
+        return [title, grid];
+    }));
+    if (!medalsEntered) enterMedalsOnce(container);
+    medalsEntered = true;
 }
 
 registerActions({
     click: {
-        abrirPerfil,
+        abrirPerfil: () => abrirPerfil(),
         alterarSenha,
         deletarConta,
         salvarPerfil,

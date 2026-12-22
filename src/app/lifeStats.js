@@ -100,7 +100,7 @@ export async function renderLifeStats(history = session.user.history) {
   const offline = stats.counted === 0 && stats.failed > 0;
   const hoursNote = offline
     ? 'Sem conexão com o TMDB'
-    : `aprox., ${stats.missing > 0 ? `com ${formatCount(stats.counted)} de ${formatCount(stats.counted + stats.missing)} títulos` : 'pela duração no TMDB'}`;
+    : `aprox., ${stats.missing > 0 ? `com ${formatCount(stats.counted)} de ${formatCount(stats.counted + stats.missing)} títulos` : 'pelo TMDB'}`;
   const actor = stats.topActor;
   box.replaceChildren(
     fact('Horas assistidas', offline ? '—' : formatWatchTime(stats.minutes), hoursNote),

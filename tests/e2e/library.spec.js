@@ -1,7 +1,7 @@
 // Repasse do redesign, etapa 3 (2026-11-11): abertura da Biblioteca em cartões com a pilha de
 // pôsteres (Binge) que abre em leque (clleancode), "Editar" para remover, filtro por tipo, nota
 // embaixo do pôster, "Sair" no perfil e o boneco no avatar do convidado
-import { test, expect, enterAsGuest, modal, openLibrary, openLibraryTab, showTop10 } from './support/app.js';
+import { test, expect, enterAsGuest, modal, openLibrary, openLibraryTab, showTop10, openProfile } from './support/app.js';
 
 const seed = (page, { watchlist = [], history = [], episodes = {} }) => page.addInitScript(([w, h, e]) => {
   if (sessionStorage.getItem('__seeded')) return;
@@ -357,9 +357,11 @@ test.describe('topo', () => {
     await expect(page.locator('#user-avatar')).not.toHaveText('?');
     await expect(page.locator('.header-actions #logout-btn')).toHaveCount(0);
 
-    await page.locator('.user-pill').click();
+    await openProfile(page, 'Ajustes');
     await expect(page.locator('#modal-profile')).toBeVisible();
     await expect(page.locator('#modal-profile #logout-btn')).toBeHidden();
+    await expect(page.locator('#account-section')).toBeHidden(); // sem conta não há nome nem senha para guardar
+    await expect(page.locator('#change-password-section')).toBeHidden();
   });
 
   // 2026-12-05: sem sessão, o SDK 2.39.3 perguntava ao servidor quem é o usuário e voltava 403

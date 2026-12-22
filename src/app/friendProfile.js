@@ -7,12 +7,13 @@ import { reactionOf } from '../domain/reactions.js';
 import { MATCH_MIN_TITLES, compareTastes, joinNames, splitCommon } from '../domain/tasteMatch.js';
 import { session } from '../state/appState.js';
 import { registerActions } from '../ui/actions.js';
-import { badgeCard } from '../ui/badgeIcons.js';
 import { showToast } from '../ui/feedback.js';
 import { posterEl, reactionImg } from '../ui/icons.js';
+import { medalGrid } from '../ui/medals.js';
 import { closeModal, confirmDialog, openModal } from '../ui/modals.js';
-import { slideNavUnderline, switchMode } from '../ui/navigation.js';
+import { switchMode } from '../ui/navigation.js';
 import { setPosterAmbient } from '../ui/posterAmbient.js';
+import { selectSheetTab } from '../ui/sheetTabs.js';
 import { formatCount, pluralize } from '../utils/format.js';
 import { findFriend, friendRemove } from './friends.js';
 
@@ -116,16 +117,6 @@ function summaryText({ history, watchlist, badges }) {
   ].filter(([n]) => n > 0).map(([n, one, many]) => `${formatCount(n)} ${pluralize(n, one, many)}`).join(', ');
 }
 
-function selectTab(id) {
-  document.querySelectorAll('.friend-tab').forEach(tab => {
-    const selected = tab.dataset.arg === id;
-    tab.setAttribute('aria-selected', String(selected));
-    tab.tabIndex = selected ? 0 : -1;
-    document.getElementById(tab.getAttribute('aria-controls')).hidden = !selected;
-  });
-  slideNavUnderline(document.querySelector('.friend-tabs'));
-}
-
 async function friendOpen(friendId) {
   const result = await supabaseGetFriendProfile(friendId);
   if (!result.success || !result.profile) {
@@ -159,11 +150,11 @@ async function friendOpen(friendId) {
   setPosterAmbient(document.getElementById('friend-ambient'), [...together, ...profile.history, ...profile.watchlist].find(i => i.poster_path)?.poster_path);
 
   const earned = BADGE_DEFINITIONS.filter(b => profile.badges.includes(b.name));
-  document.getElementById('friend-badges').replaceChildren(...earned.map(badge => badgeCard(badge)));
+  document.getElementById('friend-badges').replaceChildren(medalGrid(earned.map(badge => ({ badge, unlocked: true, current: badge.goal, goal: badge.goal }))));
   document.getElementById('friend-badges-box').hidden = earned.length === 0;
 
   openModal('modal-friend').scrollTop = 0; // a janela guardava a rolagem do perfil anterior
-  selectTab(together.length || !profile.history.length ? 'together' : 'history');
+  selectSheetTab(document.getElementById(together.length || !profile.history.length ? 'friend-tab-together' : 'friend-tab-history'));
 }
 
 async function friendUnfriendCurrent() {
@@ -190,7 +181,6 @@ registerActions({
   click: {
     friendMatchCurrent,
     friendOpen: el => friendOpen(el.dataset.arg),
-    friendTab: el => selectTab(el.dataset.arg),
     friendUnfriendCurrent,
   },
 });

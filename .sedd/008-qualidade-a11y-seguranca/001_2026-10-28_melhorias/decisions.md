@@ -874,6 +874,14 @@ Regras combinadas: cada etapa numa branch `redesign/etapa-N`, com commit e envio
 - M3 (voto "Tanto faz" e lista "Quase match") e R4 (até 2 reações, migração no banco): deixados para depois, mudam regra e dados.
 - Iniciais se fundindo dentro do coração: perderia quem deu match; ficam encostadas nele.
 
+## D001-077: A sequência mostra os últimos 7 dias, não a semana nem o mês
+
+**Data:** 2026-12-21 · **Tarefa:** T001-168
+
+**Decisão:** sete círculos, hoje por último. O app guarda só o tamanho da sequência e a última visita, então só se sabe dos dias dela.
+
+**Alternativas consideradas:** semana de segunda a domingo (toda segunda-feira mostraria um dia só, mesmo com sequência longa); calendário do mês (pediria guardar cada dia de visita).
+
 ## D001-076: Com uma janela aberta, o aviso aparece no alto
 
 **Data:** 2026-12-21 · **Tarefa:** T001-167

@@ -1,5 +1,5 @@
 import { describe, it, expect } from '@jest/globals';
-import { EMPTY_PROGRESS, LEVELS, addXp, applyDailyVisit, bumpSocial, getLevel, mergeProgress, normalizeProgress } from '../../src/domain/progress.js';
+import { EMPTY_PROGRESS, LEVELS, addXp, applyDailyVisit, bumpSocial, getLevel, mergeProgress, normalizeProgress, streakDays } from '../../src/domain/progress.js';
 import { localDay } from '../../src/utils/date.js';
 
 const visit = (progress, day) => applyDailyVisit(progress, day);
@@ -49,13 +49,13 @@ describe('getLevel', () => {
   });
 
   it('computes progress towards the next level', () => {
-    expect(getLevel(0)).toMatchObject({ name: 'Calouro', percent: 0, missing: 100 });
+    expect(getLevel(0)).toMatchObject({ name: 'Calouro', percent: 0, gained: 0, span: 100 });
     expect(getLevel(50)).toMatchObject({ name: 'Calouro', percent: 50 });
     expect(getLevel(100)).toMatchObject({ name: 'Aprendiz', percent: 0 });
   });
 
   it('stops at the last level', () => {
-    expect(getLevel(99999)).toMatchObject({ name: 'Lenda', next: null, percent: 100, missing: 0 });
+    expect(getLevel(99999)).toMatchObject({ name: 'Lenda', next: null, percent: 100 });
   });
 });
 
@@ -124,5 +124,20 @@ describe('mergeProgress', () => {
     expect(merged.xp).toBe(120);
     expect(merged.streak).toBe(2);
     expect(merged.lastVisit).toBe('2026-11-01');
+  });
+});
+
+describe('streakDays', () => {
+  const lit = (streak, lastVisit, today) => streakDays({ streak, lastVisit }, today).filter(d => d.visited).map(d => d.label);
+
+  it('ends today and lights the days of the streak', () => {
+    // 2026-12-21 é segunda: a sequência atravessa o fim de semana
+    expect(streakDays({ streak: 3, lastVisit: '2026-12-21' }, '2026-12-21').map(d => d.label)).toEqual(['ter', 'qua', 'qui', 'sex', 'sáb', 'dom', 'seg']);
+    expect(lit(3, '2026-12-21', '2026-12-21')).toEqual(['sáb', 'dom', 'seg']);
+    expect(lit(30, '2026-12-21', '2026-12-21')).toHaveLength(7);
+  });
+
+  it('lights nothing before the first visit', () => {
+    expect(lit(0, null, '2026-12-21')).toEqual([]);
   });
 });

@@ -1,4 +1,4 @@
-import { test, expect, enterAsGuest, modal, lastDiscover, LIST, pickChip, guestReady, showTop10 } from './support/app.js';
+import { test, expect, enterAsGuest, modal, lastDiscover, LIST, pickChip, guestReady, showTop10, openProfile } from './support/app.js';
 
 test.describe('sorteio', () => {
   test('abre o modal e "Sortear outro" traz título novo, sem repetir', async ({ page }) => {
@@ -112,7 +112,7 @@ test.describe('minhas plataformas', () => {
     const select = page.locator('#input-provider');
     await expect(select.locator('option[value="minhas"]')).toHaveCount(0);
 
-    await page.locator('.user-pill').click();
+    await openProfile(page, 'Ajustes');
     await choice(page, 'Netflix').check();
     await choice(page, 'Disney+').check();
     await page.locator('[data-action="closeModal"][data-arg="modal-profile"]').click();
@@ -129,7 +129,7 @@ test.describe('minhas plataformas', () => {
 
   test('desmarcar tudo tira a opção e volta para "Todos"', async ({ page }) => {
     await enterAsGuest(page);
-    await page.locator('.user-pill').click();
+    await openProfile(page, 'Ajustes');
     const netflix = choice(page, 'Netflix');
     await netflix.check();
     await netflix.uncheck();
@@ -139,7 +139,7 @@ test.describe('minhas plataformas', () => {
 
   test('dá para escolher plataforma fora dos destaques, sem lojas nem canais', async ({ page, tmdbUrls }) => {
     await enterAsGuest(page);
-    await page.locator('.user-pill').click();
+    await openProfile(page, 'Ajustes');
     await page.locator('#more-providers summary').click();
 
     const all = page.locator('#all-providers .provider-choice');
@@ -160,14 +160,14 @@ test.describe('minhas plataformas', () => {
     // Depois de recarregar, a escolhida aparece junto dos destaques
     await page.reload();
     await guestReady(page);
-    await page.locator('.user-pill').click();
+    await openProfile(page, 'Ajustes');
     await expect(page.locator('#my-providers label', { hasText: 'Pluto TV' }).locator('input')).toBeChecked();
   });
 
   test('sem a lista do TMDB, os destaques continuam funcionando', async ({ page, errors }) => {
     await page.route('**/watch/providers/**', route => route.fulfill({ status: 500, json: {} }));
     await enterAsGuest(page);
-    await page.locator('.user-pill').click();
+    await openProfile(page, 'Ajustes');
     await expect(choice(page, 'Paramount+')).toBeVisible();
     await expect(page.locator('#more-providers')).toBeHidden();
     await choice(page, 'Apple TV').check();
