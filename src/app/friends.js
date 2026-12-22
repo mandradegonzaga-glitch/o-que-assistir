@@ -1,22 +1,16 @@
 // Amigos e convites de Match dentro do app. Exige conta e as tabelas de database/friends.sql:
 // sem elas, as seções ficam ocultas e o Match por link continua funcionando.
 import {
-  supabaseAcceptFriend, supabaseDeleteMatchInvite, supabaseDeleteTitleShare, supabaseFindUser, supabaseGetFriendProfile, supabaseListFriends,
+  supabaseAcceptFriend, supabaseDeleteMatchInvite, supabaseDeleteTitleShare, supabaseFindUser, supabaseListFriends,
   supabaseListMatchInvites, supabaseListTitleShares, supabaseRemoveFriend, supabaseRequestFriend, supabaseSendMatchInvite, supabaseSendTitleShare,
   supabaseUpdateProfile, subscribeInbox,
 } from '../api/supabase.js';
-import { BADGE_DEFINITIONS } from '../domain/badges.js';
 import { diffInbox, inboxSnapshot, summarizeNews } from '../domain/inbox.js';
 import { displayName } from '../domain/profileName.js';
 import { shareRow, titleKind } from '../domain/titleShare.js';
-import { MATCH_MIN_TITLES, compareTastes, joinNames } from '../domain/tasteMatch.js';
-import { reactionOf } from '../domain/reactions.js';
 import { isAccount, session, state } from '../state/appState.js';
-import { badgeCard } from '../ui/badgeIcons.js';
-import { switchMode } from '../ui/navigation.js';
-import { formatCount } from '../utils/format.js';
 import { isPendingRemoval, scheduleUndoable, showToast } from '../ui/feedback.js';
-import { closeModal, confirmDialog, openModal } from '../ui/modals.js';
+import { confirmDialog, openModal } from '../ui/modals.js';
 import { notifyDevice, renderDeviceNotify } from './notifications.js';
 import { recordSocial, trackChallenge } from './progress.js';
 import { carregarDetalhes } from './titleModal.js';
@@ -24,7 +18,8 @@ import { on } from '../state/events.js';
 import { appLink, setUrlParams, shareLink } from '../ui/share.js';
 import { registerActions } from '../ui/actions.js';
 import { parseInvitePayload } from '../domain/match.js';
-import { posterEl, reactionImg } from '../ui/icons.js';
+import { posterEl } from '../ui/icons.js';
+import { ph } from '../ui/phosphor.js';
 
 const FRIEND_PARAM = 'amigo';
 
@@ -37,9 +32,9 @@ let lastSnapshot = null; // a caixa na última leitura: o que aparecer de novo v
 let stopInbox = null;
 let watchedUser = null;
 const INBOX_POLL_MS = 120000;
-let currentFriend = null;
 
 const accepted = () => friends.filter(f => f.status === 'accepted');
+export const findFriend = id => friends.find(f => f.other_id === id);
 
 function button(label, action, id, className = 'btn-clear-small') {
   const el = document.createElement('button');
@@ -51,13 +46,45 @@ function button(label, action, id, className = 'btn-clear-small') {
   return el;
 }
 
-function friendRow(friend, ...actions) {
-  const row = document.createElement('li');
-  row.className = 'friend-row';
+function initialAvatar(friend) {
   const avatar = document.createElement('span');
   avatar.className = 'avatar';
   avatar.setAttribute('aria-hidden', 'true');
   avatar.textContent = displayName(friend).charAt(0).toUpperCase();
+  return avatar;
+}
+
+// Amigo num círculo com o nome embaixo: um toque faz a ação (ver o perfil, enviar um título).
+// O selo de "enviado" só aparece quando o botão fica aria-disabled (CSS).
+function friendCircle(friend, action, label) {
+  const el = button('', action, friend.other_id, 'friend-circle');
+  el.setAttribute('aria-label', label);
+  const name = document.createElement('span');
+  name.className = 'friend-circle__name';
+  name.textContent = displayName(friend);
+  const avatar = initialAvatar(friend);
+  avatar.insertAdjacentHTML('beforeend', `<span class="friend-circle__sent">${ph('check', { weight: 'bold' })}</span>`);
+  el.append(avatar, name);
+  return el;
+}
+
+// O "+" que abre a fileira dos amigos
+function inviteCircle() {
+  const el = button('', 'friendInvite', '', 'friend-circle');
+  el.innerHTML = `<span class="avatar" aria-hidden="true">${ph('plus', { weight: 'bold' })}</span><span class="friend-circle__name">Convidar</span>`;
+  return el;
+}
+
+function inListItem(child) {
+  const item = document.createElement('li');
+  item.append(child);
+  return item;
+}
+
+function friendRow(friend, ...actions) {
+  const row = document.createElement('li');
+  row.className = 'friend-row';
+  const avatar = initialAvatar(friend);
   const name = document.createElement('span');
   name.className = 'friend-row__name';
   name.textContent = displayName(friend);
@@ -93,9 +120,9 @@ function renderFriends() {
       .map(f => friendRow(f, button('Aceitar', 'friendAccept', f.friendship_id, 'btn-main friend-action'), button('Recusar', 'friendRemove', f.friendship_id))));
     renderList('friends-sent', friends.filter(f => f.status === 'pending' && f.direction === 'sent')
       .map(f => friendRow(f, button('Cancelar', 'friendRemove', f.friendship_id))));
-    renderList('friends-list', accepted()
-      .map(f => friendRow(f, button('Ver perfil', 'friendOpen', f.other_id, 'btn-outline friend-action'))));
-    document.getElementById('friends-empty').hidden = accepted().length > 0 || received.length > 0;
+    const circles = accepted().map(f => friendCircle(f, 'friendOpen', `Ver perfil de ${displayName(f)}`));
+    renderList('friends-list', (circles.length ? [inviteCircle(), ...circles] : []).map(inListItem));
+    document.getElementById('friends-empty').hidden = accepted().length > 0;
   }
 
   renderFriendTargets();
@@ -124,7 +151,7 @@ function renderFriendTargets() {
 
   const ready = isAccount() && available && sharesAvailable;
   const box = document.getElementById('share-friends');
-  box.querySelector('.friend-targets').replaceChildren(...accepted().map(f => button(displayName(f), 'friendSendTitle', f.other_id, 'btn-outline friend-target')));
+  box.querySelector('.friend-circles').replaceChildren(...accepted().map(f => friendCircle(f, 'friendSendTitle', `Enviar para ${displayName(f)}`)));
   box.hidden = !ready || accepted().length === 0;
   const hint = document.getElementById('share-friends-hint');
   hint.hidden = ready && accepted().length > 0;
@@ -243,8 +270,8 @@ setInterval(() => {
 // Indicações recebidas: pôster, quem mandou, abrir e apagar
 function shareItem(item) {
   const row = document.createElement('li');
-  row.className = 'friend-row share-row';
-  const image = posterEl(item.poster_path, { cls: 'share-row__poster', width: 40, height: 60 });
+  row.className = 'share-row';
+  const image = posterEl(item.poster_path, { cls: 'share-row__poster' });
   const name = document.createElement('span');
   name.className = 'friend-row__name';
   name.textContent = item.title;
@@ -255,7 +282,10 @@ function shareItem(item) {
   open.setAttribute('aria-label', `Abrir ${item.title}`);
   const remove = button('Apagar', 'friendShareDelete', item.id);
   remove.setAttribute('aria-label', `Apagar indicação de ${item.title}`);
-  row.append(image, name, open, remove);
+  const actions = document.createElement('span');
+  actions.className = 'share-row__actions';
+  actions.append(open, remove);
+  row.append(image, name, actions);
   return row;
 }
 
@@ -277,7 +307,7 @@ function focusAfterShares() {
 
 async function friendSendTitle(el) {
   const friendId = el.dataset.arg;
-  const friend = friends.find(f => f.other_id === friendId);
+  const friend = findFriend(friendId);
   const movie = state.currentMovie;
   const row = movie && shareRow(movie, titleKind(movie, state.type));
   // aria-disabled em vez de disabled: o botão continua com o foco depois de enviar
@@ -285,7 +315,6 @@ async function friendSendTitle(el) {
   el.setAttribute('aria-disabled', 'true');
   const result = await supabaseSendTitleShare(session.currentUserId, friendId, row);
   if (result.success || result.duplicate) {
-    el.textContent = `${displayName(friend)} ✓`;
     el.setAttribute('aria-label', `Enviado para ${displayName(friend)}`);
     showToast(result.success ? `Enviado para ${displayName(friend)}` : `${displayName(friend)} já recebeu este título.`);
     if (result.success) {
@@ -374,24 +403,10 @@ async function friendAccept(id) {
   await refreshFriends();
 }
 
-async function friendRemove(id) {
+export async function friendRemove(id) {
   const result = await supabaseRemoveFriend(id);
   if (!result.success) showToast('Não foi possível concluir. Tente de novo.', 'error');
   await refreshFriends();
-}
-
-async function friendUnfriend(id) {
-  const friend = friends.find(f => f.friendship_id === id);
-  const ok = await confirmDialog({
-    title: 'Remover amizade',
-    message: `Remover ${friend ? displayName(friend) : 'esta pessoa'} dos seus amigos?`,
-    confirmLabel: 'Remover',
-    danger: true,
-  });
-  if (ok) {
-    await friendRemove(id);
-    closeModal('modal-friend');
-  }
 }
 
 // Link que já chega com o usuário preenchido: é a forma mais fácil de adicionar alguém
@@ -428,132 +443,8 @@ export async function openFriendLinkFromUrl() {
   if (ok) await requestFriendship(clean);
 }
 
-function titleCard(item) {
-  const card = document.createElement('button');
-  card.type = 'button';
-  card.className = 'friend-title';
-  card.dataset.action = 'carregarDetalhes';
-  card.dataset.id = item.tmdb_id;
-  card.dataset.media = item.media_type;
-  // Reação do amigo (database/reactions.sql): selo no pôster e no nome lido
-  const reaction = reactionOf(item.reaction);
-  card.setAttribute('aria-label', reaction ? `${item.title} · ${reaction.label}` : item.title);
-  const image = posterEl(item.poster_path);
-  const name = document.createElement('span');
-  name.textContent = item.title;
-  if (reaction) {
-    const poster = document.createElement('span');
-    poster.className = 'friend-title__poster';
-    poster.append(image);
-    poster.insertAdjacentHTML('beforeend', reactionImg(reaction.id, { cls: 'title-reaction', size: 30 }));
-    card.append(poster, name);
-  } else {
-    card.append(image, name);
-  }
-  return card;
-}
-
-function fillGrid(id, items, emptyText) {
-  const grid = document.getElementById(id);
-  if (items.length === 0) {
-    const note = document.createElement('p');
-    note.className = 'section-note';
-    note.textContent = emptyText;
-    grid.replaceChildren(note);
-    return;
-  }
-  grid.replaceChildren(...items.map(titleCard));
-}
-
-// Comparar gostos: porcentagem pelos gêneros que cada um assiste e os títulos que os dois já viram
-function renderCompatibility(name, history) {
-  const box = document.getElementById('friend-compat');
-  const result = compareTastes(session.user.history || [], history);
-  document.getElementById('friend-watched-box').hidden = result.common.length === 0;
-  fillGrid('friend-watched', result.common, '');
-
-  // Servidor sem o SQL novo: o histórico do amigo chega sem gêneros, e a porcentagem sairia errada
-  if (history.length > 0 && !history.some(item => 'genres' in item)) {
-    box.hidden = true;
-    return;
-  }
-  box.hidden = false;
-  const note = document.getElementById('friend-compat-note');
-  document.getElementById('friend-compat-result').hidden = !result.ready;
-  note.hidden = result.ready;
-  if (!result.ready) {
-    if (result.needMine && result.needTheirs) note.textContent = `Vocês dois ainda assistiram poucos títulos. Com pelo menos ${MATCH_MIN_TITLES} cada um, aparece a compatibilidade.`;
-    else if (result.needMine) note.textContent = `Marque pelo menos ${MATCH_MIN_TITLES} títulos como assistidos para ver a compatibilidade com ${name}.`;
-    else note.textContent = `${name} ainda assistiu poucos títulos para comparar.`;
-    return;
-  }
-
-  document.getElementById('friend-compat-score').textContent = `${result.score}%`;
-  document.getElementById('friend-compat-label').textContent = result.label;
-  document.getElementById('friend-compat-bar').style.width = `${result.score}%`;
-  const parts = [];
-  if (result.shared.length) parts.push(`Os dois curtem ${joinNames(result.shared)}.`);
-  if (result.theirsMore && result.mineMore) parts.push(`${name} assiste mais ${result.theirsMore}; você, mais ${result.mineMore}.`);
-  else if (result.theirsMore) parts.push(`${name} assiste mais ${result.theirsMore} que você.`);
-  else if (result.mineMore) parts.push(`Você assiste mais ${result.mineMore} que ${name}.`);
-  document.getElementById('friend-compat-text').textContent = parts.join(' ');
-}
-
-async function friendOpen(friendId) {
-  const friend = friends.find(f => f.other_id === friendId);
-  const result = await supabaseGetFriendProfile(friendId);
-  if (!result.success || !result.profile) {
-    showToast('Não foi possível abrir este perfil. Tente de novo.', 'error');
-    return;
-  }
-
-  const { profile } = result;
-  const name = displayName(profile);
-  currentFriend = { id: friendId, friendshipId: friend?.friendship_id };
-
-  document.getElementById('friend-avatar').textContent = name.charAt(0).toUpperCase();
-  document.getElementById('friend-title').textContent = name;
-  document.getElementById('friend-handle').textContent = `@${profile.username}`;
-  // Quem escolheu não compartilhar: o servidor nem envia os dados
-  const hidden = Boolean(profile.private);
-  document.getElementById('friend-private').hidden = !hidden;
-  document.getElementById('friend-activity').hidden = hidden;
-
-  document.getElementById('friend-stat-watched').textContent = formatCount(profile.history.length);
-  document.getElementById('friend-stat-wants').textContent = formatCount(profile.watchlist.length);
-  document.getElementById('friend-stat-badges').textContent = formatCount(profile.badges.length);
-
-  renderCompatibility(name, profile.history);
-
-  // O que vale conversar: os dois querem ver o mesmo título
-  const mine = new Set((session.user.watchlist || []).map(i => i.id));
-  const common = profile.watchlist.filter(i => mine.has(i.tmdb_id));
-  document.getElementById('friend-common-box').hidden = common.length === 0;
-  fillGrid('friend-common', common, '');
-
-  fillGrid('friend-history', profile.history, 'Ainda não marcou nada como assistido.');
-  fillGrid('friend-watchlist', profile.watchlist, 'A lista está vazia.');
-
-  const badges = document.getElementById('friend-badges');
-  const earned = BADGE_DEFINITIONS.filter(b => profile.badges.includes(b.name));
-  badges.replaceChildren(...earned.map(badge => badgeCard(badge)));
-  document.getElementById('friend-badges-box').hidden = earned.length === 0;
-
-  openModal('modal-friend');
-}
-
-function friendUnfriendCurrent() {
-  if (currentFriend?.friendshipId) friendUnfriend(currentFriend.friendshipId);
-}
-
-function friendMatchCurrent() {
-  closeModal('modal-friend');
-  closeModal('modal-friends');
-  switchMode('match');
-}
-
 export async function sendInviteToFriend(friendId, code) {
-  const friend = friends.find(f => f.other_id === friendId);
+  const friend = findFriend(friendId);
   const result = await supabaseSendMatchInvite(session.currentUserId, friendId, code);
   showToast(result.success ? `Enviado para ${friend ? displayName(friend) : 'seu amigo'}` : 'Não foi possível enviar. Tente pelo link.', result.success ? 'success' : 'error');
 }
@@ -605,9 +496,6 @@ registerActions({
     friendShareOpen: el => friendShareOpen(el.dataset.arg),
     friendInvite,
     openFriends,
-    friendMatchCurrent,
-    friendOpen: el => friendOpen(el.dataset.arg),
-    friendUnfriendCurrent,
     matchInboxDelete: el => matchInboxDelete(el.dataset.arg),
     matchInboxOpen,
   },

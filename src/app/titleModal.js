@@ -13,6 +13,7 @@ import { rankTrailers } from '../domain/trailers.js';
 import { firstAvailableVideo } from '../api/youtube.js';
 import { localDay } from '../utils/date.js';
 import { IMG_URL } from '../config/constants.js';
+import { setPosterAmbient } from '../ui/posterAmbient.js';
 import { SHOWCASES, getTitle, getTmdbEndpoint, isSeriesType, tmdbImage } from '../domain/mediaItem.js';
 import { emit, on } from '../state/events.js';
 import { closeModal, isModalOpen, onModalClose, openModal } from '../ui/modals.js';
@@ -351,8 +352,7 @@ export async function abrirModal(item, { drawAgain: again = null } = {}) {
     linkRt.href = `https://www.rottentomatoes.com/search?search=${encodeURIComponent(f.original_title || f.original_name || getTitle(f))}`;
     linkImdb.hidden = true;
     renderFacts(f, type);
-    const ambient = document.getElementById('m-ambient');
-    ambient.style.backgroundImage = f.poster_path ? `url("${IMG_URL + f.poster_path}")` : (f.backdrop_path ? `url("${IMG_URL + f.backdrop_path}")` : 'none');
+    setPosterAmbient(document.getElementById('m-ambient'), f.poster_path || f.backdrop_path);
     document.getElementById('m-poster').src = f.backdrop_path ? IMG_URL + f.backdrop_path : (f.poster_path ? IMG_URL + f.poster_path : '');
 
     // Mostra "Sortear outro" só para o que veio de um sorteio

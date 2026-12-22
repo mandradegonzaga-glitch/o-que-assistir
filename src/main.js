@@ -4,6 +4,7 @@ import { initActions } from './ui/actions.js';
 // Partes do app que nenhum outro módulo importa: carregar já registra suas ações e escutas
 import './app/battle.js';
 import './app/blindSession.js';
+import './app/friendProfile.js';
 import './app/help.js';
 import './app/homeRows.js';
 import './app/libraryOverview.js';

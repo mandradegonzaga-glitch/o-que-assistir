@@ -476,6 +476,28 @@ function preparedFor(movie) {
   return prepared.promise;
 }
 
+// O ingresso de verdade na janela de compartilhar, assim que fica pronto
+let previewUrl = null;
+async function showTicketPreview(movie) {
+  const box = document.getElementById('share-ticket');
+  const image = document.getElementById('share-ticket-image');
+  box.hidden = false;
+  box.setAttribute('aria-busy', 'true');
+  image.hidden = true;
+  try {
+    const { blob, title } = await preparedFor(movie);
+    if (state.currentMovie !== movie) return; // abriu outro título enquanto este era desenhado
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = URL.createObjectURL(blob);
+    image.src = previewUrl;
+    image.alt = `Ingresso de ${title}`;
+    image.hidden = false;
+  } catch (e) {
+    console.error('Erro ao gerar ingresso:', e);
+    box.hidden = true; // sem o ingresso, os botões continuam e avisam se não der
+  }
+  box.removeAttribute('aria-busy');
+}
 
 // Atalho de colar de cada sistema
 const PASTE_KEYS = /Mac|iPhone|iPad/.test(navigator.userAgentData?.platform || navigator.platform || '') ? 'Cmd+V' : 'Ctrl+V';
@@ -509,7 +531,7 @@ function compartilhar() {
     ? 'O WhatsApp não recebe imagem por link: o ingresso é baixado, e você anexa na conversa pelo clipe.'
     : `O WhatsApp não recebe imagem por link: o ingresso vai copiado, e você cola na conversa com ${PASTE_KEYS}.`;
   openModal('modal-share');
-  preparedFor(movie).catch(() => {}); // já vai gerando enquanto a pessoa escolhe
+  showTicketPreview(movie);
   refreshFriends();
 }
 

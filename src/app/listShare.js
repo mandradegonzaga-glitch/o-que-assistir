@@ -13,6 +13,7 @@ import { changeList, findList } from './listStore.js';
 import { emit } from '../state/events.js';
 import { appLink, setUrlParams, shareLink } from '../ui/share.js';
 import { registerActions } from '../ui/actions.js';
+import { fanIn, fanPostersReady } from '../ui/fanIn.js';
 
 
 const PARAM = 'lista';
@@ -92,8 +93,10 @@ export async function openSharedListFromUrl() {
         await showUserList(shared.listId); // o próprio link: abre a lista para editar
         return;
     }
+    await fanPostersReady(shared.items.map(i => i.poster));
     renderSharedList();
     openModal('modal-shared-list');
+    fanIn(document.getElementById('shared-list-items'));
 }
 
 function renderSharedList() {

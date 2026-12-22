@@ -2578,7 +2578,8 @@ button.roulette-center:focus-visible {
 /* Série: barra presa no pé da página do título (captação de 2026-12-08, CineWave). À esquerda
    "Próximo: T01E03 · 5 restantes" e o progresso (toca e leva aos episódios); à direita o botão
    cheio na cor do tipo, que marca esse episódio. Presa ao pé da tela enquanto a página rola */
-.title-next {
+.title-next,
+.sheet-foot {
     position: sticky;
     bottom: 0;
     z-index: 4;
@@ -2594,7 +2595,26 @@ button.roulette-center:focus-visible {
 /* No computador a janela flutua com a margem do fundo (--space-md): a barra desce essa margem e
    encosta na borda da tela, senão a página aparece rolando por baixo dela */
 @media (min-width: 641px) {
-    .title-next { bottom: calc(-1 * var(--space-md)); }
+    .title-next,
+    .sheet-foot { bottom: calc(-1 * var(--space-md)); }
+}
+
+/* Pé das janelas compridas: fechar e a ação principal sempre à vista. Cobre o respiro da janela
+   dos lados e embaixo; clip, porque hidden impediria a barra de grudar */
+.modal-content:has(> .sheet-foot) { overflow: clip; }
+.sheet-foot {
+    gap: 12px;
+    margin: var(--space-lg) calc(-1 * var(--space-lg)) calc(-1 * var(--space-lg));
+    padding-inline: var(--space-lg);
+}
+.sheet-foot .btn-main { flex: 1; }
+.sheet-foot .btn-outline { flex: none; width: auto; }
+.sheet-foot .btn-outline:only-child { flex: 1; }
+@media (max-width: 640px) {
+    .modal-overlay > .modal-content:has(> .sheet-foot) { --panel-pad-bottom: 0px; padding-bottom: 0; }
+    .sheet-foot { margin-bottom: 0; }
+    .sheet-foot button { padding-inline: var(--space-md); font-size: 0.92rem; }
+    .sheet-foot .btn-main { padding-inline: var(--space-xs); }
 }
 
 .title-next__progress {
@@ -2903,10 +2923,6 @@ button.roulette-center:focus-visible {
     background: none;
     box-shadow: 0 0 0 2px var(--seal-ring), 0 2px 6px rgba(0, 0, 0, 0.45);
     pointer-events: none;
-}
-
-.friend-title__poster .title-reaction {
-    bottom: calc(6px + var(--space-xs));
 }
 
 /* Rótulo visível acima de campos (perfil, senha) */
@@ -6358,21 +6374,6 @@ select.input-dark {
     cursor: progress;
 }
 
-.share-row__poster {
-    flex: none;
-    width: 40px;
-    height: 60px;
-    object-fit: cover;
-    border-radius: 6px;
-    background: var(--border-subtle);
-}
-
-.share-friends {
-    margin-top: var(--space-lg);
-    padding-top: var(--space-md);
-    border-top: 1px solid var(--border-subtle);
-}
-
 .match-inbox {
     margin-bottom: var(--space-lg);
     padding-bottom: var(--space-md);
@@ -6395,12 +6396,6 @@ select.input-dark {
     font-weight: 700;
 }
 
-.friends-add {
-    margin-bottom: var(--space-lg);
-    padding-bottom: var(--space-md);
-    border-bottom: 1px solid var(--border-subtle);
-}
-
 .friend-action {
     width: auto;
     flex-shrink: 0;
@@ -6408,74 +6403,8 @@ select.input-dark {
     font-size: 1rem;
 }
 
-.friends-privacy {
-    margin: var(--space-lg) 0 0;
-}
-
-.friend-stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    margin: var(--space-md) 0;
-}
-
 .friend-block {
     margin-bottom: var(--space-lg);
-}
-
-.compat {
-    padding: var(--space-md);
-    background: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-}
-
-.compat__score {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-xs) var(--space-sm);
-    margin: 0 0 var(--space-sm);
-}
-
-.compat__value {
-    color: var(--accent-primary);
-    font-family: var(--font-family);
-    font-size: 2.2rem;
-    font-weight: 800;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
-}
-
-.compat__label {
-    color: var(--text-primary);
-    font-weight: 700;
-}
-
-.compat__meter {
-    height: 8px;
-    overflow: hidden;
-    background: var(--bg-elevated);
-    border-radius: var(--radius-full);
-}
-
-.compat__meter span {
-    display: block;
-    width: 0;
-    height: 100%;
-    background: var(--accent-primary);
-    border-radius: inherit;
-}
-
-.compat__text {
-    margin: var(--space-sm) 0 0;
-    color: var(--text-secondary);
-    font-size: 0.9rem;
-    line-height: 1.45;
-}
-
-.compat .section-note {
-    margin: 0;
 }
 
 .friend-titles {
@@ -6494,6 +6423,7 @@ select.input-dark {
     text-align: left;
     overflow-wrap: anywhere;
     cursor: pointer;
+    align-self: start; /* esticado, o botão centralizava o conteúdo e os pôsteres da linha desencontravam */
 }
 
 .friend-title img {
@@ -6501,11 +6431,12 @@ select.input-dark {
     width: 100%;
     height: auto;
     aspect-ratio: 2 / 3;
-    margin-bottom: var(--space-xs);
     background: var(--bg-elevated);
     border-radius: var(--radius-sm);
     object-fit: cover;
 }
+
+.friend-title__poster { margin-bottom: var(--space-xs); }
 
 /* Amigos no cabeçalho, junto da conta */
 /* "Entrar" do convidado, como no O que jogar: botão de contorno, a ação de cor fica com o Sortear */
@@ -6556,12 +6487,6 @@ select.input-dark {
     position: absolute;
     top: -6px;
     right: -6px;
-}
-
-.friends-privacy {
-    margin-top: var(--space-lg);
-    padding-top: var(--space-md);
-    border-top: 1px solid var(--border-subtle);
 }
 
 .friends-share {
@@ -7271,8 +7196,6 @@ button.site-footer__link {
 
 .library-item.is-drop-target { outline: 3px dashed var(--accent-primary); outline-offset: 2px; }
 
-.shared-list__grid { max-height: 55vh; overflow-y: auto; }
-
 /* ===== Ícones Phosphor (src/ui/phosphor.js) ===== */
 /* :where() zera o peso: qualquer classe de tamanho do app (icon-24, icon-28...) vence este padrão */
 :where(.ph) { display: inline-block; width: 1.25em; height: 1.25em; flex-shrink: 0; vertical-align: -0.2em; }
@@ -7352,10 +7275,10 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
 
 /* ===== Etapa 2: página do título ===== */
 /* clip (e não hidden) para as abas poderem grudar no alto enquanto a janela rola */
-.title-sheet { overflow: clip; isolation: isolate; }
+.title-sheet, .friend-sheet { overflow: clip; isolation: isolate; }
 
 /* Fundo com a cor do pôster: o próprio pôster, enorme e desfocado, apagando para o fundo do cartão */
-.title-ambient {
+.poster-ambient {
     position: absolute;
     inset: 0 0 auto 0;
     height: 900px;
@@ -7366,7 +7289,7 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
     transform: scale(1.4);
     pointer-events: none;
 }
-.title-ambient::after {
+.poster-ambient::after {
     content: '';
     position: absolute;
     inset: 0;
@@ -8028,7 +7951,8 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
     padding-right: var(--space-sm); /* a última aba não encosta na borda da tela */
 }
 
-.type-tab {
+.type-tab,
+.friend-tab {
     flex: none;
     min-height: 44px;
     padding: 0 var(--space-md);
@@ -8044,21 +7968,25 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
     transition: color var(--duration-normal) var(--ease-out);
 }
 
-.type-tab.selected {
+.type-tab.selected,
+.friend-tab[aria-selected="true"] {
     color: var(--text-primary);
     font-weight: 700;
 }
 
-.type-tab:focus-visible {
+.type-tab:focus-visible,
+.friend-tab:focus-visible {
     outline: 3px solid var(--accent-primary);
     outline-offset: -2px;
 }
 
 @media (hover: hover) and (pointer: fine) {
-    .type-tab:not(.selected):hover { color: var(--text-primary); }
+    .type-tab:not(.selected):hover,
+    .friend-tab:hover { color: var(--text-primary); }
 }
 
-.type-tabs .nav-underline {
+.type-tabs .nav-underline,
+.friend-tabs .nav-underline {
     bottom: 4px;
     width: 20px;
 }
@@ -8953,4 +8881,264 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
     font-size: 0.7rem;
     font-weight: 700;
     line-height: 1.3;
+}
+
+/* ===== Etapa 7: a parte social (2026-12-21; ref. Reelmark, Weto e Kiosk) ===== */
+/* Amigos em círculos com o nome embaixo: a fileira de Amigos e a de enviar um título.
+   No celular rola de lado, sem barra; no computador quebra em linhas. */
+.friend-circles {
+    display: flex;
+    gap: var(--space-xs);
+    margin: 0 calc(-1 * var(--space-lg));
+    padding: var(--space-xs) var(--space-md);
+    overflow-x: auto;
+    scrollbar-width: none;
+    list-style: none;
+}
+.friend-circles[hidden] { display: none; }
+@media (min-width: 641px) {
+    .friend-circles { flex-wrap: wrap; }
+}
+
+.friend-circle {
+    flex: none;
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    width: clamp(72px, 20.5vw, 80px); /* o próximo aparece cortado na borda: é o que diz que a fileira rola */
+    padding: var(--space-xs) 0;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: none;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+.friend-circle .avatar {
+    position: relative;
+    width: 60px;
+    height: 60px;
+    font-size: 1.4rem;
+    transition: border-color var(--duration-fast) var(--ease-out);
+}
+.friend-circle:focus-visible { outline: 2px solid var(--accent-text); outline-offset: -2px; }
+@media (hover: hover) and (pointer: fine) {
+    .friend-circle:not([aria-disabled="true"]):hover .avatar { border-color: var(--border-strong); }
+}
+.friend-circle__name {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Enviado: o selo de certo na borda do círculo */
+.friend-circle__sent {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    display: none;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--bg-card);
+    border-radius: 50%;
+    background: var(--accent-success);
+    color: var(--accent-on);
+}
+.friend-circle__sent svg { width: 12px; height: 12px; }
+.friend-circle[aria-disabled="true"] { opacity: 1; }
+.friend-circle[aria-disabled="true"] .friend-circle__sent { display: grid; }
+
+/* Janela de Amigos */
+#friends-list { margin-top: var(--space-md); }
+/* Os dois botões de uma linha do mesmo tamanho: só o preenchimento diz qual é o principal */
+.friend-list button { min-height: 44px; padding: 0 var(--space-md); font-size: 0.9rem; }
+.friends-share input { flex: none; width: 20px; height: 20px; }
+.friends-group { margin-top: var(--space-xl); }
+.friends-group .subsection-title { margin-bottom: var(--space-sm); }
+.friends-group .section-note:last-child { margin-bottom: 0; }
+.friends-group .input-row { margin-bottom: var(--space-sm); }
+.friends-empty { display: grid; gap: var(--space-md); text-align: center; color: var(--text-secondary); }
+.friends-empty[hidden] { display: none; }
+
+.share-row {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    gap: var(--space-xs) var(--space-md);
+    padding: var(--space-sm) 0;
+}
+.share-row__poster {
+    grid-row: span 2;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border-radius: var(--radius-poster-sm);
+    background: var(--bg-elevated);
+    outline: 1px solid var(--poster-edge);
+    outline-offset: -1px;
+}
+.share-row .friend-row__name { align-self: center; font-weight: 600; }
+.share-row .friend-row__name small { font-weight: 400; }
+.share-row__actions { display: flex; align-items: center; gap: var(--space-sm); }
+
+/* Perfil do amigo */
+.friend-sheet .poster-ambient { height: 520px; opacity: 0.4; }
+.friend-head { display: grid; justify-items: center; text-align: center; }
+.friend-head .avatar--large { width: 68px; height: 68px; margin: var(--space-sm) 0; font-size: 2rem; }
+.friend-head__name { margin: 0; font-size: 1.6rem; line-height: 1.2; overflow-wrap: anywhere; }
+.friend-head__handle,
+.friend-head__summary { margin: 0; color: var(--text-secondary); font-size: 0.9rem; }
+.friend-head__summary:not(:empty) { margin-top: var(--space-xs); }
+
+/* Ingresso de vocês dois: um nome em cada lado do picote e a porcentagem no meio. Os recortes são
+   nas duas pontas do picote. */
+.duo { margin: var(--space-lg) 0; }
+.duo-ticket {
+    --notch: 11px;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    padding: 28px var(--space-md);
+    border-radius: var(--radius-md);
+    background: var(--accent-primary);
+    color: var(--accent-on);
+    text-align: center;
+    -webkit-mask:
+        radial-gradient(circle at 50% 0, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) top / 100% 51% no-repeat,
+        radial-gradient(circle at 50% 100%, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) bottom / 100% 51% no-repeat;
+    mask:
+        radial-gradient(circle at 50% 0, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) top / 100% 51% no-repeat,
+        radial-gradient(circle at 50% 100%, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) bottom / 100% 51% no-repeat;
+}
+.duo-ticket::before {
+    content: '';
+    position: absolute;
+    inset: 16px auto 16px 50%;
+    border-left: 2px dashed color-mix(in srgb, var(--accent-on) 45%, transparent);
+    transform: translateX(-50%);
+}
+.duo-ticket__name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 900;
+    line-height: 1.05;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+}
+.duo-ticket__score {
+    position: relative; /* por cima do picote, que se interrompe aqui */
+    display: grid;
+    max-width: 136px;
+    margin: 0;
+    padding: var(--space-xs) var(--space-sm);
+    background: var(--accent-primary);
+}
+/* A porcentagem sobe uma vez, ao abrir. O número lido por leitor de tela é o do texto, já pronto */
+@property --count {
+    syntax: '<integer>';
+    inherits: false;
+    initial-value: 0;
+}
+.duo-ticket__count {
+    --count: var(--score);
+    counter-reset: score var(--count);
+    font-family: var(--font-display);
+    font-size: 4rem;
+    font-weight: 900;
+    line-height: 0.95;
+    font-variant-numeric: tabular-nums;
+    animation: duo-count 900ms var(--ease-reveal);
+}
+.duo-ticket__count::before { content: counter(score) '%'; }
+@keyframes duo-count { from { --count: 0; } }
+@media (prefers-reduced-motion: reduce) {
+    .duo-ticket__count { animation: none; }
+}
+.duo-ticket__label { font-size: 0.85rem; font-weight: 700; line-height: 1.2; }
+
+.duo-genres { display: grid; gap: var(--space-sm); margin: var(--space-md) 0 0; padding: 0; list-style: none; }
+.duo-genre {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 104px minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-sm);
+    font-size: 0.85rem;
+}
+.duo-genre__name { text-align: center; line-height: 1.2; }
+.duo-genre__side { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
+.duo-genre__value { flex: none; width: 4ch; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.duo-genre__side--friend .duo-genre__value { text-align: right; }
+.duo-genre__bar { flex: 1; display: flex; justify-content: flex-end; height: 8px; border-radius: var(--radius-full); background: var(--border-default); }
+.duo-genre__bar::before { content: ''; width: calc(var(--share) * 100%); border-radius: inherit; background: var(--accent-primary); }
+.duo-genre__side--friend .duo-genre__bar { justify-content: flex-start; }
+.duo-genre__side--friend .duo-genre__bar::before { background: var(--text-secondary); }
+.duo__text { margin: var(--space-md) 0 0; color: var(--text-secondary); font-size: 0.9rem; line-height: 1.45; text-align: center; }
+.duo .section-note { margin: 0; }
+
+.friend-tabs {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-md);
+}
+.friend-panel[hidden] { display: none; }
+.friend-panel > .section-note { margin: var(--space-md) 0; }
+.friend-panel .friend-block { margin-top: var(--space-lg); }
+.friend-panel .friend-block:first-child { margin-top: 0; }
+.friend-unfriend { display: block; margin: var(--space-xl) auto 0; min-height: 44px; }
+
+/* Compartilhar: o ingresso à vista; no computador, ao lado das opções */
+.share-ticket {
+    width: min(210px, 32dvh);
+    margin: 0 auto var(--space-md);
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius-md);
+    background: var(--bg-elevated);
+    overflow: hidden;
+}
+.share-ticket[hidden] { display: none; }
+.share-ticket img { display: block; width: 100%; height: 100%; }
+.share-ticket img[hidden] { display: none; }
+.share-options { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
+.share-options .section-note { margin: 0; }
+.share-options .subsection-title { margin-bottom: var(--space-xs); font-size: 1rem; }
+#share-whatsapp:not([hidden]) { display: grid; gap: var(--space-sm); }
+@media (min-width: 641px) {
+    .share-body { display: flex; gap: var(--space-lg); align-items: flex-start; }
+    .share-ticket { flex: none; width: 230px; margin: 0; }
+    .share-options { flex: 1; }
+    .share-options .friend-circles { margin-inline: calc(-1 * var(--space-sm)); padding-inline: 0; }
+}
+
+/* A grade da lista por link no ritmo da do perfil do amigo */
+.results-grid.shared-list__grid { gap: var(--space-sm); margin-bottom: 0; }
+@media (min-width: 641px) {
+    .results-grid.shared-list__grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+/* Lista por link: os pôsteres abrem em leque no meio e se acomodam na grade (src/ui/fanIn.js) */
+.is-fanning-in { isolation: isolate; } /* a ordem do leque vale só entre os pôsteres: o pé fica por cima */
+.is-fanning-in > * {
+    z-index: calc(10 - var(--fan-order));
+    animation: fan-in 1000ms var(--ease-in-out) both;
+}
+@keyframes fan-in {
+    0% { opacity: 0; transform: translate(var(--fan-x), var(--fan-y)) scale(0.8); }
+    30%, 50% { opacity: 1; transform: translate(var(--fan-x), var(--fan-y)) rotate(var(--fan-turn)); }
+}
+
+/* Com uma janela aberta, o aviso vai para o alto: embaixo ele cobria o botão principal dela */
+body:has(.container[inert]) #toast {
+    top: calc(var(--space-md) + env(safe-area-inset-top));
+    bottom: auto;
 }

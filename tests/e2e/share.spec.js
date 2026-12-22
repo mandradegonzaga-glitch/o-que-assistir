@@ -245,6 +245,16 @@ test.describe('compartilhar', () => {
     await expect(page.locator('#toast')).not.toHaveText(/Não foi possível|baixado/);
   });
 
+  test('mostra o ingresso que vai ser enviado', async ({ page }) => {
+    await enterAsGuest(page);
+    await drawTitle(page);
+    await openShare(page);
+    const ticket = page.locator('#share-ticket-image');
+    await expect(ticket).toBeVisible();
+    await expect(ticket).toHaveAttribute('alt', /^Ingresso de Filme/);
+    expect(await ticket.evaluate(async img => { await img.decode(); return [img.naturalWidth, img.naturalHeight]; })).toEqual([1080, 1350]);
+  });
+
   test('convidado vê o convite para criar conta no lugar dos amigos', async ({ page }) => {
     await enterAsGuest(page);
     await drawTitle(page);
@@ -262,11 +272,11 @@ test.describe('indicar para amigos', () => {
     await openApp(page);
     await drawTitle(page);
     await openShare(page);
-    const target = page.locator('#share-friends .friend-target', { hasText: 'Bia' });
+    const target = page.locator('#share-friends .friend-circle', { hasText: 'Bia' });
     await target.focus();
     await page.keyboard.press('Enter');
     await expect(page.locator('#toast')).toHaveText('Enviado para Bia');
-    await expect(target).toHaveText('Bia ✓');
+    await expect(target.locator('.friend-circle__sent')).toBeVisible();
     await expect(target).toHaveAttribute('aria-disabled', 'true');
     await expect(target).toHaveAttribute('aria-label', 'Enviado para Bia');
     await expect(target).toBeFocused(); // o foco não se perde ao enviar
@@ -283,6 +293,17 @@ test.describe('indicar para amigos', () => {
     await target.click();
     await expect(page.locator('#toast')).toHaveText('Bia já recebeu este título.');
     expect(await page.evaluate(() => window.__db.title_shares.length)).toBe(1);
+  });
+
+  test('no celular, muitos amigos rolam de lado e os botões continuam inteiros na tela', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 700 });
+    await seed(page, { friends: Array.from({ length: 12 }, (_, i) => ({ ...BIA, friendship_id: `f${i}`, other_id: `u${i + 2}`, username: `bia${i}`, display_name: `Bia ${i}` })) });
+    await openApp(page);
+    await page.evaluate(() => import('/src/app/titleModal.js').then(m => m.carregarDetalhes(1, 'movie')));
+    await openShare(page);
+    await expect(page.locator('#share-friends .friend-circle')).toHaveCount(12);
+    const box = await page.locator('#btn-share-apps').boundingBox();
+    expect(box.x + box.width).toBeLessThanOrEqual(360);
   });
 
   test('sem amigos, explica como enviar pelo app', async ({ page }) => {
@@ -422,7 +443,7 @@ test.describe('conquistas sociais', () => {
       await openApp(page);
       await drawTitle(page);
       await openShare(page);
-      await page.locator('#share-friends .friend-target', { hasText: 'Bia' }).click();
+      await page.locator('#share-friends .friend-circle', { hasText: 'Bia' }).click();
       await expect(page.locator('#achievement-name')).toHaveText('Indicador');
       expect(await page.evaluate(() => window.__db.user_metadata.progress.social.sharesSent)).toBe(1);
     });

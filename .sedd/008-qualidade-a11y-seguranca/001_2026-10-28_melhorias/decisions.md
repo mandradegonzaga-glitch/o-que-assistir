@@ -874,6 +874,14 @@ Regras combinadas: cada etapa numa branch `redesign/etapa-N`, com commit e envio
 - M3 (voto "Tanto faz" e lista "Quase match") e R4 (até 2 reações, migração no banco): deixados para depois, mudam regra e dados.
 - Iniciais se fundindo dentro do coração: perderia quem deu match; ficam encostadas nele.
 
+## D001-076: Com uma janela aberta, o aviso aparece no alto
+
+**Data:** 2026-12-21 · **Tarefa:** T001-167
+
+**Decisão:** o aviso comum (`#toast`) sobe para o alto da tela enquanto houver janela aberta. As janelas compridas agora têm a ação principal presa no pé, e era ali que o aviso caía ("Desafio de hoje" cobria "Copiar para minhas listas"). O "Desfazer" continua embaixo, perto do dedo.
+
+**Alternativas consideradas:** não mostrar o desafio quando se entra por um link (caso especial, e os outros avisos continuariam cobrindo); subir o aviso só o tamanho do pé (cobriria o conteúdo no meio).
+
 ## D001-075: O voto da Cine-batalha não espera a animação
 
 **Data:** 2026-12-21 · **Tarefa:** T001-166

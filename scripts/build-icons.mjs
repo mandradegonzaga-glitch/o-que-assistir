@@ -37,7 +37,7 @@ export const ICONS = {
   // ---- roleta ----
   trash: ['regular'],
   // ---- título ----
-  'caret-left': ['bold'], 'caret-right': ['bold'], 'caret-up': ['bold'], check: ['bold'], 'list-plus': ['regular'],
+  'caret-left': ['bold'], 'caret-right': ['bold'], 'caret-up': ['bold'], check: ['bold'], plus: ['bold'], 'list-plus': ['regular'],
   ticket: ['regular', 'duotone'], 'share-network': ['regular'], prohibit: ['regular', 'duotone'], popcorn: ['duotone'],
   // ---- perfil ----
   trophy: ['duotone'], 'lock-key': ['regular', 'duotone'], 'floppy-disk': ['regular'], warning: ['duotone'],

@@ -6,6 +6,7 @@ import { genreWeights } from './tasteDna.js';
 // Com menos títulos com gênero que isso, a porcentagem diria pouco
 export const MATCH_MIN_TITLES = 3;
 const MATCH_SHARED_GENRES = 3;
+const MATCH_COMPARED_GENRES = 4;
 // Diferença mínima (em fração do histórico) para dizer "fulano curte mais X"
 const MIN_DIFFERENCE = 0.1;
 
@@ -34,9 +35,15 @@ export function joinNames(names) {
 
 // Títulos que os dois marcaram como vistos, na ordem do histórico do amigo (o mais recente primeiro).
 // O meu usa { id, type }; o do amigo, { tmdb_id, media_type }.
-export function titlesInCommon(mine, theirs) {
+export const titlesInCommon = (mine, theirs) => splitCommon(mine, theirs).common;
+
+// A mesma lista do amigo em duas partes: o que eu também tenho e o resto
+export function splitCommon(mine, theirs) {
   const seen = new Set((mine || []).map(i => `${kindOf(i?.type)}:${i?.id}`));
-  return (theirs || []).filter(i => seen.has(`${kindOf(i?.media_type)}:${i?.tmdb_id}`));
+  const common = [];
+  const rest = [];
+  (theirs || []).forEach(i => (seen.has(`${kindOf(i?.media_type)}:${i?.tmdb_id}`) ? common : rest).push(i));
+  return { common, rest };
 }
 
 export function compareTastes(mine, theirs) {
@@ -63,6 +70,11 @@ export function compareTastes(mine, theirs) {
     .sort((x, y) => Math.min(y.mine, y.theirs) - Math.min(x.mine, x.theirs) || byName(x, y))
     .slice(0, MATCH_SHARED_GENRES)
     .map(r => r.name);
+  // Lado a lado na tela: os gêneros que mais pesam na soma dos dois, em % do que cada um assiste
+  const genres = [...rows]
+    .sort((x, y) => (y.mine + y.theirs) - (x.mine + x.theirs) || byName(x, y))
+    .slice(0, MATCH_COMPARED_GENRES)
+    .map(r => ({ name: r.name, mine: Math.round(r.mine * 100), theirs: Math.round(r.theirs * 100) }));
   const most = key => {
     const other = key === 'mine' ? 'theirs' : 'mine';
     const best = rows
@@ -73,5 +85,5 @@ export function compareTastes(mine, theirs) {
 
   // Arredondado sem passar de 100 nem ficar abaixo de 0 por erro de ponto flutuante
   const score = Math.max(0, Math.min(100, Math.round(overlap * 100)));
-  return { ready: true, score, label: compatibilityLabel(score), shared, mineMore: most('mine'), theirsMore: most('theirs'), common };
+  return { ready: true, score, label: compatibilityLabel(score), shared, genres, mineMore: most('mine'), theirsMore: most('theirs'), common };
 }

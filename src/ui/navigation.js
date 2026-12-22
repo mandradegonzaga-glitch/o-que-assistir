@@ -30,7 +30,7 @@ export function rememberPreferences(prefs) {
 // centrado embaixo da aba atual. `animate` = desliza (trocou de tela); sem animar quando só o
 // tamanho mudou (fonte chegou, tela girou, a barra apareceu). Posição fracionada: offsetLeft
 // arredonda e o traço saía meio pixel fora do centro.
-const NAV_BARS = '.bottom-nav, .mode-tabs, .type-tabs'; // as abas de tipo do Início usam o mesmo traço
+const NAV_BARS = '.bottom-nav, .mode-tabs, .type-tabs, .friend-tabs'; // as abas de tipo e do perfil do amigo usam o mesmo traço
 
 function placeNavUnderline(bar, animate) {
     const underline = bar.querySelector('.nav-underline');
@@ -48,6 +48,8 @@ function placeNavUnderline(bar, animate) {
         underline.classList.add('is-moving');
     }
 }
+
+export const slideNavUnderline = bar => placeNavUnderline(bar, true);
 
 export function initNavUnderline() {
     document.querySelectorAll(NAV_BARS).forEach(bar => {

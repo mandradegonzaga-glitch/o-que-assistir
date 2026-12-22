@@ -156,6 +156,25 @@ test.describe('listas: link público', () => {
     expect(saved.map(l => `${l.name}:${l.items.map(i => i.id).join(',')}`)).toEqual(['Para a Bia:3,1']);
   });
 
+  test('no celular, o botão de copiar fica à vista numa lista comprida e nenhum aviso o cobre', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.addInitScript(({ token }) => {
+      window.__seed = { sharedLists: { [token]: {
+        name: 'Maratona', emoji: '🍿', owner: 'Ana', is_mine: false, list_id: null,
+        items: Array.from({ length: 30 }, (_, i) => ({ tmdb_id: i + 1, title: `Filme ${i + 1}`, poster_path: `/${i + 1}.jpg`, media_type: 'movie' })),
+      } } };
+    }, { token: TOKEN });
+    await page.goto(`/?lista=${TOKEN}`);
+    await expect(page.locator('#toast')).toHaveClass(/show/); // o desafio do dia, ao entrar
+    const copy = page.getByRole('button', { name: 'Copiar para minhas listas' });
+    await expect(copy).toBeInViewport({ ratio: 1 });
+    // Medido, e não clicado: o clique do Playwright esperaria o aviso sair
+    const [button, toast] = await Promise.all([copy, page.locator('#toast')].map(el => el.boundingBox()));
+    expect(toast.y + toast.height).toBeLessThan(button.y);
+    await copy.click();
+    await expect(page.locator('#toast')).toContainText('Copiada para as suas listas');
+  });
+
   test('link desligado ou quebrado avisa, sem abrir nada', async ({ page }) => {
     await page.goto(`/?lista=${TOKEN}`);
     await guestReady(page);

@@ -20,6 +20,8 @@
 
 ## Para retomar
 
+**2026-12-21 (etapa 7, a parte social; só local):** T001-167 / D001-076. Amigos, perfil do amigo, Compartilhar e lista por link. Falta o usuário conferir no navegador e no celular. Próximo: etapa 8 (perfil e progresso), depois a 9. Ideia guardada: mural "Bia acabou de ver" (pede banco e decisão de privacidade).
+
 **2026-12-21 (etapa 6 parte 2, commitada, só local):** branch enviada ao GitHub em 4f428a1 (autorizado). T001-166 / D001-075 feitos: chave e duelo da Cine-batalha, eclipse na Sessão às escuras, carta no Surpreenda-me. Conferido com dados reais e prints: sinopse não cobre mais a dupla nova com o mouse parado, e tudo cabe em 720 px. Próximo: etapa 7 (social), 8 e 9.
 
 **2026-12-09 (FIM DA SESSÃO):** tudo commitado em 4f428a1 (local, sem push; `AGENTS.md` continua sem rastrear e fora dos commits). Próximo passo do plano: etapa 6 parte 2 (Cine-batalha com chave e VS, Sessão às escuras com revelação em eclipse, Surpreenda-me com carta que vira, letterReveal); PERGUNTAR antes sobre captação de referências. M3 e R4 do Match ficaram para depois. Depois: etapas 7-9.

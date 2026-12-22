@@ -664,103 +664,117 @@
                 <p id="friends-unavailable" class="panel-hint text-center" hidden>Amigos indisponíveis no momento. Tente de novo mais tarde.</p>
 
                 <div id="friends-content" hidden>
-                    <div class="friends-add">
-                        <h2 class="panel-title panel-title--large"><svg class="ph icon icon-28 text-accent" data-icon="users-three" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M168,144a40,40,0,1,1-40-40A40,40,0,0,1,168,144ZM64,56A32,32,0,1,0,96,88,32,32,0,0,0,64,56Zm128,0a32,32,0,1,0,32,32A32,32,0,0,0,192,56Z" opacity="0.2"/><path d="M244.8,150.4a8,8,0,0,1-11.2-1.6A51.6,51.6,0,0,0,192,128a8,8,0,0,1,0-16,24,24,0,1,0-23.24-30,8,8,0,1,1-15.5-4A40,40,0,1,1,219,117.51a67.94,67.94,0,0,1,27.43,21.68A8,8,0,0,1,244.8,150.4ZM190.92,212a8,8,0,1,1-13.85,8,57,57,0,0,0-98.15,0,8,8,0,1,1-13.84-8,72.06,72.06,0,0,1,33.74-29.92,48,48,0,1,1,58.36,0A72.06,72.06,0,0,1,190.92,212ZM128,176a32,32,0,1,0-32-32A32,32,0,0,0,128,176ZM72,120a8,8,0,0,0-8-8A24,24,0,1,1,87.24,82a8,8,0,1,0,15.5-4A40,40,0,1,0,37,117.51,67.94,67.94,0,0,0,9.6,139.19a8,8,0,1,0,12.8,9.61A51.6,51.6,0,0,1,64,128,8,8,0,0,0,72,120Z"/></svg> Amigos</h2>
-                        <button type="button" class="btn-main w-full mb-12" data-action="friendInvite">Convidar amigo por link</button>
-                        <p class="section-note text-center">Quem abrir o link já pede amizade. Seu usuário é <strong id="my-username"></strong>.</p>
-                        <label for="friend-username" class="field-label">Ou adicione pelo usuário exato</label>
-                        <div class="input-row">
-                            <input type="text" id="friend-username" class="input-dark m-0" placeholder="@usuario" autocomplete="off" spellcheck="false" data-enter="friendAdd">
-                            <button type="button" class="btn-outline btn-compact" data-action="friendAdd">Adicionar</button>
-                        </div>
+                    <h2 class="panel-title panel-title--large"><svg class="ph icon icon-28 text-accent" data-icon="users-three" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M168,144a40,40,0,1,1-40-40A40,40,0,0,1,168,144ZM64,56A32,32,0,1,0,96,88,32,32,0,0,0,64,56Zm128,0a32,32,0,1,0,32,32A32,32,0,0,0,192,56Z" opacity="0.2"/><path d="M244.8,150.4a8,8,0,0,1-11.2-1.6A51.6,51.6,0,0,0,192,128a8,8,0,0,1,0-16,24,24,0,1,0-23.24-30,8,8,0,1,1-15.5-4A40,40,0,1,1,219,117.51a67.94,67.94,0,0,1,27.43,21.68A8,8,0,0,1,244.8,150.4ZM190.92,212a8,8,0,1,1-13.85,8,57,57,0,0,0-98.15,0,8,8,0,1,1-13.84-8,72.06,72.06,0,0,1,33.74-29.92,48,48,0,1,1,58.36,0A72.06,72.06,0,0,1,190.92,212ZM128,176a32,32,0,1,0-32-32A32,32,0,0,0,128,176ZM72,120a8,8,0,0,0-8-8A24,24,0,1,1,87.24,82a8,8,0,1,0,15.5-4A40,40,0,1,0,37,117.51,67.94,67.94,0,0,0,9.6,139.19a8,8,0,1,0,12.8,9.61A51.6,51.6,0,0,1,64,128,8,8,0,0,0,72,120Z"/></svg> Amigos</h2>
+                    <ul id="friends-list" class="friend-circles" aria-label="Seus amigos" data-friends-group hidden></ul>
+                    <div id="friends-empty" class="friends-empty">
+                        <p>Você ainda não tem amigos aqui. Quem abrir o seu link já pede amizade.</p>
+                        <button type="button" class="btn-main w-full" data-action="friendInvite">Convidar amigo por link</button>
                     </div>
 
-                    <div data-friends-group hidden>
+                    <div class="friends-group" data-friends-group hidden>
                         <h3 class="subsection-title">Pedidos para você</h3>
                         <ul id="friends-received" class="friend-list"></ul>
                     </div>
-                    <div data-friends-group hidden>
+                    <div class="friends-group" data-friends-group hidden>
                         <h3 class="subsection-title" id="title-shares-heading" tabindex="-1">Indicações para você</h3>
                         <ul id="title-shares" class="friend-list"></ul>
                     </div>
-                    <div data-friends-group hidden>
-                        <h3 class="subsection-title">Seus amigos</h3>
-                        <ul id="friends-list" class="friend-list"></ul>
-                    </div>
-                    <p id="friends-empty" class="section-note text-center">Você ainda não tem amigos aqui. Mande o link para alguém</p>
-                    <div data-friends-group hidden>
+                    <div class="friends-group" data-friends-group hidden>
                         <h3 class="subsection-title">Aguardando resposta</h3>
                         <ul id="friends-sent" class="friend-list"></ul>
                     </div>
-                    <div class="friends-privacy">
-                    <label class="provider-choice friends-share">
-                        <input type="checkbox" id="friends-share" data-change="toggleShareWithFriends">
-                        <span>Amigos podem ver o que assisti, minha lista e minhas conquistas</span>
-                    </label>
-                    <p class="section-note">Quem não é amigo nunca vê. Desligado, nem amigos veem.</p>
-                    <label class="provider-choice friends-share">
-                        <input type="checkbox" id="friends-notify" data-change="toggleDeviceNotify" aria-describedby="friends-notify-note">
-                        <span>Avisar neste aparelho quando chegar pedido, indicação ou convite</span>
-                    </label>
-                    <p id="friends-notify-note" class="section-note">Vale com o app aberto, mesmo em outra aba ou minimizado. Dentro do app os avisos aparecem sempre.</p>
+                    <div class="friends-group">
+                        <h3 class="subsection-title">Adicionar pelo usuário</h3>
+                        <div class="input-row">
+                            <input type="text" id="friend-username" class="input-dark m-0" placeholder="@usuario" aria-label="Usuário exato da pessoa" autocomplete="off" spellcheck="false" data-enter="friendAdd">
+                            <button type="button" class="btn-outline btn-compact" data-action="friendAdd">Adicionar</button>
+                        </div>
+                        <p class="section-note">Precisa ser o usuário exato. O seu é <strong id="my-username"></strong>.</p>
+                    </div>
+                    <div class="friends-group friends-privacy">
+                        <h3 class="subsection-title">Privacidade e avisos</h3>
+                        <label class="provider-choice friends-share">
+                            <input type="checkbox" id="friends-share" data-change="toggleShareWithFriends">
+                            <span>Amigos podem ver o que assisti, minha lista e minhas conquistas</span>
+                        </label>
+                        <p class="section-note">Quem não é amigo nunca vê. Desligado, nem amigos veem.</p>
+                        <label class="provider-choice friends-share">
+                            <input type="checkbox" id="friends-notify" data-change="toggleDeviceNotify" aria-describedby="friends-notify-note">
+                            <span>Avisar neste aparelho quando chegar pedido, indicação ou convite</span>
+                        </label>
+                        <p id="friends-notify-note" class="section-note">Vale com o app aberto, mesmo em outra aba ou minimizado. Dentro do app os avisos aparecem sempre.</p>
+                    </div>
                 </div>
-                </div>
-            
-            <button type="button" class="btn-outline w-full mt-20" data-action="closeModal" data-arg="modal-friends">Fechar</button>
+
+            <div class="sheet-foot">
+                <button type="button" class="btn-outline" data-action="closeModal" data-arg="modal-friends">Fechar</button>
+            </div>
         </div>
     </div>
 
     <!-- Perfil de amigo: antes do modal de título, que abre por cima dele -->
     <div id="modal-friend" class="modal-overlay">
-        <div class="modal-content modal-content--panel modal-content--wide" role="dialog" aria-modal="true" aria-labelledby="friend-title" tabindex="-1">
-            <div class="text-center">
+        <div class="modal-content modal-content--panel modal-content--wide friend-sheet" role="dialog" aria-modal="true" aria-labelledby="friend-title" tabindex="-1">
+            <div id="friend-ambient" class="poster-ambient" aria-hidden="true"></div>
+            <div class="friend-head">
                 <div class="avatar avatar--large" id="friend-avatar" aria-hidden="true"></div>
-                <h2 id="friend-title" class="match-pass__title m-0"></h2>
-                <p id="friend-handle" class="section-note"></p>
+                <h2 id="friend-title" class="friend-head__name"></h2>
+                <p id="friend-handle" class="friend-head__handle"></p>
+                <p id="friend-summary" class="friend-head__summary"></p>
             </div>
-            <button type="button" class="btn-main w-full mb-16" data-action="friendMatchCurrent">Chamar para um Match</button>
             <p id="friend-private" class="section-note text-center" hidden>Esta pessoa prefere não mostrar a atividade dela.</p>
             <div id="friend-activity">
-            <div class="friend-stats">
-                <div class="stat-card text-center"><div class="stat-card__value text-accent" id="friend-stat-watched">0</div><div class="stat-card__label">Assistidos</div></div>
-                <div class="stat-card text-center"><div class="stat-card__value text-accent" id="friend-stat-wants">0</div><div class="stat-card__label">Quer ver</div></div>
-                <div class="stat-card text-center"><div class="stat-card__value text-accent" id="friend-stat-badges">0</div><div class="stat-card__label">Conquistas</div></div>
-            </div>
+                <section id="friend-compat" class="duo" aria-label="Compatibilidade" hidden>
+                    <div id="friend-compat-result">
+                        <div class="duo-ticket">
+                            <span class="duo-ticket__name">Você</span>
+                            <p class="duo-ticket__score">
+                                <span id="friend-compat-score" class="sr-only"></span>
+                                <span id="friend-compat-count" class="duo-ticket__count" aria-hidden="true"></span>
+                                <span id="friend-compat-label" class="duo-ticket__label"></span>
+                            </p>
+                            <span id="friend-compat-name" class="duo-ticket__name"></span>
+                        </div>
+                        <ul id="friend-compat-genres" class="duo-genres" aria-label="Quanto cada gênero pesa no que cada um assiste"></ul>
+                        <p id="friend-compat-text" class="duo__text"></p>
+                    </div>
+                    <p class="section-note text-center" id="friend-compat-note" hidden></p>
+                </section>
 
-            <section id="friend-compat" class="friend-block compat" aria-labelledby="friend-compat-title" hidden>
-                <h3 class="subsection-title" id="friend-compat-title">Compatibilidade</h3>
-                <div id="friend-compat-result">
-                    <p class="compat__score"><span class="compat__value" id="friend-compat-score"></span> <span class="compat__label" id="friend-compat-label"></span></p>
-                    <div class="compat__meter" aria-hidden="true"><span id="friend-compat-bar"></span></div>
-                    <p class="compat__text" id="friend-compat-text"></p>
+                <div class="friend-tabs" role="tablist" aria-label="Títulos">
+                    <button type="button" id="friend-tab-together" class="friend-tab" role="tab" aria-controls="friend-panel-together" data-action="friendTab" data-arg="together">Em comum</button>
+                    <button type="button" id="friend-tab-history" class="friend-tab" role="tab" aria-controls="friend-panel-history" data-action="friendTab" data-arg="history">Já viu</button>
+                    <button type="button" id="friend-tab-watchlist" class="friend-tab" role="tab" aria-controls="friend-panel-watchlist" data-action="friendTab" data-arg="watchlist">Quer ver</button>
+                    <span class="nav-underline" aria-hidden="true"></span>
                 </div>
-                <p class="section-note" id="friend-compat-note" hidden></p>
-            </section>
-            <div id="friend-watched-box" class="friend-block" hidden>
-                <h3 class="subsection-title">Vocês dois já assistiram</h3>
-                <div id="friend-watched" class="friend-titles"></div>
+                <div id="friend-panel-together" class="friend-panel" role="tabpanel" aria-labelledby="friend-tab-together">
+                    <div id="friend-common-box" class="friend-block" hidden>
+                        <h3 class="subsection-title">Vocês dois querem ver</h3>
+                        <div id="friend-common" class="friend-titles"></div>
+                    </div>
+                    <div id="friend-watched-box" class="friend-block" hidden>
+                        <h3 class="subsection-title">Vocês dois já assistiram</h3>
+                        <div id="friend-watched" class="friend-titles"></div>
+                    </div>
+                    <p id="friend-together-empty" class="section-note" hidden>Nenhum título em comum por enquanto. Um Match ajuda a achar um.</p>
+                </div>
+                <div id="friend-panel-history" class="friend-panel" role="tabpanel" aria-labelledby="friend-tab-history" hidden>
+                    <div id="friend-history" class="friend-titles"></div>
+                    <p id="friend-history-note" class="section-note"></p>
+                    <div id="friend-badges-box" class="friend-block" hidden>
+                        <h3 class="subsection-title">Conquistas</h3>
+                        <div id="friend-badges" class="badge-grid"></div>
+                    </div>
+                </div>
+                <div id="friend-panel-watchlist" class="friend-panel" role="tabpanel" aria-labelledby="friend-tab-watchlist" hidden>
+                    <div id="friend-watchlist" class="friend-titles"></div>
+                    <p id="friend-watchlist-note" class="section-note"></p>
+                </div>
             </div>
-            <div id="friend-common-box" class="friend-block" hidden>
-                <h3 class="subsection-title">Vocês dois querem ver</h3>
-                <div id="friend-common" class="friend-titles"></div>
-            </div>
-            <div class="friend-block">
-                <h3 class="subsection-title">Já assistiu</h3>
-                <div id="friend-history" class="friend-titles"></div>
-            </div>
-            <div class="friend-block">
-                <h3 class="subsection-title">Quer assistir</h3>
-                <div id="friend-watchlist" class="friend-titles"></div>
-            </div>
-            <div id="friend-badges-box" class="friend-block" hidden>
-                <h3 class="subsection-title">Conquistas</h3>
-                <div id="friend-badges" class="badge-grid"></div>
-            </div>
-            </div>
-
-            <div class="grid-two mt-20">
-                <button type="button" class="btn-outline" data-action="friendUnfriendCurrent">Remover amizade</button>
-                <button type="button" class="btn-main" data-action="closeModal" data-arg="modal-friend">Fechar</button>
+            <button type="button" class="btn-clear-small friend-unfriend" data-action="friendUnfriendCurrent">Remover amizade</button>
+            <div class="sheet-foot">
+                <button type="button" class="btn-outline" data-action="closeModal" data-arg="modal-friend">Fechar</button>
+                <button type="button" class="btn-main" data-action="friendMatchCurrent">Chamar para um Match</button>
             </div>
         </div>
     </div>
@@ -771,15 +785,17 @@
             <h2 id="shared-list-title" class="panel-title"></h2>
             <p id="shared-list-owner" class="panel-hint text-center"></p>
             <div id="shared-list-items" class="results-grid shared-list__grid"></div>
-            <button type="button" id="shared-list-copy" class="btn-main w-full mt-20" data-action="copySharedList">Copiar para minhas listas</button>
-            <button type="button" class="btn-outline w-full mt-20" data-action="closeModal" data-arg="modal-shared-list">Fechar</button>
+            <div class="sheet-foot">
+                <button type="button" class="btn-outline" data-action="closeModal" data-arg="modal-shared-list">Fechar</button>
+                <button type="button" id="shared-list-copy" class="btn-main" data-action="copySharedList">Copiar para minhas listas</button>
+            </div>
         </div>
     </div>
 
     <div id="modal-resultado" class="modal-overlay">
         <div class="modal-content title-sheet" role="dialog" aria-modal="true" aria-labelledby="m-title" tabindex="-1">
             <!-- Fundo com a cor do pôster: o próprio pôster, bem desfocado (src/app/titleModal.js) -->
-            <div id="m-ambient" class="title-ambient" aria-hidden="true"></div>
+            <div id="m-ambient" class="poster-ambient" aria-hidden="true"></div>
             <!-- "X" no alto (pedido do usuário): fecha como o "Fechar" do fim, a alça e o Esc -->
             <button type="button" class="title-close" data-action="closeModal" data-arg="modal-resultado" aria-label="Fechar"><span data-ph="x" data-weight="bold" aria-hidden="true"></span></button>
             <div class="modal-poster-container">
@@ -929,22 +945,29 @@
     </div>
 
     <div id="modal-share" class="modal-overlay">
-        <div class="modal-content modal-content--panel" role="dialog" aria-modal="true" aria-labelledby="share-title" aria-describedby="share-subtitle" tabindex="-1">
+        <div class="modal-content modal-content--panel modal-content--wide" role="dialog" aria-modal="true" aria-labelledby="share-title" aria-describedby="share-subtitle" tabindex="-1">
             <h2 class="panel-title" id="share-title">Compartilhar</h2>
             <p id="share-subtitle" class="panel-hint text-center"></p>
-            <button type="button" id="btn-share-apps" class="btn-main w-full mb-12" data-action="compartilharApps"><span id="share-apps-label" class="btn-label">WhatsApp e outros apps</span></button>
-            <div id="share-whatsapp" hidden>
-                <button type="button" id="btn-share-whatsapp" class="btn-outline w-full" data-action="compartilharWhatsapp" aria-describedby="share-whatsapp-note"><span class="btn-label">WhatsApp</span></button>
-                <p id="share-whatsapp-note" class="section-note text-center mb-12"></p>
+            <div class="share-body">
+                <!-- O ingresso que vai junto (src/app/ticket.js) -->
+                <div id="share-ticket" class="share-ticket"><img id="share-ticket-image" alt="" width="1080" height="1350" hidden></div>
+                <div class="share-options">
+                    <div id="share-friends" class="share-friends" hidden>
+                        <h3 class="subsection-title">Enviar para amigos do app</h3>
+                        <div class="friend-circles"></div>
+                    </div>
+                    <button type="button" id="btn-share-apps" class="btn-main w-full" data-action="compartilharApps"><span id="share-apps-label" class="btn-label">WhatsApp e outros apps</span></button>
+                    <div id="share-whatsapp" hidden>
+                        <button type="button" id="btn-share-whatsapp" class="btn-outline w-full" data-action="compartilharWhatsapp" aria-describedby="share-whatsapp-note"><span class="btn-label">WhatsApp</span></button>
+                        <p id="share-whatsapp-note" class="section-note"></p>
+                    </div>
+                    <p class="section-note">Vão junto a sinopse, o elenco, onde assistir e o link do título.</p>
+                    <p id="share-friends-hint" class="section-note" hidden></p>
+                </div>
             </div>
-            <p class="section-note text-center">Vai com o ingresso, a sinopse, o elenco, onde assistir e o link do título.</p>
-            <div id="share-friends" class="share-friends" hidden>
-                <h3 class="subsection-title">Enviar para amigos do app</h3>
-                <div class="friend-targets"></div>
-                <p class="section-note">Aparece na caixa de indicações de quem recebe.</p>
+            <div class="sheet-foot">
+                <button type="button" class="btn-outline" data-action="closeModal" data-arg="modal-share">Fechar</button>
             </div>
-            <p id="share-friends-hint" class="section-note text-center" hidden></p>
-            <button type="button" class="btn-outline w-full mt-20" data-action="closeModal" data-arg="modal-share">Fechar</button>
         </div>
     </div>
 
@@ -1288,8 +1311,8 @@
                 <summary><span class="ph-slot" data-ph="users-three" data-weight="duotone" aria-hidden="true"></span> Amigos</summary>
                 <p>Precisa de uma conta. No ícone de pessoas, lá em cima:</p>
                 <ul>
-                    <li>Adicione pelo <strong>@usuário</strong> ou mande seu <strong>link de convite</strong>.</li>
-                    <li>No perfil de um amigo: a <strong>compatibilidade</strong> de gostos, o que ele assistiu (com as reações) e o que os dois querem ver.</li>
+                    <li>Mande seu <strong>link de convite</strong> (o “+” ao lado dos amigos) ou adicione pelo <strong>@usuário</strong>.</li>
+                    <li>Toque num amigo para ver a <strong>compatibilidade</strong> de gostos, o que vocês têm <strong>em comum</strong>, o que a pessoa já viu (com as reações) e o que quer ver.</li>
                     <li>Indique títulos e chame para um Match. Prefere privacidade? Desmarque “Amigos podem ver o que assisti…”.</li>
                 </ul>
             </details>

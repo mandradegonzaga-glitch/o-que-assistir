@@ -1,5 +1,5 @@
 import { describe, it, expect } from '@jest/globals';
-import { compareTastes, compatibilityLabel, joinNames, titlesInCommon } from '../../src/domain/tasteMatch.js';
+import { compareTastes, compatibilityLabel, joinNames, splitCommon, titlesInCommon } from '../../src/domain/tasteMatch.js';
 
 const mine = (id, genres, type = 'movie') => ({ id, type, genres });
 const theirs = (id, genres, type = 'movie') => ({ tmdb_id: id, media_type: type, genres });
@@ -84,5 +84,28 @@ describe('labels and names', () => {
     expect(joinNames(['Terror'])).toBe('Terror');
     expect(joinNames(['Terror', 'Comédia'])).toBe('Terror e Comédia');
     expect(joinNames(['A', 'B', 'C'])).toBe('A, B e C');
+  });
+});
+
+describe('splitCommon', () => {
+  it('separates what both have from the rest, keeping the order and never mixing movie and series ids', () => {
+    const list = [theirs(3, []), theirs(1, [], 'tv'), theirs(1, []), theirs(2, [])];
+    const { common, rest } = splitCommon([mine(1, []), mine(2, [])], list);
+    expect(common.map(i => i.tmdb_id)).toEqual([1, 2]);
+    expect(rest).toEqual([list[0], list[1]]);
+    expect(splitCommon(undefined, undefined)).toEqual({ common: [], rest: [] });
+  });
+});
+
+describe('compared genres', () => {
+  it('brings the heaviest genres of the two together, at most 4, with the share of each one', () => {
+    const a = [[27], [27], [35], [28]].map((g, i) => mine(i, g));
+    const b = [[27], [18], [18], [28], [16]].map((g, i) => theirs(i + 10, g));
+    expect(compareTastes(a, b).genres).toEqual([
+      { name: 'Terror', mine: 50, theirs: 20 },
+      { name: 'Ação', mine: 25, theirs: 20 },
+      { name: 'Drama', mine: 0, theirs: 40 },
+      { name: 'Comédia', mine: 25, theirs: 0 },
+    ]);
   });
 });

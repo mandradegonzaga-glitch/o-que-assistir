@@ -12,7 +12,7 @@ Direção decidida nas varreduras do Dribbble (2026-11-06 a 08) e nas etapas 1 a
 - **Personalidade:** noturno, divertido e decidido. O app escolhe por você, sem cerimônia.
 - **Mundo:** uma sala de cinema à noite: ingresso, canhoto, letreiro, a luz da tela no escuro.
 - **Momentos** (onde a cor e o capricho moram): o pôster e o fundo ambiente com a cor dele, a revelação do sorteio (o ingresso da marca no clique e, por cima, a pilha de pôsteres, que cai sem esperar as imagens: cada um mostra o verso do ingresso até a sua chegar; o sorteado vira ingresso com o canhoto "Sessão de hoje", 2026-12-05), o ingresso gerado, o Deu Match! e o cartão do Perfil de gosto.
-- **Assinatura:** o ingresso: cantos recortados, canhoto, picote. Aparece no sorteio, no ingresso compartilhado e no Perfil de gosto, e não vira enfeite em outros lugares.
+- **Assinatura:** o ingresso: cantos recortados, canhoto, picote. Aparece no sorteio, no ingresso compartilhado, no Perfil de gosto e na compatibilidade com um amigo (2026-12-21), e não vira enfeite em outros lugares.
 
 ## Cor
 
@@ -56,6 +56,10 @@ Direção decidida nas varreduras do Dribbble (2026-11-06 a 08) e nas etapas 1 a
 
 - **Bolinha de status (decisão do dono, 2026-11-10): só quando informa.** Amigo online, Match ao vivo, novidade não vista. Nunca como enfeite.
 - Pílulas para filtros e tipos; cartões sem cartão dentro de cartão.
+- **Pé preso (`.sheet-foot`, 2026-12-21):** janela comprida deixa "Fechar" e a ação principal sempre à vista. Com janela aberta, o aviso vai para o alto.
+- **Pessoas em círculos (2026-12-21, ref. Reelmark e Weto):** 60px, inicial e nome embaixo; no celular a fileira rola de lado com o próximo cortado na borda, no computador quebra linha. Um toque faz a ação; enviado = selo verde de certo.
+- **Perfil do amigo (2026-12-21):** fundo com a cor de um título em comum, ingresso dos dois (nome de cada lado do picote, porcentagem no meio, que sobe uma vez), gêneros lado a lado (você na cor do tipo, o amigo em cinza) e abas de texto Em comum · Já viu · Quer ver. Um título aparece numa aba só.
+- **Lista por link (2026-12-21):** os pôsteres abrem em leque e se acomodam na grade (1 s, uma vez), 5 por linha no computador e 3 no celular.
 - Esqueletos no formato exato da tela que vai chegar.
 - Foco visível em todo elemento interativo (`:focus-visible`), sem atraso.
 - **Página da série (2026-12-08, ref. CineWave):** o próximo episódio fica numa barra presa no pé (progresso à esquerda, que leva aos episódios; botão cheio na cor do tipo "Vi o T01E03" à direita, que marca e já passa ao seguinte). Série nunca vista: "Começar · N episódios" e o T01E01. Some quando a série acaba.
