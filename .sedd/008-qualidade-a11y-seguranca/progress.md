@@ -20,7 +20,16 @@
 
 ## Para retomar
 
-**2026-12-21 (etapa 8, perfil e progresso; só local):** T001-168 / D001-077. Falta o usuário conferir no navegador e no celular. Próximo: etapa 9 (Match antes de votar, entrar/criar conta/recuperar senha, "Como usar").
+**2026-12-21 (etapa 8, perfil e progresso; commit 4b3d5c2, SÓ LOCAL):** T001-168 / D001-077. **O usuário vai validar as etapas 7 e 8 antes da próxima sessão.** Ao retomar:
+1. Perguntar o que ele achou das etapas 7 e 8 e corrigir o que apontar.
+2. Pedir ok para o push (branch `redesign/o-que-jogar`; o GitHub está em 22d731b, etapa 7). Nada para `main` até o fim do redesign.
+3. Etapa 9: Match antes de votar, entrar/criar conta/recuperar senha e "Como usar". Começa pela captação (clleancode livre: círculos em arco e FAQ em sanfona), depois proposta e aprovação.
+
+Não conferido na 7 e na 8: conta real com dados reais, celular de verdade, ritmo das animações (leque, porcentagem, medalhas), "Continue assistindo" em foto (só pelos testes).
+Fraco: Progresso ainda tem quase três telas de rolagem no celular; em tela baixa no computador, os desafios e os pôsteres do perfil do amigo só aparecem depois de rolar.
+Visto e não mexido: o bilhete "Conquista desbloqueada" cobre o meio das janelas por 5 s; "Enviar para um amigo" do Match ainda com os botões antigos; ícones da espada e do "Voltar" da Cine-batalha um pouco altos; perfil do convidado mostra "C" e o topo mostra o boneco.
+Em aberto com o usuário: mural "Bia acabou de ver" (banco e privacidade); acesso automático para o Supabase não pausar.
+Testes: Jest 544, banco 26, e2e 421 (420 na suíte; o do texto do XP foi atualizado e passou no arquivo dele). Para rodar o e2e em duas metades, subir antes o servidor da 5175 (`npx http-server -p 5175 -c-1`): as duas tentam abrir a porta ao mesmo tempo e uma nem começa.
 
 **2026-12-21 (etapa 7, a parte social; no GitHub em 22d731b):** T001-167 / D001-076. Amigos, perfil do amigo, Compartilhar e lista por link. Falta o usuário conferir no navegador e no celular. Próximo: etapa 8 (perfil e progresso), depois a 9. Ideia guardada: mural "Bia acabou de ver" (pede banco e decisão de privacidade).
 
