@@ -165,23 +165,25 @@ function renderBadges() {
     const unlocked = statuses.filter(s => s.unlocked).length;
     document.getElementById('badges-progress-label').textContent = `${formatCount(unlocked)} de ${formatCount(statuses.length)}`;
 
-    const nearest = nearestBadges(statuses);
-    document.getElementById('badges-nearest-box').hidden = nearest.length === 0;
-    document.getElementById('badges-nearest').replaceChildren(...nearest.map(medalRow));
+    const earned = document.getElementById('badges-earned');
+    earned.replaceChildren(medalGrid(statuses.filter(s => s.unlocked)));
+    if (!medalsEntered) enterMedalsOnce(earned);
+    medalsEntered = true;
 
-    const container = document.getElementById('badges-container');
-    let shown = 0;
-    container.replaceChildren(...BADGE_CATEGORIES.flatMap(category => {
+    // As que faltam: as três mais perto à vista; todas, por categoria, só ao pedir
+    const missing = statuses.filter(s => !s.unlocked);
+    document.getElementById('badges-missing-box').hidden = missing.length === 0;
+    document.getElementById('badges-nearest').replaceChildren(...nearestBadges(statuses).map(medalRow));
+    document.getElementById('badges-missing-details').open = false;
+    document.getElementById('badges-missing-label').textContent = `Ver todas as que faltam (${formatCount(missing.length)})`;
+    document.getElementById('badges-missing').replaceChildren(...BADGE_CATEGORIES.flatMap(category => {
+        const ofCategory = missing.filter(s => s.badge.category === category);
+        if (ofCategory.length === 0) return [];
         const title = document.createElement('h4');
         title.className = 'badge-category';
         title.textContent = category;
-        const ofCategory = statuses.filter(s => s.badge.category === category);
-        const grid = medalGrid(ofCategory, shown);
-        shown += ofCategory.length;
-        return [title, grid];
+        return [title, medalGrid(ofCategory)];
     }));
-    if (!medalsEntered) enterMedalsOnce(container);
-    medalsEntered = true;
 }
 
 registerActions({

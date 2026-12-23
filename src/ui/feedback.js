@@ -129,10 +129,10 @@ export function createConfetti() {
     }
 }
 
-// Bilhete de conquista: momento próprio para o desbloqueio, sem interromper o que a pessoa faz.
+// Faixa de conquista: momento próprio para o desbloqueio, sem interromper o que a pessoa faz.
 // Fila: avisos que chegam juntos (ex.: conquista + desafio do dia) aparecem um depois do outro, em vez
 // de o segundo apagar o primeiro. A conquista vem antes, depois o nível, depois desafio e meta.
-const ACHIEVEMENT_MS = 5000;
+const ACHIEVEMENT_MS = 3200;
 const ACHIEVEMENT_GAP_MS = 350;
 const priorityOf = kicker => (kicker === 'Conquista desbloqueada' ? 0 : kicker === 'Novo nível' ? 1 : 2);
 const achievementQueue = [];
@@ -145,10 +145,12 @@ function showNextAchievement() {
     achievementScheduled = false;
     if (achievementBusy || achievementHolds || achievementQueue.length === 0) return;
     achievementQueue.sort((a, b) => a.priority - b.priority || a.order - b.order);
-    const { name, desc, icon, kicker } = achievementQueue.shift();
+    const { name, desc, icon, color, kicker } = achievementQueue.shift();
     achievementBusy = true;
     document.querySelector('.achievement__kicker').textContent = kicker;
-    document.getElementById('achievement-icon').innerHTML = BADGE_ICONS[icon] || '';
+    const disc = document.getElementById('achievement-icon');
+    disc.innerHTML = BADGE_ICONS[icon] || '';
+    disc.dataset.color = color;
     document.getElementById('achievement-name').textContent = name;
     document.getElementById('achievement-desc').textContent = desc;
     const box = document.getElementById('achievement');
@@ -156,18 +158,22 @@ function showNextAchievement() {
     box.classList.remove('show');
     requestAnimationFrame(() => box.classList.add('show'));
     createConfetti();
+    achievementTimer = setTimeout(closeAchievement, ACHIEVEMENT_MS);
+}
+
+function closeAchievement() {
     clearTimeout(achievementTimer);
-    achievementTimer = setTimeout(() => {
-        box.classList.remove('show');
-        box.hidden = true;
-        achievementBusy = false;
-        if (achievementQueue.length) setTimeout(showNextAchievement, ACHIEVEMENT_GAP_MS);
-    }, ACHIEVEMENT_MS);
+    const box = document.getElementById('achievement');
+    box.classList.remove('show');
+    box.hidden = true;
+    achievementBusy = false;
+    if (achievementQueue.length) setTimeout(showNextAchievement, ACHIEVEMENT_GAP_MS);
 }
 
 let achievementOrder = 0;
-export function showAchievement({ name, desc, icon, kicker = 'Conquista desbloqueada' }) {
-    achievementQueue.push({ name, desc, icon, kicker, priority: priorityOf(kicker), order: achievementOrder++ });
+// color: a cor da medalha (as de src/domain/badges.js)
+export function showAchievement({ name, desc, icon, color = 'gold', kicker = 'Conquista desbloqueada' }) {
+    achievementQueue.push({ name, desc, icon, color, kicker, priority: priorityOf(kicker), order: achievementOrder++ });
     scheduleAchievement();
 }
 
@@ -194,6 +200,7 @@ export function holdAchievements() {
 
 registerActions({
     click: {
+        closeAchievement,
         undoLast,
     },
 });

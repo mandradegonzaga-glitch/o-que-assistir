@@ -4549,59 +4549,35 @@ button:focus-visible,
 .modal-title[data-size="mid"] { font-size: 1.6rem; }
 .modal-title[data-size="long"] { font-size: 1.35rem; line-height: 1.15; }
 
-/* ==================== CONQUISTAS ==================== */
+/* Conquista, nível e desafio: faixa fina no alto, com a medalha; um toque fecha */
 .achievement {
-    --notch: 10px;
     position: fixed;
+    top: calc(var(--space-sm) + env(safe-area-inset-top));
     left: 50%;
-    bottom: calc(var(--space-xl) + env(safe-area-inset-bottom));
     z-index: 3100;
     display: flex;
     align-items: center;
-    gap: var(--space-md);
-    width: min(380px, calc(100vw - 32px));
-    padding: var(--space-md) var(--space-lg);
-    background: var(--accent-gold);
-    color: var(--accent-on);
-    transform: translate(-50%, 140%);
+    gap: 12px;
+    width: max-content;
+    max-width: min(420px, 100vw - 24px);
+    min-height: var(--achievement-height);
+    padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-sm);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-xl);
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow-lg);
+    transform: translate(-50%, -160%);
     transition: transform var(--duration-slow) var(--ease-bounce);
-    -webkit-mask:
-        radial-gradient(circle var(--notch) at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat,
-        radial-gradient(circle var(--notch) at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
-    mask:
-        radial-gradient(circle var(--notch) at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat,
-        radial-gradient(circle var(--notch) at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
+    cursor: pointer;
 }
-
-.achievement.show {
-    transform: translate(-50%, 0);
-}
-
-.achievement__icon {
-    width: 44px;
-    height: 44px;
-    flex-shrink: 0;
-}
-
-.achievement__body {
-    min-width: 0;
-    padding-left: var(--space-md);
-    border-left: 2px dashed color-mix(in srgb, var(--accent-on) 35%, transparent);
-}
-
-.achievement__kicker,
-.achievement__desc {
-    font-size: 0.85rem;
-    line-height: 1.3;
-}
-
-.achievement__name {
-    font-family: var(--font-family);
-    font-size: 1.6rem;
-    font-weight: 900;
-    line-height: 1.1;
-    overflow-wrap: anywhere;
-}
+.achievement[hidden] { display: none; }
+.achievement.show { transform: translate(-50%, 0); }
+.achievement .medal__disc { width: 44px; height: 44px; }
+.achievement .medal__disc svg { width: 22px; height: 22px; }
+.achievement__body { min-width: 0; }
+.achievement__name { font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.achievement__text { color: var(--text-secondary); font-size: 0.8rem; line-height: 1.35; }
+.achievement__kicker::after { content: '.'; }
 
 /* Barra de andamento (nível, desafio, meta) */
 .progress-track {
@@ -6201,11 +6177,6 @@ body:has(#pwa-install-banner) {
 .undo-toast,
 .undo-toast.show {
     visibility: visible;
-}
-
-/* Conquista acima da fileira dos avisos e do "voltar ao topo" */
-.achievement {
-    bottom: calc(var(--floor) + 96px + var(--banner-lift)); /* cabe um aviso de 2 linhas embaixo */
 }
 
 /* A faixa embaixo de tudo; no computador termina antes do "voltar ao topo" */
@@ -8716,6 +8687,10 @@ body:has(.container[inert]) #toast {
     top: calc(var(--space-md) + env(safe-area-inset-top));
     bottom: auto;
 }
+/* Os dois no alto: o aviso espera embaixo da faixa de conquista */
+body:has(.container[inert]):has(.achievement:not([hidden])) #toast {
+    top: calc(var(--space-md) * 2 + var(--achievement-height) + env(safe-area-inset-top));
+}
 
 /* ==================== Etapa 8: perfil e progresso ==================== */
 #modal-profile .profile-head { margin-bottom: var(--space-md); }
@@ -8724,17 +8699,17 @@ body:has(.container[inert]) #toast {
 #profile-email:disabled { color: var(--text-secondary); background: none; }
 
 /* Nível: o alto da aba Progresso */
-.progress-level { text-align: center; }
-.progress-level__name { margin: 0; font-size: 1.8rem; font-weight: 800; line-height: 1.15; }
-.progress-level__xp { margin: var(--space-xs) 0 var(--space-md); color: var(--text-secondary); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
-.progress-level__log { margin-top: var(--space-xs); color: var(--text-secondary); font-size: 0.85rem; }
+:root { --achievement-height: 62px; }
+.progress-level { padding: var(--space-md); border-radius: var(--radius-md); background: var(--bg-secondary); }
+.progress-level__name { margin: 0; font-size: 1.5rem; font-weight: 800; line-height: 1.15; }
+.progress-level__xp { margin: 0 0 var(--space-sm); color: var(--text-secondary); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.progress-level__log { margin: var(--space-xs) 0 calc(-1 * var(--space-sm)); color: var(--text-secondary); font-size: 0.85rem; }
 .progress-level__log[hidden] { display: none; }
-.progress-level__log summary { width: fit-content; margin-inline: auto; line-height: 44px; cursor: pointer; }
+.progress-level__log summary { width: fit-content; line-height: 44px; cursor: pointer; }
 .xp-log { margin: 0; padding: 0; list-style: none; line-height: 1.7; }
 
 /* Sequência: os últimos 7 dias, com os dela acesos */
-.streak { padding: var(--space-md); border-radius: var(--radius-md); background: var(--bg-secondary); }
-.streak__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-sm); }
+.streak__head { margin-top: var(--space-lg); display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-sm); }
 .streak__best { margin: 0; color: var(--text-secondary); font-size: 0.85rem; }
 .streak__days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: var(--space-md) 0 0; padding: 0; list-style: none; }
 .streak__day { display: grid; justify-items: center; gap: 6px; color: var(--text-tertiary); font-size: 0.8rem; }
@@ -8742,7 +8717,7 @@ body:has(.container[inert]) #toast {
 .streak__dot { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--bg-elevated); }
 .streak__dot svg { width: 20px; height: 20px; }
 .is-visited .streak__dot { background: var(--accent-primary); color: var(--accent-on); }
-.sheet-panel .challenges { margin-bottom: 0; }
+.sheet-panel .challenges { margin: 12px 0 0; }
 
 /* Medalhas: o anel enche conforme o andamento e, completo, ganha a cor da conquista */
 .medals-count { margin: 0; color: var(--text-secondary); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
@@ -8815,6 +8790,11 @@ body:has(.container[inert]) #toast {
 .medal-row__text { display: grid; flex: 1; min-width: 0; line-height: 1.35; }
 .medal-row__text span { color: var(--text-secondary); font-size: 0.85rem; }
 .medal-row__count { flex: none; color: var(--text-secondary); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+
+.medals-earned { margin-top: var(--space-md); }
+.medals-missing { margin-top: var(--space-md); }
+.medals-missing summary { width: fit-content; line-height: 44px; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+.medals-missing summary:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 
 /* Entram uma a uma, na primeira vez que aparecem (src/ui/medals.js) */
 .is-waiting .medal { opacity: 0; }

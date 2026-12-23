@@ -25,11 +25,10 @@ function medalItems(status, index) {
   return [item, detail];
 }
 
-// firstIndex: posição da primeira medalha na tela, para a entrada seguir de um grupo para o outro
-export function medalGrid(statuses, firstIndex = 0) {
+export function medalGrid(statuses) {
   const list = document.createElement('ul');
   list.className = 'medals';
-  list.append(...statuses.flatMap((status, i) => medalItems(status, firstIndex + i)));
+  list.append(...statuses.flatMap((status, i) => medalItems(status, i)));
   return list;
 }
 

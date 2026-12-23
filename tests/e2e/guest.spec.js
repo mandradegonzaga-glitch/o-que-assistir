@@ -102,7 +102,10 @@ test.describe('convidado', () => {
       if (!localStorage.getItem('guest_progress')) localStorage.setItem('guest_progress', JSON.stringify({ xp: 97, streak: 6, bestStreak: 6, lastVisit: day, log: [] }));
     });
     await enterAsGuest(page);
-    await expect(page.locator('#achievement')).toBeVisible();
+    // Um toque fecha a faixa, e a próxima da fila entra sem esperar os 3 s
+    await expect(page.locator('#achievement-name')).toHaveText('Foguinho');
+    await page.locator('#achievement').click();
+    await expect(page.locator('#achievement-name')).toHaveText('Nível Aprendiz', { timeout: 2000 });
     await openProfile(page, 'Progresso');
     await expect(page.locator('#streak-current')).toHaveText('7 dias seguidos');
     await expect(page.locator('#profile-summary')).toHaveText('7 dias seguidos, nível Aprendiz');
@@ -121,8 +124,14 @@ test.describe('convidado', () => {
     });
     await enterAsGuest(page);
     await openProfile(page, 'Progresso');
-    const medal = name => page.locator('#badges-container').getByRole('button', { name });
-    const detail = page.locator('#badges-container .medal-detail:visible');
+    const medal = name => page.locator('#profile-panel-progress').getByRole('button', { name });
+    const detail = page.locator('#badges-missing .medal-detail:visible');
+
+    // Mais perto de sair à vista: a que tem mais andamento vem primeiro. As outras, só ao pedir
+    await expect(page.locator('#badges-nearest li')).toHaveCount(3);
+    await expect(page.locator('#badges-nearest li').first()).toContainText('Constante');
+    await expect(medal('Constante')).toBeHidden();
+    await page.getByText('Ver todas as que faltam (25)').click();
 
     // Sequência de 7 dias: Constante (30) está em 7 de 30, no anel e na explicação
     await medal('Constante').click();
@@ -130,21 +139,19 @@ test.describe('convidado', () => {
     await expect(detail).toHaveText(/30 dias seguidos no app\s*7 de 30/);
     expect(await medal('Constante').locator('.medal__disc').evaluate(el => Number(el.style.getPropertyValue('--done')))).toBeCloseTo(7 / 30);
     // A explicação abre embaixo da linha da medalha, sem empurrar as vizinhas
-    const [medalBox, detailBox, nextBox] = [await medal('Constante').boundingBox(), await detail.boundingBox(), await medal('Foguinho').boundingBox()];
+    const [medalBox, detailBox, nextBox] = [await medal('Constante').boundingBox(), await detail.boundingBox(), await medal('Madrugador').boundingBox()];
     expect(detailBox.y).toBeGreaterThanOrEqual(medalBox.y + medalBox.height);
     expect(nextBox.y).toBeLessThan(detailBox.y);
 
     // Uma por vez; tocar de novo fecha
-    await medal('Foguinho').click();
-    await expect(detail).toHaveText(/Desbloqueada/);
     await medal('Madrugador').click(); // "fez ou não fez" não mostra contagem
     await expect(detail).toHaveText(/Ainda não desbloqueada/);
     await medal('Madrugador').click();
     await expect(detail).toHaveCount(0);
 
-    // Mais perto de sair: a que tem mais andamento vem primeiro
-    await expect(page.locator('#badges-nearest li')).toHaveCount(3);
-    await expect(page.locator('#badges-nearest li').first()).toContainText('Constante');
+    // A ganha fica à parte, também com a explicação
+    await medal('Foguinho').click();
+    await expect(page.locator('#badges-earned .medal-detail:visible')).toHaveText(/Desbloqueada/);
   });
 });
 

@@ -1005,25 +1005,22 @@
             </div>
 
             <div id="profile-panel-progress" class="sheet-panel" role="tabpanel" aria-labelledby="profile-tab-progress" hidden>
-                <section class="progress-level" aria-label="Nível">
+                <section class="progress-level">
                     <p class="progress-level__name" id="level-name"></p>
                     <p class="progress-level__xp" id="level-xp"></p>
                     <div class="progress-track" role="progressbar" id="level-bar" aria-label="Progresso até o próximo nível" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
                         <div class="progress-track__fill" id="level-fill"></div>
                     </div>
-                    <details class="progress-level__log" id="xp-log-box">
-                        <summary>Últimos pontos</summary>
-                        <ul id="xp-log" class="xp-log"></ul>
-                    </details>
-                </section>
-                <section class="streak profile-block" aria-label="Sequência">
                     <div class="streak__head">
                         <h3 class="subsection-title m-0" id="streak-current"></h3>
                         <p class="streak__best" id="streak-best"></p>
                     </div>
                     <ol class="streak__days" id="streak-days"></ol>
+                    <details class="progress-level__log" id="xp-log-box">
+                        <summary>Últimos pontos</summary>
+                        <ul id="xp-log" class="xp-log"></ul>
+                    </details>
                 </section>
-                <div class="profile-block">
                 <!-- Desafio do dia e meta da semana -->
                 <div class="challenges" role="group" aria-label="Desafios">
                     <div class="challenge" id="challenge-daily">
@@ -1043,17 +1040,20 @@
                         </div>
                     </div>
                 </div>
-                </div>
-                <section class="profile-block" id="badges-nearest-box">
-                    <h3 class="subsection-title">Mais perto de sair</h3>
-                    <ul id="badges-nearest" class="medal-rows"></ul>
-                </section>
                 <section class="profile-block">
                     <div class="row-between">
                         <h3 class="subsection-title m-0">Conquistas</h3>
                         <p id="badges-progress-label" class="medals-count"></p>
                     </div>
-                    <div id="badges-container" data-medals></div>
+                    <div id="badges-earned" class="medals-earned" data-medals></div>
+                    <div id="badges-missing-box">
+                        <h4 class="badge-category">Mais perto de sair</h4>
+                        <ul id="badges-nearest" class="medal-rows"></ul>
+                        <details class="medals-missing" id="badges-missing-details">
+                            <summary id="badges-missing-label"></summary>
+                            <div id="badges-missing" data-medals></div>
+                        </details>
+                    </div>
                 </section>
             </div>
 
@@ -1142,13 +1142,12 @@
         </div>
     </div>
 
-    <!-- Bilhete de conquista: aparece sobre tudo, sem bloquear -->
-    <div id="achievement" class="achievement" role="status" aria-live="polite" hidden>
-        <div class="achievement__icon" id="achievement-icon"></div>
+    <!-- Conquista: faixa no alto, sobre tudo e sem bloquear; um toque fecha -->
+    <div id="achievement" class="achievement" role="status" aria-live="polite" data-action="closeAchievement" hidden>
+        <span class="medal__disc is-unlocked" id="achievement-icon" style="--done:1" aria-hidden="true"></span>
         <div class="achievement__body">
-            <p class="achievement__kicker">Conquista desbloqueada</p>
             <p class="achievement__name" id="achievement-name"></p>
-            <p class="achievement__desc" id="achievement-desc"></p>
+            <p class="achievement__text"><span class="achievement__kicker">Conquista desbloqueada</span> <span id="achievement-desc"></span></p>
         </div>
     </div>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>

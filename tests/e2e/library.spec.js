@@ -359,6 +359,7 @@ test.describe('topo', () => {
 
     await openProfile(page, 'Ajustes');
     await expect(page.locator('#modal-profile')).toBeVisible();
+    await expect(page.locator('#profile-avatar-large svg')).toBeVisible(); // o mesmo boneco do topo
     await expect(page.locator('#modal-profile #logout-btn')).toBeHidden();
     await expect(page.locator('#account-section')).toBeHidden(); // sem conta não há nome nem senha para guardar
     await expect(page.locator('#change-password-section')).toBeHidden();

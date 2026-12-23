@@ -451,10 +451,11 @@ test.describe('conquistas sociais', () => {
     test('o perfil mostra a categoria Social', async ({ page }) => {
       await openApp(page);
       await openProfile(page, 'Progresso');
+      await page.getByText('Ver todas as que faltam').click();
       await expect(page.locator('.badge-category', { hasText: 'Social' })).toBeVisible();
-      await expect(page.locator('#badges-container .medal')).toHaveCount(26);
+      await expect(page.locator('#profile-panel-progress .medal')).toHaveCount(26); // ganhas e por ganhar
       // O estado não depende só da cor
-      await expect(page.locator('#badges-container .medal:not(.unlocked)').first()).toContainText('bloqueada');
+      await expect(page.locator('#badges-missing .medal').first()).toContainText('bloqueada');
     });
   });
 });
