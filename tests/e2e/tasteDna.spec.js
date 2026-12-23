@@ -54,7 +54,7 @@ test.describe('DNA do usuário', () => {
     await expect(facts).toContainText('Séries1');
     await expect(facts).toContainText('Doramas1');
     await expect(facts).not.toContainText('Animes'); // zero não aparece
-    await expect(facts).not.toContainText('Década'); // já está no ingresso
+    await expect(facts).not.toContainText('Década'); // já está no cartão
 
     const months = page.locator('#dna-months li');
     await expect(months).toHaveCount(6);
@@ -177,25 +177,21 @@ test.describe('horas assistidas e ator mais visto', () => {
   });
 });
 
-// Repasse da etapa 5d (2026-11-11): cartão-ingresso "Seu gosto" no alto do DNA
 test.describe('cartão "Seu gosto"', () => {
   test.beforeEach(async ({ page }) => {
     await page.clock.setFixedTime(new Date(2026, 10, 5, 12));
   });
 
-  test('três dados, os gêneros acesos e o que combina, sem o que já foi visto', async ({ page, tmdbUrls }) => {
+  test('diz o gosto numa frase e mostra o que combina, sem o que já foi visto', async ({ page, tmdbUrls }) => {
     await seedHistory(page, HISTORY);
     await enterAsGuest(page);
     await openProfile(page);
-    const card = page.locator('#taste-ticket');
+    const card = page.getByRole('article', { name: 'Você é de terror' });
     await expect(card).toBeVisible();
-    await expect(card.locator('.taste-ticket__title')).toHaveText('Seu gosto');
-    await expect(card.locator('.taste-ticket__stat dd')).toHaveText(['Terror', 'Anos 80', '5']);
-    await expect(card.locator('.taste-pill.is-lit', { hasText: 'Terror' })).toHaveCount(1);
-    await expect(card.locator('.taste-pill.is-lit', { hasText: 'Suspense' })).toHaveCount(0);
+    await expect(card).toContainText('Década preferida: anos 80');
 
     // combina: filmes conhecidos de terror (a lista falsa do TMDB não tem nenhum dos vistos)
-    const matches = card.locator('.taste-ticket__match');
+    const matches = card.getByRole('listitem').getByRole('button');
     await expect(matches).toHaveCount(3);
     const asked = tmdbUrls.filter(u => u.pathname.endsWith('/discover/movie') && u.searchParams.get('with_genres') === '27');
     expect(asked.length).toBeGreaterThan(0);
@@ -204,30 +200,22 @@ test.describe('cartão "Seu gosto"', () => {
     await expect(page.locator('#m-title')).toHaveText('Filme Um');
   });
 
+  test('sem TMDB, o cartão fica só com a frase', async ({ page }) => {
+    await page.route('**/functions/v1/tmdb/discover/**', route => route.abort());
+    await seedHistory(page, HISTORY);
+    await enterAsGuest(page);
+    await openProfile(page);
+    const card = page.getByRole('article', { name: 'Você é de terror' });
+    await expect(card).toBeVisible();
+    await expect(card.getByText('Combina com você')).toBeHidden();
+  });
+
   test('sem nada visto, o cartão não aparece (fica o convite do DNA)', async ({ page }) => {
     await enterAsGuest(page);
     await openProfile(page);
     await expect(page.locator('#dna-summary')).toHaveText('Marque títulos como assistidos para descobrir o seu gosto.');
     // o elemento existe e está escondido (toBeHidden sozinho passaria sem o elemento)
-    await expect(page.locator('#taste-ticket')).toHaveAttribute('hidden', '');
-  });
-
-  test.describe('com conta', () => {
-    test.use({ logged: true });
-
-    test('o cartão leva o nome da conta', async ({ page }) => {
-      await page.addInitScript(() => {
-        if (sessionStorage.getItem('__db')) return;
-        sessionStorage.setItem('__db', JSON.stringify({
-          profiles: [{ id: 'u1', username: 'teste', display_name: 'Pessoa Teste', email: 't@t.dev', roulette_wins: 0 }],
-          watch_history: [{ user_id: 'u1', tmdb_id: 11, title: 'A', poster_path: '/a.jpg', media_type: 'movie', release_year: '1984', genres: [27], watched_at: new Date(2026, 10, 2).toISOString() }],
-          watchlist: [], user_preferences: [], user_badges: [], sorteio_history: [], blacklist: [], episode_progress: [],
-        }));
-      });
-      await openApp(page);
-      await openProfile(page);
-      await expect(page.locator('#taste-ticket .taste-ticket__title')).toHaveText('O gosto de Pessoa Teste');
-    });
+    await expect(page.locator('#taste-card')).toHaveAttribute('hidden', '');
   });
 
   test('compartilhar: no computador, baixa a imagem do cartão', async ({ page }) => {
@@ -239,13 +227,14 @@ test.describe('cartão "Seu gosto"', () => {
     expect((await download).suggestedFilename()).toBe('meu-gosto.png');
   });
 
-  test('os três dados entram um a um (clleancode), e de uma vez com reduzir movimento', async ({ page }) => {
+  test('os pôsteres abrem em leque, e já abertos com reduzir movimento', async ({ page }) => {
     await seedHistory(page, HISTORY);
     await enterAsGuest(page);
     await openProfile(page);
-    const delays = () => page.locator('#taste-ticket .taste-ticket__stat').evaluateAll(els => els.map(el => getComputedStyle(el).animationDelay));
-    expect(await delays()).toEqual(['0s', '0.16s', '0.32s']);
+    await expect(page.locator('#taste-card li button')).toHaveCount(3);
+    const motion = () => page.locator('#taste-card li').first().evaluate(el => getComputedStyle(el).animationName);
+    expect(await motion()).toBe('fan-open');
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    expect(await page.locator('#taste-ticket .taste-ticket__stat').first().evaluate(el => getComputedStyle(el).animationName)).toBe('none');
+    expect(await motion()).toBe('none');
   });
 });

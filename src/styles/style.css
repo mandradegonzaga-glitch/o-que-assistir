@@ -3616,179 +3616,73 @@ button.roulette-center:focus-visible {
     from { opacity: 0; transform: translateX(22%); }
 }
 
-/* ---- Cartão-ingresso "Seu gosto" (repasse da etapa 5d; ref.: Vicki Maiden) ---- */
-.taste-ticket {
-    margin: 0 0 var(--space-lg);
-}
-
-/* Cantos recortados para dentro: um círculo transparente em cada canto */
-.taste-ticket__frame {
-    --corner: 22px;
+/* ---- Cartão "Seu gosto": a frase, na cor de um pôster da pessoa, e o que combina em leque ---- */
+.taste-card { display: grid; gap: var(--space-sm); max-width: 440px; margin: 0 auto var(--space-lg); }
+.taste-card[hidden] { display: none; }
+.taste-card__body {
     position: relative;
-    padding: var(--space-xl) var(--space-md) var(--space-lg);
-    background:
-        radial-gradient(circle at top left, transparent var(--corner), var(--accent-primary) calc(var(--corner) + 0.5px)) top left,
-        radial-gradient(circle at top right, transparent var(--corner), var(--accent-primary) calc(var(--corner) + 0.5px)) top right,
-        radial-gradient(circle at bottom left, transparent var(--corner), var(--accent-primary) calc(var(--corner) + 0.5px)) bottom left,
-        radial-gradient(circle at bottom right, transparent var(--corner), var(--accent-primary) calc(var(--corner) + 0.5px)) bottom right;
-    background-size: 51% 51%;
-    background-repeat: no-repeat;
-    color: var(--accent-on);
-    text-align: center;
+    isolation: isolate; /* a cor do pôster fica atrás do texto, dentro do cartão */
+    overflow: hidden;
+    padding: var(--space-lg);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    background: var(--bg-secondary);
 }
-
-/* Fio interno */
-.taste-ticket__frame::before {
-    content: '';
-    position: absolute;
-    inset: 10px;
-    border: 1.5px solid currentColor;
-    border-radius: 14px;
-    opacity: 0.55;
-    pointer-events: none;
-}
-
-.taste-ticket__title {
-    position: relative;
-    margin: 40px auto var(--space-md); /* espaço do arco */
-    padding: var(--space-sm) 0;
-    border-top: 1.5px solid currentColor;
-    border-bottom: 1.5px solid currentColor;
-    max-width: 85%;
-    font-family: var(--font-display);
-    font-size: 1.9rem;
-    font-weight: 900;
-    line-height: 1;
-    text-transform: uppercase;
-    overflow-wrap: anywhere;
-}
-
-/* Arco apoiado no fio de cima do título */
-.taste-ticket__title::before {
-    content: '';
-    position: absolute;
-    bottom: 100%;
-    left: 50%;
-    width: 72px;
-    height: 36px;
-    border: 1.5px solid currentColor;
-    border-bottom: 0;
-    border-radius: 36px 36px 0 0;
-    transform: translateX(-50%);
-}
-
-.taste-ticket__stats {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-xs);
-    margin: 0 0 var(--space-md);
-}
-
-.taste-ticket__stat dt {
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-}
-
-.taste-ticket__stat dd {
-    margin: 2px 0 0;
-    font-family: var(--font-display);
-    font-size: clamp(1.25rem, 5.5vw, 1.6rem); /* "Anos 2010" numa linha só no celular */
-    font-weight: 900;
-    line-height: 1.05;
-    overflow-wrap: anywhere;
-}
-
-/* Os três dados entram um a um (clleancode: 0,16 s entre eles) e o valor sobe depois */
-.taste-ticket__stat {
-    animation: enter-one-by-one 0.7s var(--ease-reveal) calc(var(--i) * 0.16s) both;
-}
-
-.taste-ticket__stat dd {
-    animation: rise-in 0.7s var(--ease-reveal) calc(var(--i) * 0.16s + 0.3s) both;
-}
-
-@keyframes rise-in {
-    from { opacity: 0; transform: translateY(18px); }
-}
-
-.taste-ticket__label {
-    margin: var(--space-sm) 0 var(--space-xs);
-    font-family: var(--font-display);
-    font-size: 1.1rem;
-    font-weight: 900;
-    text-transform: uppercase;
-}
-
-.taste-ticket__genres {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 6px;
+.taste-card .poster-ambient { height: 100%; }
+.taste-card__line {
     margin: 0;
-    padding: 0 var(--space-sm);
-    list-style: none;
-}
-
-.taste-pill {
-    padding: 2px 10px;
-    border: 1.5px solid currentColor;
-    border-radius: var(--radius-full);
-    font-size: 0.8rem;
+    font-size: 1.75rem;
     font-weight: 700;
-    opacity: 0.6;
+    line-height: 1.15;
+    letter-spacing: var(--letter-spacing-tight);
+    text-wrap: balance;
 }
-
-.taste-pill.is-lit {
-    background: var(--accent-on);
-    color: var(--accent-primary);
-    border-color: var(--accent-on);
-    opacity: 1;
-}
-
-.taste-ticket__matches {
+.taste-card__decade { margin: var(--space-sm) 0 0; color: var(--text-secondary); font-size: 0.9rem; }
+.taste-card__matches-wrap { margin-top: var(--space-lg); }
+.taste-card__matches-wrap[hidden] { display: none; }
+.taste-card__label { margin: 0 0 var(--space-md); font-size: 0.95rem; font-weight: 700; }
+.taste-card__matches {
     display: flex;
     justify-content: center;
-    gap: var(--space-sm);
     margin: 0;
-    padding: 0;
+    padding: 0 0 var(--space-md); /* os das pontas descem um pouco */
     list-style: none;
 }
-
-.taste-ticket__match {
-    display: block;
-    width: 76px;
-    padding: 0;
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: none;
-    cursor: pointer;
+.taste-card__matches li {
+    position: relative;
+    width: 36%;
+    margin-inline: -3%;
+    transform: translateY(calc(max(var(--side), -1 * var(--side)) * 10px)) rotate(calc(var(--side) * 7deg));
+    animation: fan-open 700ms var(--ease-reveal);
 }
-
-.taste-ticket__match img {
+.taste-card__matches[aria-busy] li { animation: none; }
+@keyframes fan-open {
+    from { opacity: 0; transform: translateX(calc(var(--side) * -70%)); }
+}
+.taste-card__poster {
     display: block;
     width: 100%;
-    height: auto;
     aspect-ratio: 2 / 3;
-    object-fit: cover;
-    border-radius: var(--radius-sm);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-poster);
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    transition: transform var(--duration-normal) var(--ease-out);
 }
-
-.taste-ticket__match:focus-visible {
-    outline: 2px solid var(--accent-on);
-    outline-offset: 2px;
-}
-
-.taste-ticket__share {
-    margin-top: var(--space-sm);
+button.taste-card__poster { cursor: pointer; }
+.taste-card__poster img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.taste-card__poster:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; }
+button.taste-card__poster:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) {
+    button.taste-card__poster:hover { transform: translateY(-6px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .onboarding-service,
     .onboarding-genre,
-    .taste-ticket__stat,
-    .taste-ticket__stat dd {
+    .taste-card__matches li {
         animation: none;
     }
 }
@@ -8711,76 +8605,39 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
 .profile-head__summary { margin: 0; color: var(--text-secondary); font-size: 0.9rem; }
 .profile-head__summary:not(:empty) { margin-top: var(--space-xs); }
 
-/* Ingresso de vocês dois: um nome em cada lado do picote e a porcentagem no meio. Os recortes são
-   nas duas pontas do picote. */
+/* Você e o amigo: os círculos se aproximam conforme a compatibilidade (100% = um sobre o outro) */
+.faces { --apart: calc(24px - var(--score) * 0.4px); display: flex; justify-content: center; }
+.faces .avatar--large + .avatar--large { transform: translateX(var(--apart)); outline: 4px solid var(--bg-card); }
+.faces .avatar--large:has(+ .avatar--large) { transform: translateX(calc(-1 * var(--apart))); }
+.faces .avatar--large { animation: faces-meet 900ms var(--ease-reveal); }
+@keyframes faces-meet { from { transform: translateX(0) scale(0.9); } }
+
 .duo { margin: var(--space-lg) 0; }
-.duo-ticket {
-    --notch: 11px;
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    align-items: center;
-    padding: 28px var(--space-md);
-    border-radius: var(--radius-md);
-    background: var(--accent-primary);
-    color: var(--accent-on);
-    text-align: center;
-    -webkit-mask:
-        radial-gradient(circle at 50% 0, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) top / 100% 51% no-repeat,
-        radial-gradient(circle at 50% 100%, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) bottom / 100% 51% no-repeat;
-    mask:
-        radial-gradient(circle at 50% 0, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) top / 100% 51% no-repeat,
-        radial-gradient(circle at 50% 100%, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) bottom / 100% 51% no-repeat;
-}
-.duo-ticket::before {
-    content: '';
-    position: absolute;
-    inset: 16px auto 16px 50%;
-    border-left: 2px dashed color-mix(in srgb, var(--accent-on) 45%, transparent);
-    transform: translateX(-50%);
-}
-.duo-ticket__name {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-    font-family: var(--font-display);
-    font-size: 1.5rem;
-    font-weight: 900;
-    line-height: 1.05;
-    text-transform: uppercase;
-    overflow-wrap: anywhere;
-}
-.duo-ticket__score {
-    position: relative; /* por cima do picote, que se interrompe aqui */
-    display: grid;
-    max-width: 136px;
-    margin: 0;
-    padding: var(--space-xs) var(--space-sm);
-    background: var(--accent-primary);
-}
+.duo-score { display: grid; justify-items: center; gap: var(--space-xs); margin: 0; }
 /* A porcentagem sobe uma vez, ao abrir. O número lido por leitor de tela é o do texto, já pronto */
 @property --count {
     syntax: '<integer>';
     inherits: false;
     initial-value: 0;
 }
-.duo-ticket__count {
+.duo-score__count {
     --count: var(--score);
     counter-reset: score var(--count);
-    font-family: var(--font-display);
-    font-size: 4rem;
-    font-weight: 900;
-    line-height: 0.95;
+    color: var(--accent-text);
+    font-size: 3.5rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: var(--letter-spacing-tight);
     font-variant-numeric: tabular-nums;
     animation: duo-count 900ms var(--ease-reveal);
 }
-.duo-ticket__count::before { content: counter(score) '%'; }
+.duo-score__count::before { content: counter(score) '%'; }
 @keyframes duo-count { from { --count: 0; } }
 @media (prefers-reduced-motion: reduce) {
-    .duo-ticket__count { animation: none; }
+    .faces .avatar--large,
+    .duo-score__count { animation: none; }
 }
-.duo-ticket__label { font-size: 0.85rem; font-weight: 700; line-height: 1.2; }
+.duo-score__label { font-weight: 700; line-height: 1.2; }
 
 .duo-genres { display: grid; gap: var(--space-sm); margin: var(--space-md) 0 0; padding: 0; list-style: none; }
 .duo-genre {
@@ -8864,7 +8721,6 @@ body:has(.container[inert]) #toast {
 #modal-profile .profile-head { margin-bottom: var(--space-md); }
 .profile-block { margin-top: var(--space-lg); }
 .profile-block[hidden] { display: none; }
-.dna .taste-ticket { max-width: 440px; margin-inline: auto; overflow: clip; } /* os dados entram de fora dele */
 #profile-email:disabled { color: var(--text-secondary); background: none; }
 
 /* Nível: o alto da aba Progresso */

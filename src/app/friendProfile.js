@@ -1,12 +1,13 @@
-// Perfil de um amigo: o ingresso com a compatibilidade dos dois e, em abas, o que têm em comum,
+// Perfil de um amigo: a compatibilidade dos dois e, em abas, o que têm em comum,
 // o que o amigo já viu e o que quer ver. Um título aparece numa aba só.
 import { supabaseGetFriendProfile } from '../api/supabase.js';
 import { BADGE_DEFINITIONS } from '../domain/badges.js';
-import { displayName } from '../domain/profileName.js';
+import { displayName, personOf } from '../domain/profileName.js';
 import { reactionOf } from '../domain/reactions.js';
 import { MATCH_MIN_TITLES, compareTastes, joinNames, splitCommon } from '../domain/tasteMatch.js';
 import { session } from '../state/appState.js';
 import { registerActions } from '../ui/actions.js';
+import { avatarEl } from '../ui/avatar.js';
 import { showToast } from '../ui/feedback.js';
 import { posterEl, reactionImg } from '../ui/icons.js';
 import { medalGrid } from '../ui/medals.js';
@@ -84,13 +85,23 @@ function differencesText({ shared, theirsMore, mineMore }, name) {
   return parts.join(' ');
 }
 
-// No ingresso e nas frases, só o primeiro nome: o completo já está no alto e não cabe no canhoto
+// Você e o amigo lado a lado: quanto mais parecidos os gostos, mais juntos os círculos (--score).
+// Sem porcentagem, só o amigo.
+function renderFaces(friend, score) {
+  const faces = document.getElementById('friend-faces');
+  const people = score === null ? [friend] : [personOf(session.userProfile), friend];
+  faces.style.setProperty('--score', score);
+  faces.replaceChildren(...people.map(person => avatarEl(person, 'avatar--large')));
+}
+
+// Devolve a porcentagem, ou null sem dados para comparar. Nas frases, só o primeiro nome: o completo já
+// está no alto
 function renderCompatibility(fullName, history) {
   const name = fullName.split(' ')[0];
   const box = document.getElementById('friend-compat');
   // Servidor sem o SQL novo: o histórico do amigo chega sem gêneros, e a porcentagem sairia errada
   box.hidden = history.length > 0 && !history.some(item => 'genres' in item);
-  if (box.hidden) return;
+  if (box.hidden) return null;
 
   const result = compareTastes(session.user.history || [], history);
   const note = document.getElementById('friend-compat-note');
@@ -98,15 +109,15 @@ function renderCompatibility(fullName, history) {
   note.hidden = result.ready;
   if (!result.ready) {
     note.textContent = missingTitlesNote(result, name);
-    return;
+    return null;
   }
-  document.getElementById('friend-compat-name').textContent = name;
   document.getElementById('friend-compat-score').textContent = `${result.score}%`;
   document.getElementById('friend-compat-count').style.setProperty('--score', result.score);
   document.getElementById('friend-compat-label').textContent = result.label;
   const strongest = Math.max(...result.genres.flatMap(g => [g.mine, g.theirs]));
   document.getElementById('friend-compat-genres').replaceChildren(...result.genres.map(g => genreRow(g, strongest, name)));
   document.getElementById('friend-compat-text').textContent = differencesText(result, name);
+  return result.score;
 }
 
 function summaryText({ history, watchlist, badges }) {
@@ -128,7 +139,6 @@ async function friendOpen(friendId) {
   const name = displayName(profile);
   currentFriend = { name, friendshipId: findFriend(friendId)?.friendship_id };
 
-  document.getElementById('friend-avatar').textContent = name.charAt(0).toUpperCase();
   document.getElementById('friend-title').textContent = name;
   document.getElementById('friend-handle').textContent = `@${profile.username}`;
   document.getElementById('friend-summary').textContent = summaryText(profile);
@@ -137,7 +147,7 @@ async function friendOpen(friendId) {
   document.getElementById('friend-private').hidden = !hidden;
   document.getElementById('friend-activity').hidden = hidden;
 
-  renderCompatibility(name, profile.history);
+  renderFaces(personOf(profile), renderCompatibility(name, profile.history));
 
   const watched = splitCommon(session.user.history, profile.history);
   const wants = splitCommon(session.user.watchlist, profile.watchlist);

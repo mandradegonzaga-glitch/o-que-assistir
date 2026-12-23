@@ -1,7 +1,7 @@
 // Service Worker - O Que Assistir? PWA
 // CACHE_VERSION e a lista abaixo são gerados por scripts/sw-assets.mjs (npm run sw:assets).
 // O activate apaga os caches de versões anteriores.
-const CACHE_VERSION = 'f4d5505bb8';
+const CACHE_VERSION = '0aa49c4ff7';
 const STATIC_CACHE = `oqueassistir-static-${CACHE_VERSION}`;
 const DYNAMIC_CACHE = `oqueassistir-dynamic-${CACHE_VERSION}`;
 
@@ -114,6 +114,7 @@ const STATIC_ASSETS = [
     '/src/state/events.js',
     '/src/styles/style.css',
     '/src/ui/actions.js',
+    '/src/ui/avatar.js',
     '/src/ui/badgeIcons.js',
     '/src/ui/bracket.js',
     '/src/ui/busy.js',

@@ -6,7 +6,7 @@ import {
   supabaseUpdateProfile, subscribeInbox,
 } from '../api/supabase.js';
 import { diffInbox, inboxSnapshot, summarizeNews } from '../domain/inbox.js';
-import { displayName } from '../domain/profileName.js';
+import { displayName, personOf } from '../domain/profileName.js';
 import { shareRow, titleKind } from '../domain/titleShare.js';
 import { isAccount, session, state } from '../state/appState.js';
 import { isPendingRemoval, scheduleUndoable, showToast } from '../ui/feedback.js';
@@ -18,6 +18,7 @@ import { on } from '../state/events.js';
 import { appLink, setUrlParams, shareLink } from '../ui/share.js';
 import { registerActions } from '../ui/actions.js';
 import { parseInvitePayload } from '../domain/match.js';
+import { avatarEl } from '../ui/avatar.js';
 import { posterEl } from '../ui/icons.js';
 import { ph } from '../ui/phosphor.js';
 
@@ -46,14 +47,6 @@ function button(label, action, id, className = 'btn-clear-small') {
   return el;
 }
 
-function initialAvatar(friend) {
-  const avatar = document.createElement('span');
-  avatar.className = 'avatar';
-  avatar.setAttribute('aria-hidden', 'true');
-  avatar.textContent = displayName(friend).charAt(0).toUpperCase();
-  return avatar;
-}
-
 // Amigo num círculo com o nome embaixo: um toque faz a ação (ver o perfil, enviar um título).
 // O selo de "enviado" só aparece quando o botão fica aria-disabled (CSS).
 function friendCircle(friend, action, label) {
@@ -62,7 +55,7 @@ function friendCircle(friend, action, label) {
   const name = document.createElement('span');
   name.className = 'friend-circle__name';
   name.textContent = displayName(friend);
-  const avatar = initialAvatar(friend);
+  const avatar = avatarEl(personOf(friend));
   avatar.insertAdjacentHTML('beforeend', `<span class="friend-circle__sent">${ph('check', { weight: 'bold' })}</span>`);
   el.append(avatar, name);
   return el;
@@ -84,7 +77,7 @@ function inListItem(child) {
 function friendRow(friend, ...actions) {
   const row = document.createElement('li');
   row.className = 'friend-row';
-  const avatar = initialAvatar(friend);
+  const avatar = avatarEl(personOf(friend));
   const name = document.createElement('span');
   name.className = 'friend-row__name';
   name.textContent = displayName(friend);

@@ -717,7 +717,7 @@
         <div class="modal-content modal-content--panel modal-content--wide friend-sheet" role="dialog" aria-modal="true" aria-labelledby="friend-title" tabindex="-1">
             <div id="friend-ambient" class="poster-ambient" aria-hidden="true"></div>
             <div class="profile-head">
-                <div class="avatar avatar--large" id="friend-avatar" aria-hidden="true"></div>
+                <div class="faces" id="friend-faces" aria-hidden="true"></div>
                 <h2 id="friend-title" class="profile-head__name"></h2>
                 <p id="friend-handle" class="profile-head__handle"></p>
                 <p id="friend-summary" class="profile-head__summary"></p>
@@ -726,15 +726,11 @@
             <div id="friend-activity">
                 <section id="friend-compat" class="duo" aria-label="Compatibilidade" hidden>
                     <div id="friend-compat-result">
-                        <div class="duo-ticket">
-                            <span class="duo-ticket__name">Você</span>
-                            <p class="duo-ticket__score">
-                                <span id="friend-compat-score" class="sr-only"></span>
-                                <span id="friend-compat-count" class="duo-ticket__count" aria-hidden="true"></span>
-                                <span id="friend-compat-label" class="duo-ticket__label"></span>
-                            </p>
-                            <span id="friend-compat-name" class="duo-ticket__name"></span>
-                        </div>
+                        <p class="duo-score">
+                            <span id="friend-compat-score" class="sr-only"></span>
+                            <span id="friend-compat-count" class="duo-score__count" aria-hidden="true"></span>
+                            <span id="friend-compat-label" class="duo-score__label"></span>
+                        </p>
                         <ul id="friend-compat-genres" class="duo-genres" aria-label="Quanto cada gênero pesa no que cada um assiste"></ul>
                         <p id="friend-compat-text" class="duo__text"></p>
                     </div>
@@ -987,8 +983,7 @@
 
             <!-- Gosto: gêneros, tipos e meses (src/domain/tasteDna.js) -->
             <div id="profile-panel-taste" class="sheet-panel dna" role="tabpanel" aria-labelledby="profile-tab-taste">
-                <!-- Cartão-ingresso "Seu gosto" (src/app/tasteCard.js) -->
-                <article class="taste-ticket" id="taste-ticket" aria-labelledby="taste-title" hidden></article>
+                <article class="taste-card" id="taste-card" aria-labelledby="taste-title" hidden></article>
                 <p class="dna__summary" id="dna-summary"></p>
                 <div id="dna-body">
                     <section id="dna-genres-box" class="profile-block">
@@ -1295,7 +1290,7 @@
                 <summary><span class="ph-slot" data-ph="dna" data-weight="duotone" aria-hidden="true"></span> Perfil e conquistas</summary>
                 <p>Toque no seu nome, lá em cima. O perfil tem três abas:</p>
                 <ul>
-                    <li><strong>Gosto</strong>: o ingresso do seu gosto, os gêneros que você mais assiste, horas e ator mais visto.</li>
+                    <li><strong>Gosto</strong>: o seu gosto numa frase, o que combina com você, os gêneros que você mais assiste, horas e ator mais visto.</li>
                     <li><strong>Progresso</strong>: nível, sequência de dias, desafio do dia, meta da semana e conquistas. Toque numa medalha para ver o que ela pede.</li>
                     <li><strong>Ajustes</strong>: seu nome, as plataformas que você assina, títulos ignorados e senha.</li>
                 </ul>

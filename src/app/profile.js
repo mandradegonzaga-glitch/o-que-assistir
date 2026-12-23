@@ -3,8 +3,10 @@ import { supabaseChangePassword, supabaseDeleteAccount, supabaseUpdateProfile } 
 import { endSession, updateUserDisplay } from './auth.js';
 import { renderBlacklist } from './blacklist.js';
 import { BADGE_CATEGORIES, computeBadgeStatuses, nearestBadges } from '../domain/badges.js';
+import { personOf } from '../domain/profileName.js';
 import { getLevel } from '../domain/progress.js';
 import { isAccount, isGuest, session } from '../state/appState.js';
+import { fillAvatar } from '../ui/avatar.js';
 import { showToast } from '../ui/feedback.js';
 import { enterMedalsOnce, medalGrid, medalRow } from '../ui/medals.js';
 import { closeModal, confirmDialog, isModalOpen, openModal } from '../ui/modals.js';
@@ -30,7 +32,7 @@ function renderHead() {
     const { name, history } = session.user;
     const { streak, xp } = session.progress;
     document.getElementById('profile-title').textContent = name;
-    document.getElementById('profile-avatar-large').textContent = name.charAt(0).toUpperCase();
+    fillAvatar(document.getElementById('profile-avatar-large'), personOf(session.userProfile));
     const summary = [
         history.length > 0 && `${formatCount(history.length)} ${pluralize(history.length, 'visto', 'vistos')}`,
         streak > 1 && `${formatCount(streak)} dias seguidos`,

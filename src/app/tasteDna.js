@@ -86,7 +86,6 @@ export function renderTasteDna(history = session.user.history, now = new Date())
   note.hidden = !dna.forming;
   note.textContent = `Seu gosto ainda está se formando: ele usa ${formatCount(dna.genreTitles)} ${titleWord(dna.genreTitles)} até agora.`;
 
-  // Década e total já estão no ingresso
   const wins = session.user.rouletteWins;
   document.getElementById('dna-facts').replaceChildren(
     ...MEDIA_TYPES.filter(type => dna.types[type] > 0).map(type => fact(MEDIA_KIND[type].many, formatCount(dna.types[type]))),

@@ -13,7 +13,7 @@ import { refreshFriends } from './friends.js';
 import { recordSocial, trackChallenge } from './progress.js';
 import { MEDIA_KIND, getYear, getTitle } from '../domain/mediaItem.js';
 import { appBase, isTouch } from '../ui/share.js';
-import { DISPLAY, TEXT, canShareFiles, download, drawCover, fitTitleSize, loadImage, slug, toBlob, wrapLines } from '../ui/canvasImage.js';
+import { DISPLAY, TEXT, balanceLines, canShareFiles, download, drawBlurred, drawCover, fitTitleSize, glueShortWords, loadImage, slug, toBlob, wrapLines } from '../ui/canvasImage.js';
 import { registerActions } from '../ui/actions.js';
 import { whileBusy } from '../ui/busy.js';
 import { themeColor } from '../ui/themeColor.js';
@@ -38,27 +38,6 @@ const QR_BOX = 184;
 const LOGO = 64;
 const SECTION_GAP = 26;
 const BODY_LINE = 40;
-
-// Desfoque que cobre a área; sem filtro no canvas, uma cópia minúscula ampliada faz o efeito
-function drawBlurred(ctx, image, x, y, w, h) {
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(x, y, w, h);
-  ctx.clip();
-  ctx.filter = 'blur(48px)';
-  if (ctx.filter === 'blur(48px)') {
-    drawCover(ctx, image, x - 120, y - 120, w + 240, h + 240);
-  } else {
-    ctx.filter = 'none';
-    const small = document.createElement('canvas');
-    small.width = 24;
-    small.height = Math.max(12, Math.round((24 * h) / w));
-    drawCover(small.getContext('2d'), image, 0, 0, small.width, small.height);
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(small, x, y, w, h);
-  }
-  ctx.restore();
-}
 
 // Fundo com a imagem do título desfocada, como na página do título.
 function drawAmbient(ctx, image, accent) {
@@ -93,31 +72,6 @@ function drawTicketShape(ctx, x, y, w, h, tearY) {
   ctx.arc(x, tearY, notch, Math.PI / 2, -Math.PI / 2, true);
   ctx.arcTo(x, y, x + w, y, r);
   ctx.closePath();
-}
-
-// Artigos e preposições curtos (A, O, DE, DO...) presos à palavra seguinte: nenhuma linha termina em "ANÉIS: A"
-function glueShortWords(text) {
-  let glued = text;
-  let previous;
-  do {
-    previous = glued;
-    glued = glued.replace(/(^|[\s\u00A0])([^\s\u00A0]{1,2}) (?=\S)/gu, '$1$2\u00A0');
-  } while (glued !== previous);
-  return glued;
-}
-
-// Mesmo número de linhas, mas com larguras parecidas, para o título não ficar com uma linha comprida e outra curta.
-// Procura a menor largura que ainda cabe nas mesmas linhas (o título cortado com … fica como está).
-function balanceLines(ctx, text, maxWidth, lines) {
-  if (lines.length < 2 || lines[lines.length - 1].endsWith('…')) return lines;
-  let low = maxWidth / lines.length;
-  let high = maxWidth;
-  while (high - low > 2) {
-    const mid = (low + high) / 2;
-    if (wrapLines(ctx, text, mid, Infinity).length <= lines.length) high = mid;
-    else low = mid;
-  }
-  return wrapLines(ctx, text, high, lines.length);
 }
 
 // Link curto e limpo: quanto menor o texto, mais fácil de ler pela câmera

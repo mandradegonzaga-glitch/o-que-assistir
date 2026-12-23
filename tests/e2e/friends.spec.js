@@ -320,6 +320,7 @@ test.describe('comparar gostos', () => {
     await expect(box).toBeVisible();
     await expect(page.locator('#friend-compat-score')).toHaveText('60%');
     await expect(page.locator('#friend-compat-label')).toHaveText('Gostos bem parecidos');
+    await expect(page.locator('#friend-faces .avatar')).toHaveText(['P', 'B']); // você e a Bia
     await expect(page.locator('#friend-compat-text')).toHaveText('Os dois curtem Ação, Comédia e Terror. Bia assiste mais Drama; você, mais Terror.');
     // o 4 dela é série, o meu é filme: não conta como o mesmo título
     await expect(page.locator('#friend-watched .friend-title')).toHaveText(['Dela 2']);
@@ -339,6 +340,7 @@ test.describe('comparar gostos', () => {
     await expect(page.locator('#friend-compat-result')).toBeHidden();
     await expect(page.locator('#friend-compat-note')).toHaveText('Marque pelo menos 3 títulos como assistidos para ver a compatibilidade com Bia.');
     await expect(page.locator('#friend-watched-box')).toBeHidden();
+    await expect(page.locator('#friend-faces .avatar')).toHaveText(['B']);
   });
 
   test('servidor sem os gêneros esconde a porcentagem, mas mostra os títulos em comum', async ({ page }) => {

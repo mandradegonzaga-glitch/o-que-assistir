@@ -1,48 +1,56 @@
 import { describe, it, expect } from '@jest/globals';
-import { MAIN_GENRE_IDS } from '../../src/domain/genres.js';
+import { GENRE_NAMES, asMovieGenres } from '../../src/domain/genres.js';
 import { decadeLabel } from '../../src/domain/tasteDna.js';
-import { matchRequest, tasteCard, unseenMatches } from '../../src/domain/tasteCard.js';
+import { GENRE_PHRASES, matchRequest, tasteCard, unseenMatches } from '../../src/domain/tasteCard.js';
 
-// Cartão-ingresso "Seu gosto" do perfil (repasse da etapa 5d)
-const m = (id, genres, year, type = 'movie') => ({ id, type, genres, year });
-const HISTORY = [m(1, [27], '1980'), m(2, [27, 53], '1984'), m(3, [27], '1987'), m(4, [18], '2015', 'tv'), m(5, [35], '1989')];
+// Cartão "Seu gosto" do perfil
+const m = (id, genres, year, type = 'movie') => ({ id, type, genres, year, poster: `/${id}.jpg` });
+const HISTORY = [m(1, [35], '1980'), m(2, [27, 53], '1984'), m(3, [27], '1987'), m(4, [18], '2015', 'tv'), m(5, [27], '1989')];
 
 describe('tasteCard', () => {
-  it('empty history: an invitation, no stats', () => {
-    const card = tasteCard([], { name: 'Ana' });
-    expect(card.empty).toBe(true);
-    expect(card.stats).toEqual([]);
-    expect(card.matchGenre).toBeNull();
+  it('nothing watched, or nothing with a genre: no card', () => {
+    expect(tasteCard([], { name: 'Ana' })).toBeNull();
+    expect(tasteCard([m(1, [], '2001')], { name: 'Ana' })).toBeNull();
   });
 
-  it('names the owner, or "Seu gosto" for a guest', () => {
+  it('names the owner; a guest shares "Meu gosto"', () => {
     expect(tasteCard(HISTORY, { name: 'Ana' }).title).toBe('O gosto de Ana');
-    expect(tasteCard(HISTORY, { name: null }).title).toBe('Seu gosto');
+    expect(tasteCard(HISTORY, { name: null }).title).toBe('Meu gosto');
   });
 
-  it('three big facts: favorite genre, decade and how many titles', () => {
-    expect(tasteCard(HISTORY, {}).stats).toEqual([
-      { label: 'Gênero favorito', value: 'Terror' },
-      { label: 'Década', value: 'Anos 80' },
-      { label: 'Títulos', value: '5' },
-    ]);
+  it('a clear favorite and a strong second', () => {
+    const { line } = tasteCard([m(1, [18]), m(2, [18]), m(3, [878])], {});
+    expect(line).toEqual({
+      you: 'Você é de drama, com um pé na ficção científica',
+      short: 'Drama, com um pé na ficção científica',
+    });
   });
 
-  it('starts with the genres you watch, lit, and fills up with the main ones', () => {
-    const { pills } = tasteCard(HISTORY, {});
-    expect(pills).toHaveLength(MAIN_GENRE_IDS.length);
-    expect(pills.filter(p => p.lit).map(p => p.name).sort()).toEqual(['Comédia', 'Drama', 'Suspense', 'Terror']);
+  it('two genres that weigh the same share the sentence', () => {
+    const { line } = tasteCard([m(1, [18, 28])], {});
+    expect(line).toEqual({ you: 'Você é meio ação, meio drama', short: 'Meio ação, meio drama' });
   });
 
-  it('always shows the favorite genre, even when it is not one of the main ones', () => {
-    const { stats, pills } = tasteCard([m(1, [12], '2012'), m(2, [12], '2014'), m(3, [28], '2015')], {});
-    expect(stats[0].value).toBe('Aventura');
-    expect(pills[0]).toMatchObject({ name: 'Aventura', lit: true });
-    expect(pills).toHaveLength(MAIN_GENRE_IDS.length);
+  it('a weak second genre stays out', () => {
+    const history = [1, 2, 3, 4, 5].map(id => m(id, [27]));
+    expect(tasteCard([...history, m(6, [35])], {}).line.you).toBe('Você é de terror');
+    expect(tasteCard(history, {}).line.you).toBe('Você é de terror');
   });
 
-  it('matches by the favorite genre', () => {
-    expect(tasteCard(HISTORY, {}).matchGenre).toBe(27);
+  it('every genre that can be a favorite has its words', () => {
+    asMovieGenres(Object.keys(GENRE_NAMES).map(Number)).forEach(id => {
+      expect(GENRE_PHRASES[id]).toHaveLength(2);
+    });
+  });
+
+  it('a favorite decade needs more than one title', () => {
+    expect(tasteCard(HISTORY, {}).decade).toBe('Década preferida: anos 80');
+    expect(tasteCard([m(1, [18], '2003')], {}).decade).toBe('');
+  });
+
+  it('takes its color from the latest title of the favorite genre', () => {
+    expect(tasteCard(HISTORY, {}).posterPath).toBe('/2.jpg');
+    expect(tasteCard([{ ...m(1, [18]), poster: '' }], {}).posterPath).toBeNull();
   });
 });
 

@@ -1,73 +1,79 @@
-// Cartão-ingresso "Seu gosto" no alto do DNA (repasse da etapa 5d): desenha o que
-// src/domain/tasteCard.js calcula, busca no TMDB o que combina e gera a imagem para compartilhar.
+// Cartão "Seu gosto" no alto da aba Gosto: desenha o que src/domain/tasteCard.js calcula, busca no
+// TMDB o que combina e gera a imagem para compartilhar.
 import { tmdbGet } from '../api/tmdb.js';
 import { getTitle } from '../domain/mediaItem.js';
+import { displayName } from '../domain/profileName.js';
 import { matchRequest, tasteCard, unseenMatches } from '../domain/tasteCard.js';
-import { isGuest, session } from '../state/appState.js';
+import { session } from '../state/appState.js';
 import { registerActions } from '../ui/actions.js';
 import { whileBusy } from '../ui/busy.js';
 import { canShareFiles, download, toBlob } from '../ui/canvasImage.js';
 import { showToast } from '../ui/feedback.js';
 import { posterImg } from '../ui/icons.js';
+import { setPosterAmbient } from '../ui/posterAmbient.js';
 import { escapeHtml } from '../utils/escapeHtml.js';
 import { drawTasteCard } from './tasteCardImage.js';
 
 const IMAGE_NAME = 'meu-gosto.png';
+const LOADING = '<span class="taste-card__poster"></span>';
 
 let shown = null; // { card, matches } do cartão na tela, para a imagem sair igual
 let renderId = 0;
 
 function cardHtml(card) {
-  const stats = card.stats.map((s, i) => `
-    <div class="taste-ticket__stat" style="--i:${i}"><dt>${escapeHtml(s.label)}</dt><dd>${escapeHtml(s.value)}</dd></div>`).join('');
-  const pills = card.pills.map(p => `<li class="taste-pill${p.lit ? ' is-lit' : ''}">${escapeHtml(p.name)}</li>`).join('');
   return `
-    <div class="taste-ticket__frame">
-      <p class="taste-ticket__title" id="taste-title">${escapeHtml(card.title)}</p>
-      <dl class="taste-ticket__stats">${stats}</dl>
-      <p class="taste-ticket__label">Gêneros</p>
-      <ul class="taste-ticket__genres" aria-label="Gêneros principais; acesos, os que você assiste">${pills}</ul>
-      <div class="taste-ticket__matches-wrap" hidden>
-        <p class="taste-ticket__label">Combina com</p>
-        <ul class="taste-ticket__matches"></ul>
+    <div class="taste-card__body">
+      <div class="poster-ambient" aria-hidden="true"></div>
+      <h3 class="taste-card__line" id="taste-title">${escapeHtml(card.line.you)}</h3>
+      ${card.decade && `<p class="taste-card__decade">${escapeHtml(card.decade)}</p>`}
+      <div class="taste-card__matches-wrap">
+        <p class="taste-card__label">Combina com você</p>
+        <ul class="taste-card__matches" aria-busy="true"></ul>
       </div>
     </div>
-    <button type="button" class="btn-outline w-full taste-ticket__share" data-action="shareTasteCard"><span class="btn-label">Compartilhar meu gosto</span></button>`;
+    <button type="button" class="btn-outline w-full" data-action="shareTasteCard"><span class="btn-label">Compartilhar meu gosto</span></button>`;
 }
 
 function matchHtml(movie) {
   const name = escapeHtml(getTitle(movie));
-  return `<li><button type="button" class="taste-ticket__match" data-action="carregarDetalhes" data-id="${movie.id}" data-media="movie" aria-label="Abrir ${name}">${posterImg(movie.poster_path)}</button></li>`;
+  return `<button type="button" class="taste-card__poster" data-action="carregarDetalhes" data-id="${movie.id}" data-media="movie" aria-label="Abrir ${name}">${posterImg(movie.poster_path, { lazy: false })}</button>`;
 }
 
+// Em leque: --side é a distância até o meio (-1, 0, 1), e o do meio fica por cima
+const fanHtml = posters => posters
+  .map((html, i) => ({ html, side: i - (posters.length - 1) / 2 }))
+  .map(({ html, side }) => `<li style="--side:${side};z-index:${3 - Math.ceil(Math.abs(side))}">${html}</li>`)
+  .join('');
+
 async function loadMatches(el, history, id) {
-  const { card } = shown;
-  if (card.matchGenre === null) return;
-  const { path, params } = matchRequest(card.matchGenre);
+  const { path, params } = matchRequest(shown.card.matchGenre);
+  const list = el.querySelector('.taste-card__matches');
+  list.innerHTML = fanHtml([LOADING, LOADING, LOADING]);
   try {
     const data = await tmdbGet(path, params);
     if (id !== renderId) return; // o perfil foi redesenhado enquanto buscava
     shown.matches = unseenMatches(data?.results, history);
   } catch (e) {
-    console.error('Erro ao buscar o que combina com o gosto:', e);
-    return; // o cartão segue sem "Combina com"
+    console.error('Erro ao buscar o que combina com o gosto:', e); // o cartão segue sem "Combina com você"
+    if (id !== renderId) return;
   }
-  el.querySelector('.taste-ticket__matches').innerHTML = shown.matches.map(matchHtml).join('');
-  el.querySelector('.taste-ticket__matches-wrap').hidden = shown.matches.length === 0;
+  list.innerHTML = fanHtml(shown.matches.map(matchHtml));
+  list.removeAttribute('aria-busy');
+  el.querySelector('.taste-card__matches-wrap').hidden = shown.matches.length === 0;
 }
 
 export function renderTasteCard(history) {
-  const el = document.getElementById('taste-ticket');
-  if (!el) return;
-  const card = tasteCard(history, { name: isGuest() ? null : session.user?.name });
+  const el = document.getElementById('taste-card');
+  const card = tasteCard(history, { name: session.userProfile && displayName(session.userProfile) });
   shown = { card, matches: [] };
-  el.hidden = card.empty;
+  el.hidden = !card;
   const id = ++renderId;
-  if (card.empty) {
+  if (!card) {
     el.replaceChildren();
     return;
   }
-  el.innerHTML = cardHtml(card); // HTML novo: a entrada em sequência recomeça a cada abertura
+  el.innerHTML = cardHtml(card);
+  setPosterAmbient(el.querySelector('.poster-ambient'), card.posterPath);
   loadMatches(el, history, id);
 }
 

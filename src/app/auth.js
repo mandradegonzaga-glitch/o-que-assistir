@@ -7,12 +7,12 @@ import { getGuestData } from './guestLibrary.js';
 import { loadAccountLists, loadGuestLists } from './listStore.js';
 import { useSorteioHistory } from './sorteioHistory.js';
 import { isValidEmail, passwordError, passwordLevel } from '../domain/passwordStrength.js';
-import { displayName } from '../domain/profileName.js';
+import { displayName, personOf } from '../domain/profileName.js';
 import { isAccount, isGuest, resetSession, session } from '../state/appState.js';
 import { emit } from '../state/events.js';
+import { fillAvatar } from '../ui/avatar.js';
 import { showToast } from '../ui/feedback.js';
 import { closeModal, confirmDialog, onModalClose, openModal } from '../ui/modals.js';
-import { ph } from '../ui/phosphor.js';
 import { registerActions } from '../ui/actions.js';
 import { rememberPreferences, savedPreferences } from '../ui/navigation.js';
 
@@ -120,9 +120,7 @@ export function updateUserDisplay() {
     displayEl.textContent = name;
     // Convidado: o "Entrar" ao lado já diz que não há conta; o nome só aparece com conta
     displayEl.hidden = !isAccount();
-    // Convidado: um boneco (o "?" de antes parecia o botão de ajuda); com conta, a inicial
-    if (isGuest() || !session.userProfile) avatarEl.innerHTML = ph('user', { weight: 'bold' });
-    else avatarEl.textContent = name[0].toUpperCase();
+    fillAvatar(avatarEl, personOf(session.userProfile));
     logoutBtn.hidden = !isAccount(); // convidado não tem de onde sair: entrar é pelo topo
     // Convidado: "Entrar" no lugar de Amigos (amigos pedem conta; o botão só levaria a esse aviso)
     document.getElementById('btn-login').hidden = !isGuest();

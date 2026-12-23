@@ -28,6 +28,27 @@ export function drawCover(ctx, image, x, y, w, h, focusY = 0.5) {
   ctx.drawImage(image, (image.width - sw) / 2, (image.height - sh) * focusY, sw, sh, x, y, w, h);
 }
 
+// Desfoque que cobre a área; sem filtro no canvas, uma cópia minúscula ampliada faz o efeito
+export function drawBlurred(ctx, image, x, y, w, h) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
+  ctx.filter = 'blur(48px)';
+  if (ctx.filter === 'blur(48px)') {
+    drawCover(ctx, image, x - 120, y - 120, w + 240, h + 240);
+  } else {
+    ctx.filter = 'none';
+    const small = document.createElement('canvas');
+    small.width = 24;
+    small.height = Math.max(12, Math.round((24 * h) / w));
+    drawCover(small.getContext('2d'), image, 0, 0, small.width, small.height);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(small, x, y, w, h);
+  }
+  ctx.restore();
+}
+
 // Quebra em palavras, ou em itens inteiros quando recebe uma lista (nomes do elenco não se partem)
 export function wrapLines(ctx, text, maxWidth, maxLines) {
   const isList = Array.isArray(text);
@@ -50,6 +71,31 @@ export function wrapLines(ctx, text, maxWidth, maxLines) {
   }
   cut[maxLines - 1] = last;
   return cut;
+}
+
+// Artigos e preposições curtos (A, O, DE, DO...) presos à palavra seguinte: nenhuma linha termina em "ANÉIS: A"
+export function glueShortWords(text) {
+  let glued = text;
+  let previous;
+  do {
+    previous = glued;
+    glued = glued.replace(/(^|[\s\u00A0])([^\s\u00A0]{1,2}) (?=\S)/gu, '$1$2\u00A0');
+  } while (glued !== previous);
+  return glued;
+}
+
+// Mesmo número de linhas, mas com larguras parecidas, para o título não ficar com uma linha comprida e outra curta.
+// Procura a menor largura que ainda cabe nas mesmas linhas (o título cortado com … fica como está).
+export function balanceLines(ctx, text, maxWidth, lines) {
+  if (lines.length < 2 || lines[lines.length - 1].endsWith('…')) return lines;
+  let low = maxWidth / lines.length;
+  let high = maxWidth;
+  while (high - low > 2) {
+    const mid = (low + high) / 2;
+    if (wrapLines(ctx, text, mid, Infinity).length <= lines.length) high = mid;
+    else low = mid;
+  }
+  return wrapLines(ctx, text, high, lines.length);
 }
 
 // Reduz a fonte até a palavra mais longa caber na largura: quebrar linha não resolve uma palavra só

@@ -11,8 +11,8 @@ Direção decidida nas varreduras do Dribbble (2026-11-06 a 08) e nas etapas 1 a
 - **Produto:** ajuda uma pessoa (ou um casal, ou amigos) a decidir o que assistir hoje: filme, série, dorama, anime ou novela, com sorteio, Match, listas e indicações.
 - **Personalidade:** noturno, divertido e decidido. O app escolhe por você, sem cerimônia.
 - **Mundo:** uma sala de cinema à noite: ingresso, canhoto, letreiro, a luz da tela no escuro.
-- **Momentos** (onde a cor e o capricho moram): o pôster e o fundo ambiente com a cor dele, a revelação do sorteio (o ingresso da marca no clique e, por cima, a pilha de pôsteres, que cai sem esperar as imagens: cada um mostra o verso do ingresso até a sua chegar; o sorteado vira ingresso com o canhoto "Sessão de hoje", 2026-12-05), o ingresso gerado, o Deu Match! e o cartão do Perfil de gosto.
-- **Assinatura:** o ingresso: cantos recortados, canhoto, picote. Aparece no sorteio, no ingresso compartilhado, no Perfil de gosto e na compatibilidade com um amigo (2026-12-21), e não vira enfeite em outros lugares.
+- **Momentos** (onde a cor e o capricho moram): o pôster e o fundo ambiente com a cor dele, a revelação do sorteio (o ingresso da marca no clique e, por cima, a pilha de pôsteres, que cai sem esperar as imagens: cada um mostra o verso do ingresso até a sua chegar; o sorteado vira ingresso com o canhoto "Sessão de hoje", 2026-12-05), o ingresso gerado e o Deu Match!.
+- **Assinatura:** o ingresso: cantos recortados, canhoto, picote. Aparece no sorteio e no ingresso compartilhado, e não vira enfeite em outros lugares. Saiu do perfil e da compatibilidade com um amigo (decisão do dono, 2026-12-23: o bloco cheio na cor do tipo parecia versão antiga).
 
 ## Cor
 
@@ -28,7 +28,7 @@ Direção decidida nas varreduras do Dribbble (2026-11-06 a 08) e nas etapas 1 a
 ## Tipografia
 
 - **Texto:** `--font-family` (Hanken Grotesk), pesos 400 e 500; 700 para títulos, botões e números de destaque.
-- **Letreiro:** `--font-display` (Big Shoulders Display) **só na marca e nos momentos**: logo, splash, ingresso e canhoto do sorteio, cartão-ingresso do perfil, carimbo e verso do Match, VS da Cine-batalha, miolo da roleta. **Títulos de seção e de página, botões, rótulos e números vão na fonte de texto** (decisão do dono, 2026-12-02, como no O que jogar), em frase normal, sem maiúsculas forçadas.
+- **Letreiro:** `--font-display` (Big Shoulders Display) **só na marca e nos momentos**: logo, splash, ingresso e canhoto do sorteio, carimbo e verso do Match, VS da Cine-batalha, miolo da roleta. **Títulos de seção e de página, botões, rótulos e números vão na fonte de texto** (decisão do dono, 2026-12-02, como no O que jogar), em frase normal, sem maiúsculas forçadas.
 - Sem itálico para ênfase (hoje há 0 usos).
 - Números com `font-variant-numeric: tabular-nums` quando ficam em coluna ou contam.
 - Espaçamento negativo só em texto grande (`--letter-spacing-tight` a partir de ~32px). Texto pequeno fica com 0.
@@ -58,8 +58,9 @@ Direção decidida nas varreduras do Dribbble (2026-11-06 a 08) e nas etapas 1 a
 - Pílulas para filtros e tipos; cartões sem cartão dentro de cartão.
 - **Pé preso (`.sheet-foot`, 2026-12-21):** janela comprida deixa "Fechar" e a ação principal sempre à vista. Com janela aberta, o aviso vai para o alto.
 - **Pessoas em círculos (2026-12-21, ref. Reelmark e Weto):** 60px, inicial e nome embaixo; no celular a fileira rola de lado com o próximo cortado na borda, no computador quebra linha. Um toque faz a ação; enviado = selo verde de certo.
-- **Perfil do amigo (2026-12-21):** fundo com a cor de um título em comum, ingresso dos dois (nome de cada lado do picote, porcentagem no meio, que sobe uma vez), gêneros lado a lado (você na cor do tipo, o amigo em cinza) e abas de texto Em comum · Já viu · Quer ver. Um título aparece numa aba só.
+- **Perfil do amigo (2026-12-21):** fundo com a cor de um título em comum; no alto, você e o amigo em dois círculos que se aproximam conforme a compatibilidade (2026-12-23), a porcentagem grande na cor do tipo, que sobe uma vez, gêneros lado a lado (você na cor do tipo, o amigo em cinza) e abas de texto Em comum · Já viu · Quer ver. Um título aparece numa aba só.
 - **Perfil (2026-12-21):** inicial, nome e uma linha de resumo; abas de texto Gosto · Progresso · Ajustes (as mesmas do perfil do amigo). Formulário só em Ajustes. Contador zerado não aparece.
+- **Seu gosto (2026-12-23, ref. Reelmark):** cartão grafite tingido pela cor do último título visto do gênero favorito; o gosto numa frase ("Você é de drama, com um pé na ficção científica"), a década e três pôsteres em leque do que combina. A imagem de compartilhar é a mesma composição.
 - **Medalhas (2026-12-21):** disco de 56px com um anel que enche conforme o andamento; completo, anel e ícone ganham a cor da conquista. Sem brilho nem degradê. Tocar abre a explicação embaixo da linha. Entram uma a uma na primeira vez que aparecem desde que o app abriu.
 - **Barras:** com trilho quando medem até um fim (nível, desafio); sem trilho quando só comparam (seus gêneros).
 - **Lista por link (2026-12-21):** os pôsteres abrem em leque e se acomodam na grade (1 s, uma vez), 5 por linha no computador e 3 no celular.
