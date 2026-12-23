@@ -8879,4 +8879,6 @@ body:has(.container[inert]):has(.achievement:not([hidden])) #toast {
     .avatar-maker .sheet-panel { min-height: 478px; }
     .avatar-parts { flex-wrap: wrap; justify-content: center; } /* com mouse não se rola de lado: todas à vista */
     .avatar-options { --size: 68px; }
+    .avatar-colors { gap: 10px; }
+    .avatar-color { width: 40px; height: 40px; } /* as onze cores numa linha */
 }

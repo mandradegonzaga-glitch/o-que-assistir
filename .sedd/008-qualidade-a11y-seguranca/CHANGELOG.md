@@ -10,6 +10,7 @@ All notable changes to this feature will be documented in this file.
 
 ### Changed
 - "Seu gosto" virou um cartão com uma frase e três pôsteres, no lugar do ingresso amarelo; a compatibilidade mostra as duas pessoas lado a lado.
+- Avatar: cor preta em cabelo, roupa e fundo; cordão e listras visíveis em qualquer cor; o cabelo não quebra mais embaixo do chapéu.
 - Progresso mais curto; a conquista nova aparece numa faixa fina no alto.
 
 ## [2026-12-09, Carimbo da reação e fileiras do Início] — branch `redesign/o-que-jogar` (local)
