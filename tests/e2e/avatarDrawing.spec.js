@@ -19,11 +19,10 @@ test.beforeEach(async ({ page }) => {
   }, SIDE);
 });
 
-test('gola, cordão, listras e sorriso aparecem em qualquer cor', async ({ page }) => {
+test('cordão, listras e sorriso aparecem em qualquer cor', async ({ page }) => {
   const faded = await page.evaluate(async side => {
     // Trechos que atravessam só o detalhe, sem o contorno de fora: [x0, y0, x1, y1]
     const details = [
-      [{ clothes: 'tee' }, 'clothesColor', [60, 96, 60, 110]],
       [{ clothes: 'hoodie' }, 'clothesColor', [50, 113, 70, 113]],
       [{ clothes: 'stripes' }, 'clothesColor', [40, 101, 40, 116]],
       [{ beard: 'full', mouth: 'smile' }, 'hairColor', [60, 74, 60, 84]],

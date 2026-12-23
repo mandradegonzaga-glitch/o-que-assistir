@@ -5,19 +5,16 @@
 
 const INK = '#12141c';
 const WHITE = '#fbfaf6';
-const brightness = hex => [0.3, 0.6, 0.1].reduce((sum, weight, i) => sum + weight * parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16), 0);
-// Contorno de uma peça: em cima do preto o contorno escuro sumiria
-const edgeOf = fill => (brightness(fill) < 30 ? '#565b69' : INK);
-const outline = fill => `stroke="${edgeOf(fill)}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"`;
+const OUTLINE = `stroke="${INK}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"`;
 
-const shape = (d, fill) => `<path d="${d}" fill="${fill}" ${outline(fill)}/>`;
+const shape = (d, fill) => `<path d="${d}" fill="${fill}" ${OUTLINE}/>`;
 const line = (d, width = 3.2, color = INK) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round"/>`;
 const flat = (d, fill) => `<path d="${d}" fill="${fill}"/>`;
 const dot = (x, y, r, fill = INK) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
-const disc = (x, y, r, fill) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${outline(fill)}/>`;
+const disc = (x, y, r, fill) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${OUTLINE}/>`;
 // Círculos fundidos num volume só, com o contorno apenas por fora (cachos, pipoca)
 const puff = (circles, fill) =>
-  circles.map(([x, y, r]) => dot(x, y, r + 1.6, edgeOf(fill))).join('') + circles.map(([x, y, r]) => dot(x, y, r - 1.6, fill)).join('');
+  circles.map(([x, y, r]) => dot(x, y, r + 1.6)).join('') + circles.map(([x, y, r]) => dot(x, y, r - 1.6, fill)).join('');
 const mirror = markup => `${markup}<g transform="matrix(-1 0 0 1 120 0)">${markup}</g>`;
 
 const ring = (count, cx, cy, rx, ry, r, from = 0, to = Math.PI * 2) => Array.from({ length: count }, (_, i) => {
@@ -33,9 +30,9 @@ const fringe = (fill, edge, c) => flat(fill, c) + line(edge);
 
 // A volta do véu no rosto: top é a curva de cima, de uma lateral à outra
 const scarfFace = (top, c) => shape('M36 84 C36 104 48 111 60 111 C72 111 84 104 84 84 Z', c)
-  + `<path fill-rule="evenodd" d="${top} C91 82 78 98 60 98 C42 98 29 82 29 60 Z M40 60 C40 76 49 84.5 60 84.5 C71 84.5 80 76 80 60 C80 44 72 37 60 37 C48 37 40 44 40 60 Z" fill="${c}" ${outline(c)}/>`;
+  + `<path fill-rule="evenodd" d="${top} C91 82 78 98 60 98 C42 98 29 82 29 60 Z M40 60 C40 76 49 84.5 60 84.5 C71 84.5 80 76 80 60 C80 44 72 37 60 37 C48 37 40 44 40 60 Z" fill="${c}" ${OUTLINE}/>`;
 
-const BRAIDS = c => mirror([98, 86, 74, 63].map((y, i) => `<ellipse cx="${29 + i}" cy="${y}" rx="8" ry="8.5" fill="${c}" ${outline(c)}/>`).join('') + disc(27, 108, 4.5, '#ff6b6b'));
+const BRAIDS = c => mirror([98, 86, 74, 63].map((y, i) => `<ellipse cx="${29 + i}" cy="${y}" rx="8" ry="8.5" fill="${c}" ${OUTLINE}/>`).join('') + disc(27, 108, 4.5, '#ff6b6b'));
 
 // O que aparece de um cabelo curto embaixo da aba: penteado de lado ou reto
 const UNDER_HAT = {
@@ -105,7 +102,7 @@ const MOUTH = {
   grin: { label: 'Risada', draw: () => shape('M49 71.5 C49 82 55 85 60 85 C65 85 71 82 71 71.5 Z', '#8c1f2f') + flat('M51.2 73 L68.8 73 L68 76.4 L52 76.4 Z', WHITE) + flat('M54 82 C56 79.5 64 79.5 66 82 C63 84 57 84 54 82 Z', '#ff7d8f') },
   smirk: { label: 'Meio sorriso', draw: edge => line('M53 76 C59 77.5 65 76 68 71.5', 3.2, edge) },
   flat: { label: 'Sério', draw: edge => line('M53 75.5 L67 75.5', 3.2, edge) },
-  wow: { label: 'Uau', draw: () => `<ellipse cx="60" cy="77" rx="4.6" ry="6" fill="#8c1f2f" ${outline('#8c1f2f')}/>` },
+  wow: { label: 'Uau', draw: () => `<ellipse cx="60" cy="77" rx="4.6" ry="6" fill="#8c1f2f" ${OUTLINE}/>` },
   tongue: { label: 'Língua', draw: edge => shape('M56 75.5 L56 80 C56 86 65 86 65 80 L65 75.5 Z', '#ff7d8f') + line('M51 73 C54 77.5 66 77.5 69 73', 3.2, edge) },
   fangs: { label: 'Vampiro', draw: edge => `<path d="M54 76 L56 82 L58.4 76.8 Z M61.6 76.8 L64 82 L66 76 Z" fill="${WHITE}" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>` + line('M50 73.5 C54 77.5 66 77.5 70 73.5', 3.2, edge) },
 };
@@ -118,14 +115,14 @@ const BEARD = {
   full: { label: 'Barba cheia', aroundMouth: true, under: c => flat('M36 56 C37 68 43 73 49 71 C53 69.6 57 70 60 71.4 C63 70 67 69.6 71 71 C77 73 83 68 84 56 L84.5 62 C86 83 76 97 60 97 C44 97 34 83 35.5 62 Z', c) + line('M36 56 L35.5 62 C34 83 44 97 60 97 C76 97 86 83 84.5 62 L84 56'), draw: () => '' },
 };
 
-const lens = (x, fill, rx = 9.5, ry = 9) => `<rect x="${x - rx}" y="${59 - ry}" width="${rx * 2}" height="${ry * 2}" rx="4" fill="${fill}" ${outline(fill)}/>`;
+const lens = (x, fill, rx = 9.5, ry = 9) => `<rect x="${x - rx}" y="${59 - ry}" width="${rx * 2}" height="${ry * 2}" rx="4" fill="${fill}" ${OUTLINE}/>`;
 const TEMPLES = 'M39.5 57 L35.5 55.5 M80.5 57 L84.5 55.5';
 const GLASSES = {
   none: { label: 'Sem óculos', draw: () => '' },
   round: { label: 'Redondos', draw: () => disc(49, 59, 9.5, '#ffffff38') + disc(71, 59, 9.5, '#ffffff38') + line(`M58.5 57.5 C59.5 56.5 60.5 56.5 61.5 57.5 ${TEMPLES}`) },
   shades: { label: 'Escuros', draw: () => shape('M38 53 L58 53 L57 63 C55 68 42 68 40 62 Z', '#23262e') + shape('M62 53 L82 53 L80 62 C78 68 65 68 63 63 Z', '#23262e') + line('M56 54 L64 54') + line('M44 57.5 L48 57 M68 57.5 L72 57', 2.2, '#ffffff8c') },
   cinema: { label: '3D', draw: () => lens(49, '#ff4d5e', 11, 8.5) + lens(71, '#3fa9ff', 11, 8.5) + line('M43 55 L46 55 M65 55 L68 55', 2.2, '#ffffffb3') },
-  hero: { label: 'Máscara', draw: () => `<path fill-rule="evenodd" d="M36 54 C44 47 54 49 60 53 C66 49 76 47 84 54 C84 66 76 70 70 68 C65 67 62 64 60 64 C58 64 55 67 50 68 C44 70 36 66 36 54 Z M43.5 59 C44.5 54.5 53.5 54.5 54.5 59 C53.5 63.5 44.5 63.5 43.5 59 Z M65.5 59 C66.5 54.5 75.5 54.5 76.5 59 C75.5 63.5 66.5 63.5 65.5 59 Z" fill="#e23c4b" ${outline('#e23c4b')}/>` },
+  hero: { label: 'Máscara', draw: () => `<path fill-rule="evenodd" d="M36 54 C44 47 54 49 60 53 C66 49 76 47 84 54 C84 66 76 70 70 68 C65 67 62 64 60 64 C58 64 55 67 50 68 C44 70 36 66 36 54 Z M43.5 59 C44.5 54.5 53.5 54.5 54.5 59 C53.5 63.5 44.5 63.5 43.5 59 Z M65.5 59 C66.5 54.5 75.5 54.5 76.5 59 C75.5 63.5 66.5 63.5 65.5 59 Z" fill="#e23c4b" ${OUTLINE}/>` },
 };
 
 // covers: cobre o alto da cabeça (de 36 a 84 de largura, na altura 36,5); o cabelo usa o withHat
@@ -136,7 +133,7 @@ const HAT = {
   wizard: { label: 'Magia', covers: true, draw: () => shape('M38 34 C46 22 50 8 70 1 C68 12 76 22 82 34 Z', '#5a4bc4') + star(60, 22, 5, '#ffd23f', 1.8) + shape('M24 37 C36 30 84 30 96 37 C90 45 30 45 24 37 Z', '#5a4bc4') },
   popcorn: { label: 'Pipoca', covers: true, draw: () => puff([[40, 15, 8], [51, 10, 8], [69, 10, 8], [80, 15, 8], [60, 9, 9], [60, 16, 8]], '#ffeeb8') + shape('M28 18 L92 18 L89 41 L31 41 Z', WHITE) + flat('M40 19.6 L50.4 19.6 L51.4 39.4 L42 39.4 Z M69.6 19.6 L80 19.6 L78 39.4 L68.6 39.4 Z', '#e23c4b') + line('M28 18 L92 18 L89 41 L31 41 Z') },
   crown: { label: 'Coroa', covers: true, draw: () => shape('M32 39 L28 14 L44 25 L60 9 L76 25 L92 14 L88 39 Z', '#ffc94d') + dot(60, 30, 3.2, '#e23c4b') + dot(45, 32, 2.4, '#3fa9ff') + dot(75, 32, 2.4, '#3fa9ff') },
-  headphones: { label: 'Fones', draw: () => line('M33 56 C29 16 91 16 87 56', 8) + line('M33 56 C29 16 91 16 87 56', 2.6, '#e8eaf0') + mirror(`<rect x="26" y="50" width="12" height="20" rx="6" fill="#ff6b6b" ${outline('#ff6b6b')}/>`) },
+  headphones: { label: 'Fones', draw: () => line('M33 56 C29 16 91 16 87 56', 8) + line('M33 56 C29 16 91 16 87 56', 2.6, '#e8eaf0') + mirror(`<rect x="26" y="50" width="12" height="20" rx="6" fill="#ff6b6b" ${OUTLINE}/>`) },
 };
 
 const BODY = 'M14 126 C14 104 30 97 47 93 L73 93 C90 97 106 104 106 126 Z';
@@ -145,11 +142,11 @@ const CORD = 'M55 108 L54 116 M65 108 L66 116';
 const STRIPES = 'M22 107 C34 101 40 104 60 104 C80 104 86 101 98 107 L101 112 L19 112 Z M16.4 117.5 L103.6 117.5 L105 123 L15 123 Z';
 // Detalhe claro sempre com contorno: na roupa branca ele sumia
 const CLOTHES = {
-  tee: { label: 'Camiseta', draw: c => shape(BODY, c) + line(COLLAR, 3.2, edgeOf(c)) },
+  tee: { label: 'Camiseta', draw: c => shape(BODY, c) + line(COLLAR) },
   stripes: { label: 'Listrada', draw: c => shape(BODY, WHITE) + flat(STRIPES, c) + line(STRIPES, 1.8) + line(BODY) + line(COLLAR) },
   hoodie: { label: 'Moletom', draw: c => shape(BODY, c) + shape('M40 96 C38 88 48 87 60 95 C72 87 82 88 80 96 C76 104 66 107 60 108 C54 107 44 104 40 96 Z', c) + line(CORD, 6) + line(CORD, 2.6, WHITE) },
   turtleneck: { label: 'Gola alta', draw: c => shape(BODY, c) + shape('M46 84 C54 89 66 89 74 84 L75 98 C66 103 54 103 45 98 Z', c) },
-  shirt: { label: 'Camisa', draw: c => shape(BODY, c) + shape('M47 91 L60 103 L51 110 L42 95 Z', WHITE) + shape('M73 91 L60 103 L69 110 L78 95 Z', WHITE) + line('M60 104 L60 124', 3.2, edgeOf(c)) },
+  shirt: { label: 'Camisa', draw: c => shape(BODY, c) + shape('M47 91 L60 103 L51 110 L42 95 Z', WHITE) + shape('M73 91 L60 103 L69 110 L78 95 Z', WHITE) + line('M60 104 L60 124') },
   tux: { label: 'Gala', draw: c => shape(BODY, c) + shape('M46 93 L60 124 L74 93 C66 98 54 98 46 93 Z', WHITE) + shape('M60 102 L50 96.5 L50 107.5 Z M60 102 L70 96.5 L70 107.5 Z', '#e23c4b') + dot(60, 112, 1.6) },
 };
 
@@ -159,12 +156,12 @@ const SKIN = colors([
   ['e', 'Morena', '#b87c4c'], ['f', 'Escura', '#94603a'], ['g', 'Muito escura', '#6f452c'], ['z', 'Alienígena', '#8fd17a'],
 ]);
 const HAIR_COLOR = colors([
-  ['black', 'Preto', '#17171c'], ['graphite', 'Grafite', '#3d3b46'], ['dark', 'Castanho-escuro', '#54362a'], ['brown', 'Castanho', '#87532f'], ['red', 'Ruivo', '#cf5d30'],
+  ['black', 'Preto', '#16161a'], ['graphite', 'Grafite', '#3d3b46'], ['dark', 'Castanho-escuro', '#54362a'], ['brown', 'Castanho', '#87532f'], ['red', 'Ruivo', '#cf5d30'],
   ['blond', 'Loiro', '#f0c264'], ['gray', 'Grisalho', '#c3c8d1'], ['pink', 'Rosa', '#ff8fb8'], ['blue', 'Azul', '#4d8df0'], ['green', 'Verde', '#3fbf94'], ['purple', 'Roxo', '#9a70e6'],
 ]);
 const CLOTHES_COLOR = colors([
   ['yellow', 'Amarelo', '#ffc94d'], ['teal', 'Turquesa', '#3ecfc0'], ['pink', 'Rosa', '#ff8fb8'], ['purple', 'Roxo', '#9a7cf0'], ['coral', 'Coral', '#ff8c69'],
-  ['red', 'Vermelho', '#e23c4b'], ['blue', 'Azul', '#3f7fe0'], ['green', 'Verde', '#3aa66f'], ['white', 'Branco', '#f1efe8'], ['graphite', 'Grafite', '#434752'], ['black', 'Preto', '#17171c'],
+  ['red', 'Vermelho', '#e23c4b'], ['blue', 'Azul', '#3f7fe0'], ['green', 'Verde', '#3aa66f'], ['white', 'Branco', '#f1efe8'], ['graphite', 'Grafite', '#434752'], ['black', 'Preto', '#16161a'],
 ]);
 const BACKGROUND = colors([
   ['graphite', 'Grafite', '#30343b'], ['yellow', 'Amarelo', '#ffc94d'], ['teal', 'Turquesa', '#2fb5a7'], ['pink', 'Rosa', '#f27fa9'], ['purple', 'Roxo', '#7d63d6'],
@@ -197,6 +194,8 @@ export const completeLook = look => Object.fromEntries(Object.entries(PARTS).map
   [key, Object.hasOwn(options, look[key]) ? look[key] : DEFAULT_LOOK[key]]));
 
 const HEAD = 'M36 50 C36 34 46 25 60 25 C74 25 84 34 84 50 L84 63 C84 80 73 89.5 60 89.5 C47 89.5 36 80 36 63 Z';
+
+const brightness = hex => [0.3, 0.6, 0.1].reduce((sum, weight, i) => sum + weight * parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16), 0);
 
 export function avatarSvg(look) {
   const known = completeLook(look);
