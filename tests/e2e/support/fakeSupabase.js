@@ -1,5 +1,5 @@
 // Substitui o SDK do Supabase no navegador: banco em memória, guardado em sessionStorage para sobreviver ao reload.
-// Controlado por window.__TEST = { logged: boolean, holdAuth: boolean,failUpsert: boolean, failInsert: boolean, failDeleteRows: boolean, failDelete: boolean, failListsRead: boolean }.
+// Controlado por window.__TEST = { logged: boolean, holdAuth: boolean,failUpsert: boolean, failInsert: boolean, failDeleteRows: boolean, failDelete: boolean, failListsRead: boolean, failUpdate: boolean, failUpload: boolean }.
 (() => {
   const empty = () => ({
     profiles: [{ id: 'u1', username: 'teste', display_name: 'Pessoa Teste', email: 't@t.dev', roulette_wins: 0 }],
@@ -27,6 +27,7 @@
     run() {
       if (this.op === 'upsert' && window.__TEST?.failUpsert) return { data: null, error: { message: 'falha simulada' } };
       if (this.op === 'insert' && window.__TEST?.failInsert) return { data: null, error: { message: 'falha simulada' } };
+      if (this.op === 'update' && window.__TEST?.failUpdate) return { data: null, error: { message: 'falha simulada' } };
       if (this.op === 'delete' && window.__TEST?.failDeleteRows) return { data: null, error: { message: 'falha simulada' } };
       const rows = store[this.table] = store[this.table] || [];
       const matched = rows.filter(row => this.filters.every(f => f(row)));
@@ -80,9 +81,31 @@
   // __TEST.holdAuth: a sessão só responde quando o teste chamar window.__releaseAuth() (rede lenta)
   const authReady = window.__TEST?.holdAuth ? new Promise(resolve => { window.__releaseAuth = resolve; }) : Promise.resolve();
 
+  // Fotos: caminho → data URL. As de outras pessoas vêm de window.__seed.files
+  const fileOf = path => store.files?.[path] || window.__seed?.files?.[path];
+  const toDataUrl = blob => new Promise(resolve => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.readAsDataURL(blob);
+  });
+  const bucket = {
+    upload: async (path, blob) => {
+      if (window.__TEST?.failUpload) return { data: null, error: { message: 'falha simulada' } };
+      store.files = { ...store.files, [path]: await toDataUrl(blob) };
+      save();
+      return { data: { path }, error: null };
+    },
+    download: async path => (fileOf(path)
+      ? { data: await (await fetch(fileOf(path))).blob(), error: null }
+      : { data: null, error: { message: 'Object not found' } }),
+    list: async folder => ({ data: Object.keys(store.files || {}).filter(path => path.startsWith(`${folder}/`)).map(path => ({ name: path.slice(folder.length + 1) })), error: null }),
+    remove: async paths => { paths.forEach(path => delete store.files[path]); save(); return { data: [], error: null }; },
+  };
+
   window.supabase = {
     createClient: () => ({
       from: table => new Query(table),
+      storage: { from: () => bucket },
       // Realtime: abas do mesmo navegador conversam por BroadcastChannel.
       // window.__TEST_NO_REALTIME simula canal fora do ar; window.__liveSent registra o que esta aba mandou.
       channel: (name, opts) => {

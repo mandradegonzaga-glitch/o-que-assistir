@@ -970,7 +970,11 @@
     <div id="modal-profile" class="modal-overlay">
         <div class="modal-content modal-content--panel modal-content--wide" role="dialog" aria-modal="true" aria-labelledby="profile-title" tabindex="-1">
             <div class="profile-head">
-                <div class="avatar avatar--large" id="profile-avatar-large" aria-hidden="true"></div>
+                <button type="button" id="profile-avatar" class="profile-head__avatar" data-action="openAvatarMaker">
+                    <span class="avatar avatar--large" id="profile-avatar-large" aria-hidden="true"></span>
+                    <span class="profile-head__edit ph-slot" data-ph="pencil-simple" data-weight="bold" aria-hidden="true"></span>
+                    <span class="sr-only">Mudar avatar ou foto</span>
+                </button>
                 <h2 id="profile-title" class="profile-head__name"></h2>
                 <p id="profile-summary" class="profile-head__summary"></p>
             </div>
@@ -1126,7 +1130,7 @@
                         <div class="danger-box">
                             <p class="danger-box__text">
                                 Esta ação é <strong>irreversível</strong>. Todos os seus dados serão apagados permanentemente:
-                                watchlist, histórico, conquistas e preferências.
+                                watchlist, avatar e foto, histórico, conquistas e preferências.
                             </p>
                             <button class="btn-danger row-center" data-action="deletarConta">
                                 <svg class="ph icon icon-16" data-icon="trash" aria-hidden="true" focusable="false" viewBox="0 0 256 256" fill="currentColor"><path d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z"/></svg>
@@ -1138,6 +1142,49 @@
             </div>
             <div class="sheet-foot">
                 <button type="button" class="btn-outline" data-action="closeModal" data-arg="modal-profile">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AVATAR: desenho montado ou foto (src/app/avatarMaker.js).
+         Depois do perfil no HTML: abre por cima dele -->
+    <div id="modal-avatar" class="modal-overlay">
+        <div class="modal-content modal-content--panel modal-content--wide avatar-maker" role="dialog" aria-modal="true" aria-labelledby="avatar-title" tabindex="-1">
+            <h2 id="avatar-title" class="avatar-maker__title">Seu avatar</h2>
+            <div class="sheet-tabs" role="tablist" aria-label="Tipo de avatar">
+                <button type="button" id="avatar-tab-drawn" class="sheet-tab" role="tab" aria-controls="avatar-panel-drawn" data-action="selectAvatarTab">Montar</button>
+                <button type="button" id="avatar-tab-photo" class="sheet-tab" role="tab" aria-controls="avatar-panel-photo" data-action="selectAvatarTab">Foto</button>
+                <span class="nav-underline" aria-hidden="true"></span>
+            </div>
+
+            <div id="avatar-panel-drawn" class="sheet-panel" role="tabpanel" aria-labelledby="avatar-tab-drawn">
+                <div class="avatar-stage">
+                    <span id="avatar-preview" class="avatar-circle" aria-hidden="true"></span>
+                    <button type="button" class="btn-outline" data-action="randomAvatar"><span class="ph-slot" data-ph="shuffle" data-weight="bold" aria-hidden="true"></span> Ao acaso</button>
+                </div>
+                <div id="avatar-parts" class="avatar-parts" role="tablist" aria-label="Parte do avatar"></div>
+                <div id="avatar-options" role="tabpanel"></div>
+            </div>
+
+            <div id="avatar-panel-photo" class="sheet-panel" role="tabpanel" aria-labelledby="avatar-tab-photo" hidden>
+                <div class="avatar-stage">
+                    <span id="avatar-photo-empty" class="avatar-circle avatar-circle--empty ph-slot" data-ph="camera" data-weight="duotone" data-action="chooseAvatarPhoto" aria-hidden="true"></span>
+                    <span id="avatar-photo" class="avatar avatar-circle" aria-hidden="true" hidden></span>
+                    <div id="avatar-crop-box" class="avatar-crop" hidden>
+                        <canvas id="avatar-crop" class="avatar-circle" width="320" height="320" tabindex="0" role="img" aria-label="Sua foto no círculo. Arraste ou use as setas para mover."></canvas>
+                        <label for="avatar-zoom">Aproximar</label>
+                        <input type="range" id="avatar-zoom" min="1" max="4" step="0.01" value="1">
+                    </div>
+                    <input type="file" id="avatar-file" accept="image/jpeg,image/png,image/webp" data-change="loadAvatarPhoto" hidden>
+                    <button type="button" id="avatar-choose" data-action="chooseAvatarPhoto"></button>
+                </div>
+                <p class="section-note text-center">Só seus amigos veem a foto. Ela é apagada junto com a conta.</p>
+            </div>
+
+            <button type="button" id="avatar-clear" class="btn-clear-small avatar-clear" data-action="clearAvatar" hidden>Voltar para a inicial do nome</button>
+            <div class="sheet-foot">
+                <button type="button" class="btn-outline" data-action="closeModal" data-arg="modal-avatar">Cancelar</button>
+                <button type="button" id="avatar-save" class="btn-main" data-action="saveAvatar"><span class="btn-label">Salvar</span></button>
             </div>
         </div>
     </div>
@@ -1287,7 +1334,7 @@
 
             <details class="help__topic" id="guia-perfil">
                 <summary><span class="ph-slot" data-ph="dna" data-weight="duotone" aria-hidden="true"></span> Perfil e conquistas</summary>
-                <p>Toque no seu nome, lá em cima. O perfil tem três abas:</p>
+                <p>Toque no seu nome, lá em cima. Com conta, o lápis no círculo abre o seu <strong>avatar</strong>: monte um desenho ou use uma foto. Só seus amigos veem. O perfil tem três abas:</p>
                 <ul>
                     <li><strong>Gosto</strong>: o seu gosto numa frase, o que combina com você, os gêneros que você mais assiste, horas e ator mais visto.</li>
                     <li><strong>Progresso</strong>: nível, sequência de dias, desafio do dia, meta da semana e conquistas. Toque numa medalha para ver o que ela pede.</li>

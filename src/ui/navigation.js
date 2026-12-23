@@ -118,7 +118,7 @@ export function initRovingGroups() {
 
 // No celular as 5 abas não cabem e a fileira rola de lado: a escolhida fica inteira à vista
 // (scrollIntoView também rolaria a página)
-function revealTab(bar, tab) {
+export function revealTab(bar, tab) {
     // Medidas fracionadas, arredondadas para fora: offsetLeft/offsetWidth arredondam e a aba ficava 0,03 px cortada
     const t = tab.getBoundingClientRect();
     const b = bar.getBoundingClientRect();

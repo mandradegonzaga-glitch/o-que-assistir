@@ -1,7 +1,7 @@
 // Service Worker - O Que Assistir? PWA
 // CACHE_VERSION e a lista abaixo são gerados por scripts/sw-assets.mjs (npm run sw:assets).
 // O activate apaga os caches de versões anteriores.
-const CACHE_VERSION = '46d7ceeef1';
+const CACHE_VERSION = 'd34b604936';
 const STATIC_CACHE = `oqueassistir-static-${CACHE_VERSION}`;
 const DYNAMIC_CACHE = `oqueassistir-dynamic-${CACHE_VERSION}`;
 
@@ -18,6 +18,7 @@ const STATIC_ASSETS = [
     '/src/api/youtube.js',
     '/src/app/accountData.js',
     '/src/app/auth.js',
+    '/src/app/avatarMaker.js',
     '/src/app/badges.js',
     '/src/app/battle.js',
     '/src/app/blacklist.js',
@@ -65,6 +66,7 @@ const STATIC_ASSETS = [
     '/src/app/userLists.js',
     '/src/config/constants.js',
     '/src/domain/arcText.js',
+    '/src/domain/avatar.js',
     '/src/domain/badges.js',
     '/src/domain/battle.js',
     '/src/domain/blind.js',
@@ -89,6 +91,7 @@ const STATIC_ASSETS = [
     '/src/domain/mediaItem.js',
     '/src/domain/moods.js',
     '/src/domain/passwordStrength.js',
+    '/src/domain/photoCrop.js',
     '/src/domain/profileName.js',
     '/src/domain/progress.js',
     '/src/domain/providers.js',
@@ -115,6 +118,7 @@ const STATIC_ASSETS = [
     '/src/styles/style.css',
     '/src/ui/actions.js',
     '/src/ui/avatar.js',
+    '/src/ui/avatarDrawing.js',
     '/src/ui/badgeIcons.js',
     '/src/ui/bracket.js',
     '/src/ui/busy.js',
@@ -135,6 +139,7 @@ const STATIC_ASSETS = [
     '/src/ui/motion.js',
     '/src/ui/navigation.js',
     '/src/ui/phosphor.js',
+    '/src/ui/photoCrop.js',
     '/src/ui/posterAmbient.js',
     '/src/ui/posterRow.js',
     '/src/ui/revealStage.js',

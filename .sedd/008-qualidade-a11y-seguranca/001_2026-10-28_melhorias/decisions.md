@@ -874,6 +874,28 @@ Regras combinadas: cada etapa numa branch `redesign/etapa-N`, com commit e envio
 - M3 (voto "Tanto faz" e lista "Quase match") e R4 (até 2 reações, migração no banco): deixados para depois, mudam regra e dados.
 - Iniciais se fundindo dentro do coração: perderia quem deu match; ficam encostadas nele.
 
+## D001-080: A foto fica num espaço privado e o nome do arquivo muda a cada envio
+
+**Data:** 2026-12-23 · **Tarefa:** T001-171
+
+**Decisão:** bucket `avatars` privado, uma pasta por pessoa; só ela e os amigos aceitos baixam. A foto é redesenhada em 320 px no aparelho antes de ir (some a localização escondida no arquivo). Depois de salvar, tudo que não estiver em uso na pasta é apagado.
+
+**Alternativas consideradas:** bucket público (quem tivesse o endereço veria a foto para sempre); link assinado com prazo (vence com a tela aberta); sempre o mesmo nome de arquivo (o amigo continuaria vendo a foto antiga guardada).
+
+## D001-079: Avatar desenhado por código, em peças, no traço dos selos
+
+**Data:** 2026-12-23 · **Tarefa:** T001-171
+
+**Decisão:** as peças são SVG nosso, com o traço dos selos das reações, e o perfil guarda só a lista de escolhas ("cabelo=afro…"). Peça que uma versão não conhece vira a padrão. Barba usa a cor do cabelo.
+
+**Alternativas consideradas:** 12 avatares prontos (o usuário pediu para montar); biblioteca ou serviço de avatares (dependência externa e traço diferente do app); guardar o desenho pronto (não daria para editar depois).
+
+## D001-078: O ingresso fica só no sorteio
+
+**Data:** 2026-12-23 · **Tarefa:** T001-169
+
+**Decisão:** o ingresso amarelo saiu do perfil e da compatibilidade ("ficou parecendo algo das versões antigas", usuário). Continua no sorteio e na imagem do título.
+
 ## D001-077: A sequência mostra os últimos 7 dias, não a semana nem o mês
 
 **Data:** 2026-12-21 · **Tarefa:** T001-168

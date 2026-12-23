@@ -2,6 +2,16 @@
 
 All notable changes to this feature will be documented in this file.
 
+## [2026-12-23, Avatar, cartão de gosto e Progresso] — branch `redesign/o-que-jogar` (local)
+
+### Added
+- Avatar da conta: montar um desenho (pele, cabelo, olhos, boca, barba, óculos, chapéu, roupa e fundo) ou usar uma foto, ajustada dentro do círculo. Aparece no topo, no perfil, em Amigos e na compatibilidade; só amigos veem.
+- Banco: `database/avatars.sql` (aplicado). A função `delete-account` passa a apagar as fotos junto com a conta (falta publicar).
+
+### Changed
+- "Seu gosto" virou um cartão com uma frase e três pôsteres, no lugar do ingresso amarelo; a compatibilidade mostra as duas pessoas lado a lado.
+- Progresso mais curto; a conquista nova aparece numa faixa fina no alto.
+
 ## [2026-12-09, Carimbo da reação e fileiras do Início] — branch `redesign/o-que-jogar` (local)
 
 ### Changed

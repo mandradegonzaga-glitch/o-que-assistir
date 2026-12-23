@@ -1,6 +1,6 @@
 // Perfil, conta e conquistas
 import { supabaseChangePassword, supabaseDeleteAccount, supabaseUpdateProfile } from '../api/supabase.js';
-import { endSession, updateUserDisplay } from './auth.js';
+import { endSession } from './auth.js';
 import { renderBlacklist } from './blacklist.js';
 import { BADGE_CATEGORIES, computeBadgeStatuses, nearestBadges } from '../domain/badges.js';
 import { personOf } from '../domain/profileName.js';
@@ -28,11 +28,17 @@ on('progress:changed', () => {
     }
 });
 
+on('profile:changed', () => {
+    renderHead();
+    renderTasteDna(); // o cartão de gosto leva o nome
+});
+
 function renderHead() {
     const { name, history } = session.user;
     const { streak, xp } = session.progress;
     document.getElementById('profile-title').textContent = name;
     fillAvatar(document.getElementById('profile-avatar-large'), personOf(session.userProfile));
+    document.getElementById('profile-avatar').disabled = isGuest(); // o avatar é da conta
     const summary = [
         history.length > 0 && `${formatCount(history.length)} ${pluralize(history.length, 'visto', 'vistos')}`,
         streak > 1 && `${formatCount(streak)} dias seguidos`,
@@ -78,9 +84,7 @@ async function salvarPerfil() {
 
     if (result.success) {
         session.userProfile = result.profile;
-        updateUserDisplay();
-        renderHead();
-        renderTasteDna(); // o ingresso leva o nome
+        emit('profile:changed');
         showToast("Perfil salvo com sucesso");
     } else {
         showToast("Erro ao salvar perfil", "error");
@@ -130,7 +134,7 @@ async function deletarConta() {
 
     const confirmar = await confirmDialog({
         title: 'Deletar conta permanentemente?',
-        message: 'Todos os seus dados serão apagados:\n• Watchlist\n• Histórico de filmes assistidos\n• Conquistas\n• Preferências\n\nEsta ação NÃO pode ser desfeita.',
+        message: 'Todos os seus dados serão apagados:\n• Watchlist\n• Avatar e foto\n• Histórico de filmes assistidos\n• Conquistas\n• Preferências\n\nEsta ação NÃO pode ser desfeita.',
         confirmLabel: 'Continuar',
         danger: true
     });

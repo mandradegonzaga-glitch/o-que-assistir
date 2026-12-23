@@ -2,6 +2,7 @@
 // então a inicialização pode usar qualquer função ou constante sem risco de TDZ.
 import { initActions } from './ui/actions.js';
 // Partes do app que nenhum outro módulo importa: carregar já registra suas ações e escutas
+import './app/avatarMaker.js';
 import './app/battle.js';
 import './app/blindSession.js';
 import './app/friendProfile.js';

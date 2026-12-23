@@ -380,6 +380,7 @@ Use este documento para verificar se todas as funcionalidades estão funcionando
 - [ ] Match: duas pessoas votam nos mesmos títulos; só aparece o que coincidiu; swipe, botões e setas funcionam
 - [ ] Match, "Decidir na roleta" (2+ matches, no "Deu Match!" e no resultado): roda só com os matches ali mesmo (até 8, os mais bem avaliados, com aviso), vencedora acesa, Ver título, Girar de novo, Voltar aos matches; a Roleta salva não muda
 - [ ] Amigos (botão ao lado do perfil): convidar por link, adicionar por usuário exato, aceitar, recusar; contador de pedidos na aba
+- [ ] Avatar (perfil, tocar no círculo; só com conta): montar um desenho ou usar uma foto ajustada no círculo; aparece no topo, no perfil, em Amigos e na compatibilidade; só amigos aceitos veem; trocar apaga a foto anterior; exige `database/avatars.sql`
 - [ ] Perfil do amigo: assistidos, lista, conquistas e o que os dois querem ver; só entre amigos aceitos
 - [ ] Enviar Match para amigo; convites aparecem na aba Match
 - [ ] Match por link: votar, enviar por link ou email; quem abre vota sem conta, vê o resultado e pode devolvê-lo
@@ -729,7 +730,7 @@ Funcionalidades para fazer o usuário voltar todo dia.
 
 | # | Funcionalidade | Prioridade | Descrição |
 |---|----------------|------------|-----------|
-| 35 | 🖼️ **Upload de Avatar** | Média | Foto de perfil personalizada |
+| 35 | 🖼️ **Upload de Avatar** ✅ | Média | Foto de perfil personalizada, ou avatar montado (feito em 2026-12-23) |
 | 36 | 🎨 **Temas Personalizáveis** | Baixa | Usuário escolhe cores além das 3 padrão |
 | 37 | 📤 **Exportar Dados** | Baixa | Baixar histórico em CSV/JSON |
 | 38 | 🎙️ **Busca por Voz** | Baixa | "Quero um filme de ação dos anos 90" |

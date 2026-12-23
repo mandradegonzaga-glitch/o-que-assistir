@@ -20,6 +20,16 @@
 
 ## Para retomar
 
+**2026-12-23 (ajustes da etapa 8 + avatar; SÓ LOCAL depois de fab36b2, que está no GitHub):** T001-169 a 171 / D001-078 a 080. O usuário não gostou do ingresso amarelo no perfil e pediu avatar ou foto; aprovou tudo, inclusive a mudança no banco (aplicada). Ao retomar:
+1. Aprovação dos desenhos do avatar (o usuário vê antes de fechar).
+2. Pedir ok para publicar a função `delete-account` nova. **Obrigatório antes de o avatar ir para produção:** o Supabase recusa apagar a conta de quem tem foto guardada.
+3. Pedir ok para o push. Nada para `main` até o fim do redesign.
+4. Etapa 9 (Match antes de votar, entrar/criar conta/recuperar senha, "Como usar"): perguntar da captação.
+
+Não conferido: foto enviada por uma conta de verdade (só o bloqueio de quem não tem conta foi testado no servidor real), celular de verdade (pinça, foto da câmera do iPhone), ritmo das animações.
+Visto e não mexido: a view `series_in_progress` ignora a proteção por pessoa e está aberta a quem não tem conta. Hoje não expõe nada (`episode_progress` está vazia), mas exporia as séries de cada um assim que houvesse episódios marcados. O app não usa a view. `get_user_by_username` é uma função antiga, também aberta e sem uso. Remover as duas do banco, com ok do usuário. "Enviar para um amigo" do Match ainda com os botões antigos.
+Testes: Jest 555, banco 32, e2e 433. Suíte em três grupos ao mesmo tempo (servidor da 5175 no ar): ~4 min.
+
 **2026-12-21 (etapa 8, perfil e progresso; commit 4b3d5c2, SÓ LOCAL):** T001-168 / D001-077. **O usuário vai validar as etapas 7 e 8 antes da próxima sessão.** Ao retomar:
 1. Perguntar o que ele achou das etapas 7 e 8 e corrigir o que apontar.
 2. Pedir ok para o push (branch `redesign/o-que-jogar`; o GitHub está em 22d731b, etapa 7). Nada para `main` até o fim do redesign.

@@ -192,6 +192,28 @@ export function supabaseUpdateProfile(userId, updates) {
         data => ({ profile: data }));
 }
 
+// Fotos de perfil (database/avatars.sql): bucket privado, uma pasta por pessoa. Nome novo a cada envio:
+// quem já tem a foto antiga baixada não a confunde com a nova.
+const avatarFiles = () => supabase.storage.from('avatars');
+
+export function supabaseUploadAvatar(userId, photo) {
+    const path = `${userId}/${crypto.randomUUID()}.jpg`;
+    return run('enviar a foto', () => avatarFiles().upload(path, photo, { contentType: 'image/jpeg' }), () => ({ path }));
+}
+
+export function supabaseDownloadAvatar(path) {
+    return run('abrir a foto', () => avatarFiles().download(path), data => ({ photo: data }));
+}
+
+// Apaga as fotos da pessoa menos a que está em uso (keep; sem ela, todas), inclusive a que tenha sobrado de um envio que falhou
+export function supabaseKeepOnlyAvatar(userId, keep) {
+    return run('apagar fotos antigas', async () => {
+        const { data, error } = await avatarFiles().list(userId);
+        const old = (data || []).map(file => `${userId}/${file.name}`).filter(path => path !== keep);
+        return old.length ? avatarFiles().remove(old) : { error };
+    });
+}
+
 // Lê e grava em seguida (não é atômico; duas vitórias simultâneas contariam uma)
 export function supabaseIncrementRouletteWins(userId) {
     return run('incrementar vitórias', async () => {

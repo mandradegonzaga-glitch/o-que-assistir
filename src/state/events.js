@@ -13,6 +13,7 @@
 //   'title:opened'    { item, mediaType }  a página de um título abriu (ou trocou de título)
 //   'title:closed'    {}        a página do título fechou
 //   'profile:opened'  {}        o perfil abriu
+//   'profile:changed' {}        o nome ou o avatar da conta mudou (session.userProfile já é o novo)
 //   'progress:changed' {}       XP, sequência ou desafios mudaram
 //   'session:started' { kind }  alguém entrou ('account' ou 'guest'), com os dados já carregados
 //   'session:ended'   { kind }  saiu (ou apagou a conta); a sessão já está vazia

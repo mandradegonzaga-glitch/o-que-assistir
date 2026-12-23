@@ -8578,7 +8578,8 @@ button, a, summary, [role="button"], [role="tab"], [role="radio"], .chip, .fun-m
 
 /* Você e o amigo: os círculos se aproximam conforme a compatibilidade (100% = um sobre o outro) */
 .faces { --apart: calc(24px - var(--score) * 0.4px); display: flex; justify-content: center; }
-.faces .avatar--large + .avatar--large { transform: translateX(var(--apart)); outline: 4px solid var(--bg-card); }
+.faces .avatar--large { border-color: var(--border-strong); }
+.faces .avatar--large + .avatar--large { transform: translateX(var(--apart)); }
 .faces .avatar--large:has(+ .avatar--large) { transform: translateX(calc(-1 * var(--apart))); }
 .faces .avatar--large { animation: faces-meet 900ms var(--ease-reveal); }
 @keyframes faces-meet { from { transform: translateX(0) scale(0.9); } }
@@ -8800,3 +8801,82 @@ body:has(.container[inert]):has(.achievement:not([hidden])) #toast {
 .is-waiting .medal { opacity: 0; }
 .is-entering .medal { animation: medal-in 360ms var(--ease-out) calc(var(--i) * 32ms) both; }
 @keyframes medal-in { from { opacity: 0; transform: scale(0.8); } }
+
+/* ==================== Avatar: foto ou desenho (src/ui/avatar.js, src/app/avatarMaker.js) ==================== */
+/* O rosto recorta em círculo por dentro da borda; o selo de "enviado" fica por fora dele */
+.avatar__face { display: grid; place-items: center; width: 100%; height: 100%; border-radius: inherit; overflow: hidden; }
+.avatar__face img { width: 100%; height: 100%; object-fit: cover; }
+.avatar__face .avatar-drawing,
+.avatar-drawing { display: block; width: 100%; height: 100%; }
+
+.profile-head__avatar { position: relative; margin: var(--space-sm) 0; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; font: inherit; cursor: pointer; }
+.profile-head__avatar .avatar--large { margin: 0; }
+.profile-head__avatar:focus-visible { outline: 3px solid var(--accent-primary); outline-offset: 3px; }
+.profile-head__avatar:disabled { cursor: default; }
+.profile-head__avatar:disabled .profile-head__edit { display: none; }
+.profile-head__edit {
+    position: absolute;
+    right: -6px;
+    bottom: -6px;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: 2px solid var(--bg-card);
+    border-radius: 50%;
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+}
+.profile-head__edit svg { width: 14px; height: 14px; }
+
+.avatar-maker__title { margin: 0 0 var(--space-xs); font-size: 1.4rem; text-align: center; }
+/* A altura da parte com mais opções (Cabelo): trocar de parte não muda a janela de tamanho, e as abas
+   não fogem do dedo */
+.avatar-maker .sheet-panel { min-height: 526px; }
+#avatar-panel-photo:not([hidden]) { display: grid; align-content: center; }
+.avatar-stage { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-md); margin-bottom: var(--space-md); }
+#avatar-panel-photo .avatar-stage { flex-direction: column; }
+.avatar-circle { width: 128px; height: 128px; border-radius: 50%; overflow: hidden; }
+.avatar-circle[hidden] { display: none; }
+.avatar-circle--empty { display: grid; place-items: center; border: 2px dashed var(--border-strong); color: var(--text-tertiary); cursor: pointer; }
+.avatar-circle--empty svg { width: 44px; height: 44px; }
+
+/* As partes rolam de lado até a borda da janela, como as abas de tipo do Início */
+.avatar-parts {
+    display: flex;
+    gap: var(--space-sm);
+    margin: 0 calc(-1 * var(--space-lg)) var(--space-md);
+    padding: 4px var(--space-lg);
+    scroll-padding-inline: var(--space-lg);
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.chip[aria-selected="true"] { background: var(--accent-primary); border-color: var(--accent-primary); color: var(--accent-on); }
+
+.avatar-options { --size: 56px; display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--size), 1fr)); gap: 12px; justify-items: center; }
+.avatar-option,
+.avatar-color { padding: 0; border: 0; border-radius: 50%; overflow: hidden; cursor: pointer; }
+.avatar-option { width: var(--size); height: var(--size); background: none; }
+.avatar-option--close .avatar-drawing { transform: scale(1.75); transform-origin: 50% 58%; }
+.avatar-colors { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.avatar-options + .avatar-colors { margin-top: var(--space-lg); }
+.avatar-color { width: 44px; height: 44px; background: var(--color); box-shadow: inset 0 0 0 1px var(--border-strong); }
+.avatar-option[aria-checked="true"],
+.avatar-color[aria-checked="true"] { outline: 3px solid var(--accent-primary); outline-offset: 2px; }
+.avatar-option:focus-visible,
+.avatar-color:focus-visible { outline: 3px solid var(--text-primary); outline-offset: 2px; }
+
+.avatar-crop { display: grid; justify-items: center; gap: var(--space-xs); }
+.avatar-crop[hidden] { display: none; }
+.avatar-crop .avatar-circle { width: 240px; height: 240px; margin-bottom: var(--space-sm); cursor: grab; touch-action: none; }
+.avatar-crop .avatar-circle:active { cursor: grabbing; }
+.avatar-crop .avatar-circle:focus-visible { outline: 3px solid var(--accent-primary); outline-offset: 3px; }
+.avatar-crop label { color: var(--text-secondary); font-size: 0.85rem; }
+.avatar-crop input { width: 240px; height: 44px; accent-color: var(--accent-primary); cursor: pointer; }
+.avatar-clear { display: block; min-height: 44px; margin: var(--space-md) auto 0; }
+.avatar-clear[hidden] { display: none; }
+@media (min-width: 641px) {
+    .avatar-maker .sheet-panel { min-height: 478px; }
+    .avatar-parts { flex-wrap: wrap; justify-content: center; } /* com mouse não se rola de lado: todas à vista */
+    .avatar-options { --size: 68px; }
+}

@@ -26,6 +26,15 @@ Deno.serve(async (req) => {
   const { data: { user }, error: authError } = await admin.auth.getUser(jwt);
   if (authError || !user) return reply(401, { error: 'unauthorized' });
 
+  // As fotos antes da conta: o Supabase recusa apagar quem ainda é dono de um arquivo
+  const avatars = admin.storage.from('avatars');
+  const { data: files, error: listError } = await avatars.list(user.id);
+  const { error: filesError } = files?.length ? await avatars.remove(files.map((f) => `${user.id}/${f.name}`)) : { error: listError };
+  if (filesError) {
+    console.error('Falha ao apagar as fotos:', filesError.message);
+    return reply(500, { error: 'delete_failed' });
+  }
+
   const { error } = await admin.auth.admin.deleteUser(user.id);
   if (error) {
     console.error('Falha ao apagar conta:', error.message);

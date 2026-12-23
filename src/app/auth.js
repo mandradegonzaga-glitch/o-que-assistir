@@ -9,7 +9,7 @@ import { useSorteioHistory } from './sorteioHistory.js';
 import { isValidEmail, passwordError, passwordLevel } from '../domain/passwordStrength.js';
 import { displayName, personOf } from '../domain/profileName.js';
 import { isAccount, isGuest, resetSession, session } from '../state/appState.js';
-import { emit } from '../state/events.js';
+import { emit, on } from '../state/events.js';
 import { fillAvatar } from '../ui/avatar.js';
 import { showToast } from '../ui/feedback.js';
 import { closeModal, confirmDialog, onModalClose, openModal } from '../ui/modals.js';
@@ -111,7 +111,7 @@ const openLogin = () => openModal('login-overlay');
 const closeLogin = () => closeModal('login-overlay');
 onModalClose('login-overlay', closeLogin); // Esc também fecha
 
-export function updateUserDisplay() {
+function updateUserDisplay() {
     const displayEl = document.getElementById('user-display');
     const avatarEl = document.getElementById('user-avatar');
     const logoutBtn = document.getElementById('logout-btn');
@@ -126,6 +126,8 @@ export function updateUserDisplay() {
     document.getElementById('btn-login').hidden = !isGuest();
     document.getElementById('btn-friends').hidden = isGuest();
 }
+
+on('profile:changed', updateUserDisplay);
 
 // FUNÇÕES DE LOGIN/CADASTRO
 

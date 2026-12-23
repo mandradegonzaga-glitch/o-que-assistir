@@ -100,11 +100,15 @@ AS $$
     LIMIT 1;
 $$;
 
-CREATE OR REPLACE FUNCTION list_friends()
-RETURNS TABLE (friendship_id UUID, other_id UUID, username TEXT, display_name TEXT, status TEXT, direction TEXT)
+-- O avatar (database/avatars.sql) só de quem já é amigo: num pedido pendente, aparece a inicial.
+-- DROP: o Postgres não troca as colunas devolvidas com CREATE OR REPLACE
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS avatar_url TEXT;
+DROP FUNCTION IF EXISTS list_friends();
+CREATE FUNCTION list_friends()
+RETURNS TABLE (friendship_id UUID, other_id UUID, username TEXT, display_name TEXT, avatar_url TEXT, status TEXT, direction TEXT)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public
 AS $$
-    SELECT f.id, p.id, p.username, p.display_name, f.status,
+    SELECT f.id, p.id, p.username, p.display_name, CASE WHEN f.status = 'accepted' THEN p.avatar_url END, f.status,
            CASE WHEN f.requester_id = auth.uid() THEN 'sent' ELSE 'received' END
     FROM friendships f
     JOIN profiles p ON p.id = CASE WHEN f.requester_id = auth.uid() THEN f.addressee_id ELSE f.requester_id END
@@ -140,6 +144,7 @@ AS $$
     SELECT json_build_object(
         'username', p.username,
         'display_name', p.display_name,
+        'avatar_url', p.avatar_url,
         'private', NOT p.share_with_friends,
         'history', COALESCE((
             SELECT json_agg(h ORDER BY h.watched_at DESC) FROM (
