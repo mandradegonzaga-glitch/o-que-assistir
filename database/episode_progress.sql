@@ -49,21 +49,3 @@ CREATE POLICY "Usuários podem registrar progresso de episódios"
 CREATE POLICY "Usuários podem remover progresso de episódios"
     ON episode_progress FOR DELETE
     USING (auth.uid() = user_id);
-
--- ================================================
--- VIEW: series_in_progress
--- Retorna séries com pelo menos 1 episódio assistido,
--- com metadados e contagem de episódios assistidos.
--- ================================================
-
-CREATE OR REPLACE VIEW series_in_progress AS
-SELECT
-    user_id,
-    series_id,
-    MAX(series_title)   AS series_title,
-    MAX(series_poster)  AS series_poster,
-    MAX(media_type)     AS media_type,
-    COUNT(*)            AS episodes_watched,
-    MAX(watched_at)     AS last_watched_at
-FROM episode_progress
-GROUP BY user_id, series_id;

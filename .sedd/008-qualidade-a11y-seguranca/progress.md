@@ -20,15 +20,16 @@
 
 ## Para retomar
 
-**2026-12-23 (ajustes da etapa 8 + avatar; SÓ LOCAL depois de fab36b2, que está no GitHub):** T001-169 a 171 / D001-078 a 080. O usuário não gostou do ingresso amarelo no perfil e pediu avatar ou foto; aprovou tudo, inclusive a mudança no banco (aplicada). Ao retomar:
-1. Aprovação dos desenhos do avatar (o usuário vê antes de fechar).
-2. Pedir ok para publicar a função `delete-account` nova. **Obrigatório antes de o avatar ir para produção:** o Supabase recusa apagar a conta de quem tem foto guardada.
-3. Pedir ok para o push. Nada para `main` até o fim do redesign.
-4. Etapa 9 (Match antes de votar, entrar/criar conta/recuperar senha, "Como usar"): perguntar da captação.
+**2026-12-23 (FIM DA SESSÃO: ajustes da etapa 8 + avatar; tudo no GitHub, branch `redesign/o-que-jogar`):** T001-169 a 173 / D001-078 a 081. O usuário recusou o ingresso amarelo no perfil e pediu avatar ou foto. Desenhos aceitos por ele, com retoques (cabelo embaixo do chapéu, cordão visível, cor preta sem borda clara). Ao retomar:
+1. Perguntar se ele quer **captação de referências antes da etapa 9** (recomendado; ainda sem resposta). Etapa 9: Match antes de votar, entrar/criar conta/recuperar senha, "Como usar". Depois da captação: proposta e aprovação uma vez, e entregar a etapa pronta.
+2. Perguntar se ele testou o avatar com uma foto na conta dele e no celular.
+3. Nada para `main` até o fim do redesign.
 
-Não conferido: foto enviada por uma conta de verdade (só o bloqueio de quem não tem conta foi testado no servidor real), celular de verdade (pinça, foto da câmera do iPhone), ritmo das animações.
-Visto e não mexido: a view `series_in_progress` ignora a proteção por pessoa e está aberta a quem não tem conta. Hoje não expõe nada (`episode_progress` está vazia), mas exporia as séries de cada um assim que houvesse episódios marcados. O app não usa a view. `get_user_by_username` é uma função antiga, também aberta e sem uso. Remover as duas do banco, com ok do usuário. "Enviar para um amigo" do Match ainda com os botões antigos.
-Testes: Jest 555, banco 32, e2e 433. Suíte em três grupos ao mesmo tempo (servidor da 5175 no ar): ~4 min.
+No Supabase (autorizado, aplicado e conferido): migração `avatars`; função `delete-account` versão 6, que apaga as fotos antes da conta; migração `remove_unused_view_and_lookup` (saíram a view `series_in_progress` e a função `get_user_by_username`).
+Não conferido: foto enviada por uma conta de verdade e apagar uma conta que tem foto (no servidor real só foi testado o bloqueio de quem não tem conta), celular de verdade (pinça, foto da câmera do iPhone), ritmo das animações.
+Fraco: cabelo e roupa pretos quase somem no fundo preto (o usuário foi avisado; dá para clarear um pouco o fundo).
+Visto e não mexido: "Enviar para um amigo" do Match ainda com os botões antigos.
+Testes: Jest 555, banco 32, e2e 435. Suíte do navegador em três grupos ao mesmo tempo, com o servidor da 5175 no ar (sem ele, os grupos disputam a porta e alguns nem começam): ~4 min.
 
 **2026-12-21 (etapa 8, perfil e progresso; commit 4b3d5c2, SÓ LOCAL):** T001-168 / D001-077. **O usuário vai validar as etapas 7 e 8 antes da próxima sessão.** Ao retomar:
 1. Perguntar o que ele achou das etapas 7 e 8 e corrigir o que apontar.

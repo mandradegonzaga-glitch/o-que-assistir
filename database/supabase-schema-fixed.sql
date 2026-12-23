@@ -271,26 +271,7 @@ GRANT SELECT ON public_profiles TO authenticated;
 */
 
 -- ================================================
--- 8. FUNÇÃO UTILITÁRIA: Buscar perfil por username
--- ================================================
-
-CREATE OR REPLACE FUNCTION get_user_by_username(search_username TEXT)
-RETURNS TABLE (
-    user_id UUID,
-    username TEXT,
-    display_name TEXT
-) AS $$
-BEGIN
-    RETURN QUERY
-    SELECT id, profiles.username, profiles.display_name
-    FROM profiles
-    WHERE profiles.username = search_username
-    LIMIT 1;
-END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
-
--- ================================================
--- 9. CONSTRAINTS ADICIONAIS (Validações)
+-- 8. CONSTRAINTS ADICIONAIS (Validações)
 -- ================================================
 
 -- Username deve ter pelo menos 3 caracteres
@@ -306,7 +287,7 @@ ALTER TABLE profiles ADD CONSTRAINT email_format
     CHECK (email ~* '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$' OR email IS NULL);
 
 -- ================================================
--- 10. HISTÓRICO DE SORTEIOS
+-- 9. HISTÓRICO DE SORTEIOS
 -- ================================================
 
 CREATE TABLE IF NOT EXISTS sorteio_history (
@@ -335,7 +316,7 @@ CREATE POLICY "Deletar do histórico sorteio" ON sorteio_history
     FOR DELETE USING (auth.uid() = user_id);
 
 -- ================================================
--- 11. BLACKLIST (Não Tenho Interesse)
+-- 10. BLACKLIST (Não Tenho Interesse)
 -- ================================================
 
 CREATE TABLE IF NOT EXISTS blacklist (

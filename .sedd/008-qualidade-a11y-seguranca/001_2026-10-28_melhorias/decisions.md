@@ -874,6 +874,14 @@ Regras combinadas: cada etapa numa branch `redesign/etapa-N`, com commit e envio
 - M3 (voto "Tanto faz" e lista "Quase match") e R4 (até 2 reações, migração no banco): deixados para depois, mudam regra e dados.
 - Iniciais se fundindo dentro do coração: perderia quem deu match; ficam encostadas nele.
 
+## D001-081: No preto, o avatar usa o mesmo contorno escuro das outras cores
+
+**Data:** 2026-12-23 · **Tarefa:** T001-172
+
+**Decisão:** preto chapado, sem borda clara. Detalhes de dentro (gola, divisões das tranças) quase não aparecem; quem quer vê-los usa o grafite. O tom é mais escuro que a janela, para a bolinha aparecer no seletor.
+
+**Alternativas consideradas:** contorno cinza em volta do preto (feito e recusado pelo usuário: "achei muito feio"); preto mais claro que o traço (a bolinha parecia um círculo vazio).
+
 ## D001-080: A foto fica num espaço privado e o nome do arquivo muda a cada envio
 
 **Data:** 2026-12-23 · **Tarefa:** T001-171
